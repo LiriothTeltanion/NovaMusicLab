@@ -18,11 +18,9 @@ import {
   getArtistArchiveAlbums,
   getArtistArchiveTracks,
   getArtistCatalogStats,
-  getArtistEnrichment,
   getArtistEraSignals,
-  getRelatedArchiveArtists,
   summarizeArtistEvidence,
-} from '../utils/artistEnrichment';
+} from '../utils/artistEnrichmentCore';
 import ArtistAvatar from './ArtistAvatar';
 import BrandIcon from './BrandIcon';
 import CoverArt from './CoverArt';
@@ -630,7 +628,31 @@ const ARTIST_ATLAS_COPY = {
   },
 } as const;
 
+type EnrichmentModule = typeof import('../utils/artistEnrichment');
+let enrichmentPromise: Promise<EnrichmentModule> | undefined;
+let loadedEnrichment: EnrichmentModule | undefined;
+function loadEnrichment() {
+  if (!enrichmentPromise) {
+    enrichmentPromise = import('../utils/artistEnrichment').then(module => {
+      loadedEnrichment = module;
+      return module;
+    }).catch(error => {
+      enrichmentPromise = undefined;
+      throw error;
+    });
+  }
+  return enrichmentPromise;
+}
+
 export default function TopHistorico({ data }: TopHistoricoProps) {
+  const [enrichment, setEnrichment] = useState<EnrichmentModule | undefined>(() => loadedEnrichment);
+  useEffect(() => {
+    let active = true;
+    void loadEnrichment().then(module => {
+      if (active) setEnrichment(module);
+    }).catch(() => { /* The base archive remains usable if editorial data cannot load. */ });
+    return () => { active = false; };
+  }, []);
   const { tc, t, lang } = useApp();
   const chartAnimation = useChartAnimation();
   const {
@@ -772,7 +794,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
   const buildAlbumRowMood = useCallback((
     album: MusicDnaData['top_albums'][number],
     index: number,
-    profile: ReturnType<typeof getArtistEnrichment>,
+    profile: ReturnType<EnrichmentModule['getArtistEnrichment']>,
     albumMeta: ReturnType<typeof getAlbumEnrichment>,
   ): RowMoodProfile => {
     const artist = artistLookup.get(album.artist);
@@ -828,13 +850,13 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
 
   const albumRowMoods = useMemo(() =>
     new Map(data.top_albums.map((album, index) => {
-      const profile = getArtistEnrichment(album.artist);
+      const profile = enrichment?.getArtistEnrichment(album.artist);
       return [
         albumKey(album.artist, album.title),
         buildAlbumRowMood(album, index, profile, getAlbumEnrichment(profile, album.title)),
       ];
     })),
-    [buildAlbumRowMood, data.top_albums]);
+    [buildAlbumRowMood, data.top_albums, enrichment]);
 
   const albumRanks = useMemo(() =>
     new Map(data.top_albums.map((album, index) => [albumKey(album.artist, album.title), index + 1])),
@@ -881,8 +903,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [artistLookup, selectedTrack]);
 
   const selectedTrackProfile = useMemo(() =>
-    selectedTrack ? getArtistEnrichment(selectedTrack.artist) : undefined,
-    [selectedTrack]);
+    selectedTrack ? enrichment?.getArtistEnrichment(selectedTrack.artist) : undefined,
+    [selectedTrack, enrichment]);
 
   const selectedTrackArtistTracks = useMemo(() =>
     selectedTrack ? getArtistArchiveTracks(data, selectedTrack.artist, selectedTrackProfile) : [],
@@ -970,8 +992,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [filteredAlbums, selectedAlbumKey]);
 
   const selectedAlbumProfile = useMemo(() =>
-    selectedAlbum ? getArtistEnrichment(selectedAlbum.artist) : undefined,
-    [selectedAlbum]);
+    selectedAlbum ? enrichment?.getArtistEnrichment(selectedAlbum.artist) : undefined,
+    [selectedAlbum, enrichment]);
 
   const selectedAlbumMeta = useMemo(() =>
     selectedAlbum ? getAlbumEnrichment(selectedAlbumProfile, selectedAlbum.title) : undefined,
@@ -1044,8 +1066,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [filteredArtists, selectedArtistName]);
 
   const selectedProfile = useMemo(() =>
-    selectedArtist ? getArtistEnrichment(selectedArtist.name) : undefined,
-    [selectedArtist]);
+    selectedArtist ? enrichment?.getArtistEnrichment(selectedArtist.name) : undefined,
+    [selectedArtist, enrichment]);
 
   const selectedKnowledge = useMemo(() =>
     selectedArtist ? getOfflineArtistKnowledge(selectedArtist.name) : undefined,
@@ -1078,8 +1100,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
   const selectedCatalogStats = getArtistCatalogStats(selectedProfile);
 
   const selectedRelatedArtists = useMemo(() =>
-    selectedArtist ? getRelatedArchiveArtists(data, selectedArtist.name, selectedProfile) : [],
-    [data, selectedArtist, selectedProfile]);
+    selectedArtist ? (enrichment?.getRelatedArchiveArtists(data, selectedArtist.name, selectedProfile) ?? []) : [],
+    [data, selectedArtist, selectedProfile, enrichment]);
 
   const selectedMediaProfile = useMemo(() =>
     selectedArtist
@@ -3109,7 +3131,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
                     <p className="type-body type-muted py-6 text-center">{t.topHistorico.resultsCount(0)}</p>
                   )}
                   {filteredAlbums.slice(0, 50).map((a, idx) => {
-                    const albumProfile = getArtistEnrichment(a.artist);
+                    const albumProfile = enrichment?.getArtistEnrichment(a.artist);
                     const releaseYear = albumReleaseLabel(a, albumProfile);
                     const key = albumKey(a.artist, a.title);
                     const mood = albumRowMoods.get(key);
