@@ -635,13 +635,8 @@ function AppInner({ boot }: { boot: AppBoot }) {
   const [persistenceNotice, setPersistenceNotice] = useState<PersistenceNotice | null>(() => (
     boot.restoreFailure ? { kind: 'restore-failure', failure: boot.restoreFailure } : null
   ));
-  const [showTour, setShowTour] = useState(() => {
-    try {
-      return activeTab === 'hero' && window.localStorage.getItem(TOUR_STORAGE_KEY) !== 'true';
-    } catch {
-      return activeTab === 'hero';
-    }
-  });
+  // Let a visitor explore the museum first. The tour opens from its explicit controls.
+  const [showTour, setShowTour] = useState(false);
   const mainContentRef = useRef<HTMLElement>(null);
   const mobileUtilitiesButtonRef = useRef<HTMLButtonElement>(null);
   const mobileUtilitiesPanelRef = useRef<HTMLDivElement>(null);
@@ -1440,7 +1435,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
             >
               {LANGUAGE_OPTIONS.map(option => (
                 <option key={option.code} value={option.code}>
-                  {option.emoji} {option.shortLabel}
+                  {option.shortLabel}
                 </option>
               ))}
             </select>
@@ -1647,6 +1642,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
           <HeroSection
             data={musicData}
             onEnter={() => goToTab('dashboard')}
+            onOpenTour={() => setShowTour(true)}
             onUpload={() => goToTab('upload')}
             isPersonalArchive={isPersonalArchive}
             isArchivePersisted={Boolean(storedMeta)}

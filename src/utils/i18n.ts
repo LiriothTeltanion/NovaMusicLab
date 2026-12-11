@@ -10,13 +10,12 @@ export interface LanguageOption {
   nativeLabel: string;
   locale: string;
   direction: TextDirection;
-  emoji: string;
 }
 
 export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
-  { code: 'es', shortLabel: 'ES', nativeLabel: 'Español', locale: 'es-ES', direction: 'ltr', emoji: '🇪🇸' },
-  { code: 'en', shortLabel: 'EN', nativeLabel: 'English', locale: 'en-US', direction: 'ltr', emoji: '🇬🇧' },
-  { code: 'he', shortLabel: 'עב', nativeLabel: 'עברית', locale: 'he-IL', direction: 'rtl', emoji: '🇮🇱' },
+  { code: 'es', shortLabel: 'ES', nativeLabel: 'Español', locale: 'es-ES', direction: 'ltr' },
+  { code: 'en', shortLabel: 'EN', nativeLabel: 'English', locale: 'en-US', direction: 'ltr' },
+  { code: 'he', shortLabel: 'עב', nativeLabel: 'עברית', locale: 'he-IL', direction: 'rtl' },
 ] as const;
 
 /**

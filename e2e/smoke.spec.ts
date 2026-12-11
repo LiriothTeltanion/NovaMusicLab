@@ -60,9 +60,15 @@ test('a first-time visitor can reach the flagship landing experience', async ({
   const welcome = page.getByRole('dialog', {
     name: /kevin's music history, turned into a museum/i,
   });
+  await expect(page.getByTestId('hero-first-viewport')).toBeVisible();
+  await expect(welcome).toHaveCount(0);
+  const guide = page.getByRole('button', { name: 'Guided tour', exact: true });
+  await guide.focus();
+  await page.keyboard.press('Enter');
   await expect(welcome).toBeVisible();
   await expect(welcome.getByRole('button', { name: /next/i })).toBeFocused();
   await welcome.getByRole('button', { name: /skip/i }).click();
+  await expect(guide).toBeFocused();
 
   await expect(page.getByTestId('hero-first-viewport')).toBeVisible();
   await expect(page.locator('h1')).toHaveCount(1);
