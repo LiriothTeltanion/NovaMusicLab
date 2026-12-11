@@ -67,7 +67,7 @@ describe('HeroSection intro rebalance', () => {
     expect(screen.getByRole('button', { name: /explore Kevin’s museum/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /build my museum/i })).toBeInTheDocument();
     expect(screen.getByText(/Spotify, Last\.fm, YouTube or MusicBee XML exports.*not MP3 files/i)).toBeInTheDocument();
-    expect(screen.queryByTestId('hero-cv-link')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hero-cv-link')).toHaveAttribute('href', 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/en/');
     expect(screen.getByTestId('hero-deep-archive')).toBeInTheDocument();
     expect(screen.getByText('Archive Snapshot')).toBeInTheDocument();
     expect(screen.getAllByText('Anchor artist').length).toBeGreaterThan(1);
@@ -190,7 +190,7 @@ describe('HeroSection intro rebalance', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/NOVA\s*MUSIC LAB/i);
     expect(screen.getByRole('button', { name: /explorar el museo de Kevin/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /crear mi museo/i })).toBeInTheDocument();
-    expect(screen.queryByTestId('hero-cv-link')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hero-cv-link')).toHaveAttribute('href', 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/');
     expect(screen.getByTestId('hero-deep-archive')).toBeInTheDocument();
     expect(screen.getByText('Instantánea del Archivo')).toBeInTheDocument();
     expect(screen.getAllByText('Artista ancla').length).toBeGreaterThan(1);

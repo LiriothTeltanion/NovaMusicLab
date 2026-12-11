@@ -33,7 +33,7 @@ describe('CreatorCvLink', () => {
       />,
     );
 
-    const link = screen.getByRole('link', { name: /open kevin cusnir's public cv/i });
+    const link = screen.getByRole('link', { name: /view my CV — Kevin Cusnir/i });
     expect(link).toHaveAttribute('href', 'https://example.com/kevin-cusnir-public-cv.pdf');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -59,7 +59,7 @@ describe('CreatorCvLink', () => {
       />,
     );
 
-    const link = screen.getByRole('link', { name: /קורות החיים הציבוריים של קווין קוסניר/i });
+    const link = screen.getByRole('link', { name: /לצפייה בקורות החיים — Kevin Cusnir/i });
     expect(link).toHaveTextContent('לצפייה בקורות החיים');
   });
 });

@@ -88,7 +88,7 @@ describe('room navigation focus', () => {
     render(<App />);
 
     await screen.findByTestId('museum-app-header', {}, { timeout: 8000 });
-    expect(screen.queryByTestId('header-cv-link')).not.toBeInTheDocument();
+    expect(screen.getByTestId('header-cv-link')).toHaveAttribute('href', 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/en/');
 
     const languageSelect = screen.getByRole('combobox', { name: /select interface language/i });
     languageSelect.focus();

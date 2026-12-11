@@ -19,21 +19,24 @@ interface CreatorCvLinkProps {
 
 const COPY = {
   en: {
-    aria: "Open Kevin Cusnir's public CV in a new tab",
+    aria: 'View my CV — Kevin Cusnir (opens in a new tab)',
+    headerAria: 'Kevin Cusnir CV (opens in a new tab)',
     hero: 'View my CV',
     menu: 'View my CV',
   },
   es: {
-    aria: 'Abrir el CV público de Kevin Cusnir en una pestaña nueva',
+    aria: 'Ver mi CV — Kevin Cusnir (se abre en una pestaña nueva)',
+    headerAria: 'Kevin Cusnir CV (se abre en una pestaña nueva)',
     hero: 'Ver mi CV',
     menu: 'Ver mi CV',
   },
   he: {
-    aria: 'פתיחת קורות החיים הציבוריים של קווין קוסניר בכרטיסייה חדשה',
+    aria: 'לצפייה בקורות החיים — Kevin Cusnir (פתיחה בכרטיסייה חדשה)',
+    headerAria: 'Kevin Cusnir CV (פתיחה בכרטיסייה חדשה)',
     hero: 'לצפייה בקורות החיים',
     menu: 'לצפייה בקורות החיים',
   },
-} as const satisfies Record<Lang, { aria: string; hero: string; menu: string }>;
+} as const satisfies Record<Lang, { aria: string; headerAria: string; hero: string; menu: string }>;
 
 const VARIANT_CLASSES: Record<CreatorCvLinkVariant, string> = {
   hero: 'nova-hero__cv-link',
@@ -102,7 +105,7 @@ export default function CreatorCvLink({
       href={publicUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={copy.aria}
+      aria-label={variant === 'header' ? copy.headerAria : copy.aria}
       data-testid={`${variant}-cv-link`}
       className={`${VARIANT_CLASSES[variant]} ${className}`.trim()}
       style={themedStyle}
