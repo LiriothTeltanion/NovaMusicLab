@@ -113,7 +113,7 @@ export default function CreatorCvLink({
       <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
       {variant === 'header' ? (
         <>
-          <span className="hidden xl:inline">Kevin Cusnir</span>
+          <span className="hidden xl:inline">Kevin Cusnir</span>{' '}
           <strong>CV</strong>
         </>
       ) : (
