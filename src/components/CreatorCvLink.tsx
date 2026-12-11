@@ -11,29 +11,32 @@ interface CreatorCvLinkProps {
   className?: string;
   style?: CSSProperties;
   /**
-   * Optional public HTTPS destination. The production app intentionally omits
-   * the CTA when no reviewed public CV URL is configured.
+   * Optional public HTTPS destination. An omitted value uses the reviewed,
+   * localized online portfolio; null or an invalid explicit URL hides the CTA.
    */
   href?: string | null;
 }
 
 const COPY = {
   en: {
-    aria: "Open Kevin Cusnir's public CV in a new tab",
+    aria: 'View my CV — Kevin Cusnir (opens in a new tab)',
+    headerAria: 'Kevin Cusnir CV (opens in a new tab)',
     hero: 'View my CV',
     menu: 'View my CV',
   },
   es: {
-    aria: 'Abrir el CV público de Kevin Cusnir en una pestaña nueva',
+    aria: 'Ver mi CV — Kevin Cusnir (se abre en una pestaña nueva)',
+    headerAria: 'Kevin Cusnir CV (se abre en una pestaña nueva)',
     hero: 'Ver mi CV',
     menu: 'Ver mi CV',
   },
   he: {
-    aria: 'פתיחת קורות החיים הציבוריים של קווין קוסניר בכרטיסייה חדשה',
+    aria: 'לצפייה בקורות החיים — Kevin Cusnir (פתיחה בכרטיסייה חדשה)',
+    headerAria: 'Kevin Cusnir CV (פתיחה בכרטיסייה חדשה)',
     hero: 'לצפייה בקורות החיים',
     menu: 'לצפייה בקורות החיים',
   },
-} as const satisfies Record<Lang, { aria: string; hero: string; menu: string }>;
+} as const satisfies Record<Lang, { aria: string; headerAria: string; hero: string; menu: string }>;
 
 const VARIANT_CLASSES: Record<CreatorCvLinkVariant, string> = {
   hero: 'nova-hero__cv-link',
@@ -58,13 +61,22 @@ const CONFIGURED_CV_URLS: Partial<Record<Lang, string>> = {
   he: import.meta.env.VITE_CREATOR_CV_HE_URL,
 };
 
+// The public author site has stable localized routes. Build-time URLs still
+// take precedence, including reviewed standalone CV documents.
+const PUBLIC_PORTFOLIO_URLS: Record<Lang, string> = {
+  en: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/en/',
+  es: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/',
+  he: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/he/',
+};
+
 export function creatorCvUrlFor(lang: Lang): string | null {
   const localizedUrl = normalizePublicUrl(CONFIGURED_CV_URLS[lang]);
   if (localizedUrl) return localizedUrl;
 
-  // Hebrew may deliberately use a reviewed English public CV, but the app no
-  // longer assumes that a private/local PDF exists in the public bundle.
-  return lang === 'he' ? normalizePublicUrl(CONFIGURED_CV_URLS.en) : null;
+  // Preserve the existing intentional English-CV fallback for Hebrew builds.
+  // With no override, each locale reaches its matching public portfolio page.
+  return (lang === 'he' ? normalizePublicUrl(CONFIGURED_CV_URLS.en) : null)
+    ?? PUBLIC_PORTFOLIO_URLS[lang];
 }
 
 export default function CreatorCvLink({
@@ -93,7 +105,7 @@ export default function CreatorCvLink({
       href={publicUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={copy.aria}
+      aria-label={variant === 'header' ? copy.headerAria : copy.aria}
       data-testid={`${variant}-cv-link`}
       className={`${VARIANT_CLASSES[variant]} ${className}`.trim()}
       style={themedStyle}
