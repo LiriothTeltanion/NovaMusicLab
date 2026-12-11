@@ -1,0 +1,23 @@
+/* The site author belongs to the app shell, outside every listener's own archive. */
+.nova-app-credits {
+  flex: none;
+  padding: .65rem max(1rem, 4vw) 1.1rem;
+  background-color: var(--bg, #08131d);
+  color: var(--fg, #eff7f8);
+  border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.nova-creator-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem 1rem;
+  background-color: var(--bg, #08131d);
+  color: var(--fg, #eff7f8);
+  font-size: .85rem;
+}
+.nova-creator-credit a { color: inherit; text-decoration: underline; text-underline-offset: .2em; padding-block: .45rem; }
+.nova-creator-credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 899px) {
+  .nova-app-credits { padding-block-end: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.8rem)); }
+}

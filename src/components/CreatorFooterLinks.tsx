@@ -1,3 +1,5 @@
+import './CreatorFooterLinks.css';
+
 const CREDIT_COPY = {
   en: { label: 'Creator links', credit: 'Built by Kevin Cusnir', portfolio: 'Portfolio' },
   es: { label: 'Enlaces del autor', credit: 'Hecho por Kevin Cusnir', portfolio: 'Portafolio' },
