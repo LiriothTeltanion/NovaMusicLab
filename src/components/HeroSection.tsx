@@ -21,6 +21,7 @@ import AnimatedParticles from './AnimatedParticles';
 import ArtistAvatar, { getOpenKnowledgeArtistImageUrl } from './ArtistAvatar';
 import CoverArt from './CoverArt';
 import CreatorCvLink from './CreatorCvLink';
+import CreatorFooterLinks from './CreatorFooterLinks';
 import NovaMark from './NovaMark';
 import { paintMoodArt } from './MoodArtCanvas';
 import { buildCoreEmotionalMapProfile } from '../engines/moodCore';
@@ -1014,6 +1015,7 @@ export default function HeroSection({
           <div>
             {t.heroSection.supportedSources.map(source => <span key={source}>{source}</span>)}
           </div>
+          <CreatorFooterLinks lang={lang} />
         </footer>
       </div>
 
