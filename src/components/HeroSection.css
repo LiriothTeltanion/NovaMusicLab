@@ -1726,3 +1726,18 @@
 .nova-creator-credit { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; padding-block: .45rem; color: var(--fg); font-size: .85rem; }
 .nova-creator-credit a { color: inherit; text-decoration: underline; text-underline-offset: .2em; padding-block: .45rem; }
 .nova-creator-credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Author credit reads as a byline, separate from the import-format chips above. */
+.nova-hero__sources .nova-creator-credit {
+  background-color: var(--bg, #08131d);
+  color: var(--fg, #eff7f8);
+  padding: .5rem .75rem;
+  border-radius: .4rem;
+}
+.nova-hero__sources .nova-creator-credit > span {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
