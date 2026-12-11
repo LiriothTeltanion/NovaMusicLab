@@ -11,8 +11,8 @@ interface CreatorCvLinkProps {
   className?: string;
   style?: CSSProperties;
   /**
-   * Optional public HTTPS destination. The production app intentionally omits
-   * the CTA when no reviewed public CV URL is configured.
+   * Optional public HTTPS destination. An omitted value uses the reviewed,
+   * localized online portfolio; null or an invalid explicit URL hides the CTA.
    */
   href?: string | null;
 }
@@ -58,13 +58,22 @@ const CONFIGURED_CV_URLS: Partial<Record<Lang, string>> = {
   he: import.meta.env.VITE_CREATOR_CV_HE_URL,
 };
 
+// The public author site has stable localized routes. Build-time URLs still
+// take precedence, including reviewed standalone CV documents.
+const PUBLIC_PORTFOLIO_URLS: Record<Lang, string> = {
+  en: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/en/',
+  es: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/',
+  he: 'https://kevin-cv-online-20260710.kevincusnir.chatgpt.site/he/',
+};
+
 export function creatorCvUrlFor(lang: Lang): string | null {
   const localizedUrl = normalizePublicUrl(CONFIGURED_CV_URLS[lang]);
   if (localizedUrl) return localizedUrl;
 
-  // Hebrew may deliberately use a reviewed English public CV, but the app no
-  // longer assumes that a private/local PDF exists in the public bundle.
-  return lang === 'he' ? normalizePublicUrl(CONFIGURED_CV_URLS.en) : null;
+  // Preserve the existing intentional English-CV fallback for Hebrew builds.
+  // With no override, each locale reaches its matching public portfolio page.
+  return (lang === 'he' ? normalizePublicUrl(CONFIGURED_CV_URLS.en) : null)
+    ?? PUBLIC_PORTFOLIO_URLS[lang];
 }
 
 export default function CreatorCvLink({
