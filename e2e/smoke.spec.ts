@@ -5,6 +5,7 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test';
+import { DiagnosticTimeline } from './diagnosticReport';
 
 const WCAG_AA_TAGS = [
   'wcag2a',
@@ -242,7 +243,10 @@ test('the compact shell stays usable without horizontal overflow at 360px', asyn
 
 test('a guest can name, import, restore and compare a local museum without an account', async ({
   page,
-}) => {
+}, testInfo) => {
+  // Optional local diagnostic timeline (issue #74): a no-op unless
+  // NML_DIAGNOSTIC_REPORT=1. Assertions, waits and Trace are unchanged.
+  const diagnostics = new DiagnosticTimeline(testInfo);
   await page.addInitScript(() => {
     window.localStorage.setItem('nml_lang', 'en');
     window.localStorage.setItem('nml_tour_seen', 'true');
@@ -271,9 +275,11 @@ test('a guest can name, import, restore and compare a local museum without an ac
   await expect(page.getByTestId('persistence-notice')).toContainText(
     'Archive saved locally in this browser.',
   );
+  await diagnostics.checkpoint(page, 'after-import-saved');
 
   await page.reload();
   await expect(page.getByText(/last analysis was restored automatically/i)).toBeVisible();
+  await diagnostics.checkpoint(page, 'after-reload-restored');
 
   await page.goto('/#/compare-museums');
   await expect(
@@ -291,6 +297,8 @@ test('a guest can name, import, restore and compare a local museum without an ac
   await expect(
     page.locator('[data-comparison-scope="complete"]'),
   ).toContainText('Complete catalog coverage');
+  await diagnostics.checkpoint(page, 'compare-museums');
+  await diagnostics.attachReport();
 });
 
 test('the Guest Museum entry remains clear and accessible in Spanish', async ({
