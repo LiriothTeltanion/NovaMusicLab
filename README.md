@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="./public/social-preview-v2.png" width="100%" alt="Nova Music Lab — a living atlas built from verified listening history">
+<img src="./assets/readme/circuit-cover.webp" width="640" alt="A circuit illustration for the music museum"><br>
+  <strong>Nova Music Lab · A browser museum drawn from Kevin Cusnir’s listening history.</strong><br>
+  <sub>Concept artwork generated for this project.</sub>
 
 <br>
 
@@ -511,3 +513,17 @@ Album art, artist photographs and structured metadata are **linked, never redist
 ### Your archive is not just a list of plays. It is a map of who you were, what you felt and how your sound evolved. ✨
 
 </div>
+
+<details>
+<summary>Previous project artwork</summary>
+
+<img src="./public/social-preview-v2.png" width="100%" alt="Nova Music Lab — a living atlas built from verified listening history">
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/kc-lt-signature-v3b-on-dark.svg">
+    <img src="./assets/readme/kc-lt-signature-v3b-on-light.svg" width="160" alt="Kevin Cusnir / Lirioth Teltanion signature">
+  </picture>
+</p>
