@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppProvider } from '../context/AppContext';
 import musicData from '../data/music_dna_compiled.json';
@@ -48,9 +48,14 @@ describe('TopHistorico Hebrew localization', () => {
       </AppProvider>,
     );
 
-    expect(await screen.findByText('תיק האמן')).toBeInTheDocument();
+    // The translated shell can render before the lazy editorial catalog.
+    // Assert the current dossier after enrichment, rather than a shell node
+    // that may be replaced between an async query and its assertion.
+    await waitFor(() => {
+      expect(screen.getByText('תיק האמן')).toBeInTheDocument();
+      expect(screen.getByText('תחנת האזנה חוקית')).toBeInTheDocument();
+    });
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
-    expect(screen.getByText('תחנת האזנה חוקית')).toBeInTheDocument();
     expect(screen.getAllByText(data.top_artists[0].name).some(node => node.getAttribute('dir') === 'auto')).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'ז׳אנרים' }));

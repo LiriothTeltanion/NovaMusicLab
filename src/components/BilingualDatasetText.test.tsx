@@ -146,8 +146,9 @@ describe('bilingual dataset text', () => {
 
   // This integration case mounts the full chart-heavy artist dossier twice.
   // Keep its budget local so parallel full-suite runs do not become flaky.
-  it('renders the enriched artist encyclopedia in Top Historico in both languages', () => {
+  it('renders the enriched artist encyclopedia in Top Historico in both languages', async () => {
     renderInLang(<TopHistorico data={data} />, 'en');
+    await screen.findByText('Sheffield, England');
 
     expect(screen.getByText('Artist Dossier')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'All-Time Top' })).not.toBeInTheDocument();
