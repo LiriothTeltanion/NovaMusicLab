@@ -44,6 +44,7 @@ import './HeroSection.css';
 interface HeroSectionProps {
   data: MusicDnaData;
   onEnter: () => void;
+  onOpenTour?: () => void;
   onUpload: () => void;
   /** Distinguishes an uploaded/restored archive from the bundled demo museum. */
   isPersonalArchive?: boolean;
@@ -280,6 +281,7 @@ function CountUp({ target, duration = 1.8, delay = 0 }: { target: number; durati
 export default function HeroSection({
   data,
   onEnter,
+  onOpenTour,
   onUpload,
   isPersonalArchive = false,
   isArchivePersisted = false,
@@ -765,6 +767,12 @@ export default function HeroSection({
             </p>
 
             <div className="nova-hero__utility-links">
+              {onOpenTour && (
+                <button type="button" data-tour-trigger="hero" aria-haspopup="dialog"
+                  onClick={onOpenTour} className="nova-hero__assistant-link">
+                  {t.onboarding.reopenLabel}
+                </button>
+              )}
               <button type="button" onClick={handleLaunchAssistant} className="nova-hero__assistant-link">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>{copy.assistantLink}</span>
