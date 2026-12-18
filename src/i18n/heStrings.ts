@@ -1325,7 +1325,7 @@ export const HE_STRINGS = {
       ],
     },
     onboarding: {
-      reopenLabel: "סיור",
+      reopenLabel: "סיור מודרך",
       reopenAria: "פתיחת סיור ההיכרות מחדש",
       closeAria: "סגירה",
       skip: "דלג",

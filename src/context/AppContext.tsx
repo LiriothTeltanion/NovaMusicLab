@@ -1345,7 +1345,7 @@ export const STRINGS = {
       ],
     },
     onboarding: {
-      reopenLabel: 'Tour',
+      reopenLabel: 'Recorrido guiado',
       reopenAria: 'Reabrir el tour de bienvenida',
       closeAria: 'Cerrar',
       skip: 'Saltar',
@@ -2697,7 +2697,7 @@ export const STRINGS = {
       ],
     },
     onboarding: {
-      reopenLabel: 'Tour',
+      reopenLabel: 'Guided tour',
       reopenAria: 'Reopen the welcome tour',
       closeAria: 'Close',
       skip: 'Skip',
