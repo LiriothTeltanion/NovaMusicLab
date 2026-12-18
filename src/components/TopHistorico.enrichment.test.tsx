@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AppProvider } from '../context/AppContext';
@@ -74,17 +74,17 @@ describe('TopHistorico enrichment surfaces', () => {
   it('shows the artist dossier with curated biography text', async () => {
     renderRoom();
 
-    expect(await screen.findByText(/Artist Dossier/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/Artist Dossier/i)).toBeInTheDocument());
     // The biography is the clearest signal that enrichment reached the render.
     const bioOpening = profile!.bio.en.slice(0, 40);
-    expect(document.body).toHaveTextContent(bioOpening);
+    await waitFor(() => expect(document.body).toHaveTextContent(bioOpening));
   }, 20_000);
 
   it('renders curated origin and country facts rather than leaving them blank', async () => {
     renderRoom();
     await screen.findByText(/Artist Dossier/i);
 
-    expect(document.body).toHaveTextContent(profile!.origin.en);
+    await waitFor(() => expect(document.body).toHaveTextContent(profile!.origin.en));
     expect(document.body).toHaveTextContent(profile!.country.en);
   }, 20_000);
 
@@ -94,7 +94,7 @@ describe('TopHistorico enrichment surfaces', () => {
 
     // Every curated album title should appear somewhere in the room.
     for (const album of profile!.key_albums.slice(0, 3)) {
-      expect(document.body).toHaveTextContent(album.title);
+      await waitFor(() => expect(document.body).toHaveTextContent(album.title));
     }
   }, 20_000);
 
@@ -154,7 +154,7 @@ describe('TopHistorico enrichment surfaces', () => {
       </AppProvider>,
     );
 
-    expect(await screen.findByText(/Artist Dossier/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/Artist Dossier/i)).toBeInTheDocument());
     expect(document.body).toHaveTextContent('Totally Nonexistent Band XYZ');
   }, 20_000);
 
