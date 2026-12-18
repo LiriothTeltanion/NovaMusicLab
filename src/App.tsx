@@ -1,3 +1,4 @@
+import CreatorFooterLinks from './components/CreatorFooterLinks';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -1868,6 +1869,10 @@ function AppInner({ boot }: { boot: AppBoot }) {
 
         </div>
       )}
+
+      <footer className="nova-app-credits">
+        <CreatorFooterLinks lang={lang} />
+      </footer>
 
       {/* Room-to-room navigation on a phone. The dock was written, styled and
           tested, the room shell reserved 7rem at the bottom for it and the
