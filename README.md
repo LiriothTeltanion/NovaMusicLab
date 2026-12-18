@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="./assets/readme/circuit-cover.webp" width="640" alt="A circuit illustration for the music museum"><br>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/nova-music-lab-banner.svg">
+  <img src="./assets/readme/nova-music-lab-banner-animated.svg" width="100%" alt="Nova Music Lab — Living Sonic Cartography: your listening history as a living, evidence-linked digital museum. Local-first, artist intelligence, generative identity, in English, Spanish and Hebrew.">
+</picture><br>
   <strong>Nova Music Lab · A browser museum drawn from Kevin Cusnir’s listening history.</strong><br>
-  <sub>Concept artwork generated for this project.</sub>
+  <sub>Animated evolution of the original Living Sonic Cartography banner (pure SVG/SMIL, no JavaScript); reduced-motion readers get the static original.</sub>
 
 <br>
 
@@ -27,6 +30,9 @@ Explore Kevin Cusnir / Lirioth Teltanion's real public listening archive, or imp
 [Explore the live flagship](https://liriothteltanion.github.io/NovaMusicLab/) ·
 [Read the architecture](./docs/architecture/OVERVIEW.md) ·
 [Follow the product roadmap](./ROADMAP.md)
+
+<a href="https://liriothteltanion.github.io/NovaMusicLab/"><img src="./assets/releases/v1.6.0/home-desktop-en-cyber.jpg" width="100%" alt="Nova Music Lab v1.6.0 home on desktop: the unified wordmark over the living artist constellation — click to enter the live museum"></a>
+<br><strong>Step inside:</strong> the v1.6.0 flagship home, captured from the frozen release source. One click enters the live museum; no account, and your own archive never leaves your device.
 
 </div>
 
@@ -137,7 +143,10 @@ The evidence-first milestone, completed in `1.0.0` — published **2026-07-16** 
 
 ## 🛰️ Supported listening archives and library snapshots
 
-<img src="./assets/readme/source-constellation.svg" width="100%" alt="Five listening sources orbit a local browser analysis core">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/source-constellation.svg">
+  <img src="./assets/readme/source-constellation-animated.svg" width="100%" alt="Five listening sources orbit a local browser analysis core (animated)">
+</picture>
 
 | Source | Supported export | Strongest evidence | Role |
 |---|---|---|---|
@@ -184,7 +193,10 @@ public-bundle privacy audit before it can replace them.
 
 ## 🏛️ Museum hubs and experience depth
 
-<img src="./assets/readme/museum-journey.svg" width="100%" alt="Nova Music Lab journey from private archive to evidence-linked report">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/museum-journey.svg">
+  <img src="./assets/readme/museum-journey-animated.svg" width="100%" alt="Nova Music Lab journey from private archive to evidence-linked report (animated)">
+</picture>
 
 The museum is organized into five stable hubs. Their visible names prioritize
 plain purpose; internal routes remain stable for old links:
@@ -226,7 +238,10 @@ Heavy rooms and data catalogs are lazy-loaded so the museum shell can appear bef
 
 ## 🔒 Privacy and network boundary
 
-<img src="./assets/readme/privacy-pulse.svg" width="100%" alt="Nova Music Lab local-first privacy boundary">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/privacy-pulse.svg">
+  <img src="./assets/readme/privacy-pulse-animated.svg" width="100%" alt="Nova Music Lab local-first privacy boundary (animated)">
+</picture>
 
 ### What stays local
 
@@ -355,7 +370,10 @@ Database design, migrations and failure states are documented in [Storage and mi
 
 ## 🌍 Language, themes and accessibility
 
-<img src="./assets/readme/theme-spectrum.svg" width="100%" alt="Fourteen dark and light museum themes with English, Spanish and Hebrew support">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/theme-spectrum.svg">
+  <img src="./assets/readme/theme-spectrum-animated.svg" width="100%" alt="Fourteen dark and light museum themes with English, Spanish and Hebrew support (animated)">
+</picture>
 
 - English, Spanish and Hebrew interfaces.
 - Correct Hebrew RTL document direction and `he-IL` formatting.
@@ -371,7 +389,10 @@ Database design, migrations and failure states are documented in [Storage and mi
 
 ## ✅ Quality gates
 
-<img src="./assets/readme/quality-gates.svg" width="100%" alt="Nova Music Lab verification pipeline">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/quality-gates.svg">
+  <img src="./assets/readme/quality-gates-animated.svg" width="100%" alt="Nova Music Lab verification pipeline (animated)">
+</picture>
 
 ```bash
 npm run verify
