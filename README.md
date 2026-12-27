@@ -9,23 +9,22 @@
 
 <br>
 
-[![Quality and Pages](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml/badge.svg)](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml)
-[![Latest release](https://img.shields.io/github/v/release/LiriothTeltanion/NovaMusicLab?display_name=tag&sort=semver&style=for-the-badge&color=22d3ee)](https://github.com/LiriothTeltanion/NovaMusicLab/releases/latest)
-[![Live museum](https://img.shields.io/badge/ENTER_THE_MUSEUM-GitHub_Pages-22d3ee?style=for-the-badge&logo=githubpages&logoColor=white)](https://liriothteltanion.github.io/NovaMusicLab/)
-[![Local first](https://img.shields.io/badge/ARCHIVE-Local--first-22c55e?style=for-the-badge&logo=shield&logoColor=white)](#-privacy-and-network-boundary)
-[![Languages](https://img.shields.io/badge/LANGUAGES-EN_·_ES_·_HE-8b5cf6?style=for-the-badge)](#-language-themes-and-accessibility)
+[![CI](https://img.shields.io/github/actions/workflow/status/LiriothTeltanion/NovaMusicLab/quality-and-pages.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml)
+[![Live](https://img.shields.io/badge/live-open%20the%20museum-0e7490?logo=googlechrome&logoColor=white)](https://liriothteltanion.github.io/NovaMusicLab/)
+[![Latest release](https://img.shields.io/github/v/release/LiriothTeltanion/NovaMusicLab?label=release&logo=github&color=2563eb)](https://github.com/LiriothTeltanion/NovaMusicLab/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-475569?logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Repository size](https://img.shields.io/github/repo-size/LiriothTeltanion/NovaMusicLab?label=repo%20size&logo=github&color=7c3aed)](https://github.com/LiriothTeltanion/NovaMusicLab)
+[![Last commit](https://img.shields.io/github/last-commit/LiriothTeltanion/NovaMusicLab?logo=git&logoColor=white&color=ea580c)](https://github.com/LiriothTeltanion/NovaMusicLab/commits/main)
+
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20HE-be185d?logo=googletranslate&logoColor=white)
 
 ### Kevin / Lirioth's listening history — and a private museum you can build from yours 🎧
 
 Explore Kevin Cusnir / Lirioth Teltanion's real public listening archive, or import a Spotify, Last.fm, Apple Music, ListenBrainz or YouTube history and optionally attach a private MusicBee library snapshot. Nova Music Lab processes selected exports in the browser and turns supported evidence into timelines, artists, genres, obsessions, cultural journeys and transparent interpretive readings. Those emotional and personality readings are creative reflection tools, not clinical assessments or diagnoses.
-
-**Current public version:** `1.6.0` — **deployed 2026-08-09**. **The Living Archive Finds Its Voice** refreshes the complete archive through 2026-08-06, clearly separates Kevin / Lirioth's exhibition from the local build-your-own path, opens the full artist catalog through A–Z/listening navigation and makes genres, obsessions and interpretive boundaries easier to understand.
-
-**Verified release identity:** pull request [#38](https://github.com/LiriothTeltanion/NovaMusicLab/pull/38) merged the reviewed source; workflow [`31319814024`](https://github.com/LiriothTeltanion/NovaMusicLab/actions/runs/31319814024) verified, deployed and smoke-tested commit `e0d49d2940343fe2ebd7cfb4eee4cbd4d8d39cae`; annotated tag `v1.6.0` and the [GitHub Release](https://github.com/LiriothTeltanion/NovaMusicLab/releases/tag/v1.6.0) resolve to that same product commit.
-
-**Verified public engineering evidence:** React 19 · TypeScript · Vite · Dexie/IndexedDB · Web Workers · **803 passing Vitest tests with 1 intentional private-fixture skip** · **18/18 Playwright journeys** · EN/ES/HE RTL · protected GitHub Pages CI. These figures describe the accepted v1.6.0 release gate. IndexedDB **schema revision 4** is a storage contract, not the product version.
-
-**v1.6.0 verification state (2026-08-09):** the exact released source passed one uninterrupted Node 22.13.0 `npm run verify:release` run: 132 test files passed with 1 intentional private-fixture skip, **803 tests passed with 1 intentional skip**, every strict data/privacy/build budget passed and all nine source-fingerprinted visuals passed audit and visual review. Playwright passed **18/18** desktop/mobile journeys with one worker, and the protected Pages workflow completed its live identity smoke test.
 
 [Explore the live flagship](https://liriothteltanion.github.io/NovaMusicLab/) ·
 [Read the architecture](./docs/architecture/OVERVIEW.md) ·
@@ -38,16 +37,23 @@ Explore Kevin Cusnir / Lirioth Teltanion's real public listening archive, or imp
 
 ---
 
+## At a glance
+
+| | |
+|---|---|
+| **What it is** | A web museum built from a listening history. Visit mine, or import your own files and keep them in your browser. |
+| **Try it** | [Open the museum](https://liriothteltanion.github.io/NovaMusicLab/). It needs no account. |
+| **My part** | Product design, React app, import parsers, charts, artwork system, three languages, tests and deployment. |
+| **Built with** | React 19, TypeScript, Vite, IndexedDB with Dexie, Recharts, Vitest and Playwright. |
+| **Checks** | More than 800 unit tests, browser journeys, data and privacy audits, and bundle budgets in GitHub Actions. |
+| **Limits** | Each service exports different fields, so some rooms stay closed for some files. Mood and personality texts are creative readings, not diagnoses. |
+
 ## ⚡ Try it in 30 seconds
 
 1. Open the [live flagship](https://liriothteltanion.github.io/NovaMusicLab/) and enter the museum.
 2. Start in **Explore**, the visual default; switch to **Guided** whenever you want simpler language and essential context.
 3. Open **Artists** to browse the complete Atlas by listens, A–Z, letter or search.
 4. Switch to **Deep Dive** when you want methodology and provenance.
-5. In `1.2.0` — deployed **2026-07-29** — **Share & Feedback** prepares a WhatsApp invitation and **Audio Lab** previews a permitted local audio file without uploading it.
-6. In `1.4.0` — deployed **2026-07-29** — a guest can add an optional local museum name, import compatible files and compare the resulting private museum directly with Kevin's public exhibition.
-7. In `1.5.0` — deployed **2026-08-01** — portrait fallbacks, genre evidence, snapshot dates and bounded local imports become easier to trust.
-8. In `1.6.0` — deployed **2026-08-09** — the archive grows through August 6, the first screen explains whose museum this is, **Create** opens the private visitor path, the full Atlas becomes navigable and genre/obsession stories become easier to read.
 
 No account is required for the public exhibition or local archive import.
 
@@ -76,6 +82,9 @@ documentation-only deployment receives its own commit SHA.
     </td>
   </tr>
 </table>
+
+<details>
+<summary>Phone, visitor museum, animated tour and Hebrew captures</summary>
 
 <table>
   <tr>
@@ -107,6 +116,8 @@ documentation-only deployment receives its own commit SHA.
   <img src="./assets/releases/v1.6.0/share-he-mobile-daylight.jpg" width="390" alt="Nova Music Lab v1.6.0 Share and Feedback room in Hebrew RTL and daylight theme on mobile">
   <br><strong>One system across contexts</strong> — mobile, Hebrew RTL and a light theme use the same information architecture.
 </p>
+
+</details>
 
 ---
 
@@ -501,6 +512,24 @@ Only `https:` URLs are accepted; anything else is ignored and the link stays hid
 
 ## 🚀 Deployment and releases
 
+<details>
+<summary>Release evidence for 1.6.0 and what each version added</summary>
+
+**Current public version:** `1.6.0` — **deployed 2026-08-09**. **The Living Archive Finds Its Voice** refreshes the complete archive through 2026-08-06, clearly separates Kevin / Lirioth's exhibition from the local build-your-own path, opens the full artist catalog through A–Z/listening navigation and makes genres, obsessions and interpretive boundaries easier to understand.
+
+**Verified release identity:** pull request [#38](https://github.com/LiriothTeltanion/NovaMusicLab/pull/38) merged the reviewed source; workflow [`31319814024`](https://github.com/LiriothTeltanion/NovaMusicLab/actions/runs/31319814024) verified, deployed and smoke-tested commit `e0d49d2940343fe2ebd7cfb4eee4cbd4d8d39cae`; annotated tag `v1.6.0` and the [GitHub Release](https://github.com/LiriothTeltanion/NovaMusicLab/releases/tag/v1.6.0) resolve to that same product commit.
+
+**Verified public engineering evidence:** React 19 · TypeScript · Vite · Dexie/IndexedDB · Web Workers · **803 passing Vitest tests with 1 intentional private-fixture skip** · **18/18 Playwright journeys** · EN/ES/HE RTL · protected GitHub Pages CI. These figures describe the accepted v1.6.0 release gate. IndexedDB **schema revision 4** is a storage contract, not the product version.
+
+**v1.6.0 verification state (2026-08-09):** the exact released source passed one uninterrupted Node 22.13.0 `npm run verify:release` run: 132 test files passed with 1 intentional private-fixture skip, **803 tests passed with 1 intentional skip**, every strict data/privacy/build budget passed and all nine source-fingerprinted visuals passed audit and visual review. Playwright passed **18/18** desktop/mobile journeys with one worker, and the protected Pages workflow completed its live identity smoke test.
+
+- In `1.2.0` — deployed **2026-07-29** — **Share & Feedback** prepares a WhatsApp invitation and **Audio Lab** previews a permitted local audio file without uploading it.
+- In `1.4.0` — deployed **2026-07-29** — a guest can add an optional local museum name, import compatible files and compare the resulting private museum directly with Kevin's public exhibition.
+- In `1.5.0` — deployed **2026-08-01** — portrait fallbacks, genre evidence, snapshot dates and bounded local imports become easier to trust.
+- In `1.6.0` — deployed **2026-08-09** — the archive grows through August 6, the first screen explains whose museum this is, **Create** opens the private visitor path, the full Atlas becomes navigable and genre/obsession stories become easier to read.
+
+</details>
+
 The production museum is deployed through GitHub Pages from the verified `main` artifact:
 
 **https://liriothteltanion.github.io/NovaMusicLab/**
@@ -510,6 +539,14 @@ The production museum is deployed through GitHub Pages from the verified `main` 
 `1.5.0` — deployed **2026-08-01** — was superseded by `1.6.0` on 2026-08-09. Pull request [#27](https://github.com/LiriothTeltanion/NovaMusicLab/pull/27) and workflow run [`30693829107`](https://github.com/LiriothTeltanion/NovaMusicLab/actions/runs/30693829107) preserve its historical release evidence.
 
 `1.6.0` — **deployed 2026-08-09** — integrates the clearer purpose, navigation, Atlas, Genres, Obsessions, media fallback and interpretive boundary described above. Pull request [#38](https://github.com/LiriothTeltanion/NovaMusicLab/pull/38) promoted the reviewed source, and workflow run [`31319814024`](https://github.com/LiriothTeltanion/NovaMusicLab/actions/runs/31319814024) verified, deployed and smoke-tested release commit `e0d49d2940343fe2ebd7cfb4eee4cbd4d8d39cae`. The annotated tag and [GitHub Release](https://github.com/LiriothTeltanion/NovaMusicLab/releases/tag/v1.6.0) target that commit. The [live build metadata](https://liriothteltanion.github.io/NovaMusicLab/build-meta.json) remains the authoritative artifact identity after documentation-only deployments. Product versions and IndexedDB schema versions remain deliberately independent.
+
+---
+
+## What I learned
+
+- Every music service exports different fields. I label values as observed, derived or inferred, so a chart cannot claim data the file does not have.
+- Local-first is not the same as offline. The privacy table lists each external request and what leaves the device.
+- Bundle budgets in CI show which room became heavier before visitors notice it.
 
 ---
 
