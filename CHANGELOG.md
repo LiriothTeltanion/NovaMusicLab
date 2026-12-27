@@ -8,6 +8,9 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
 
 ### Added
 
+- Added a **back to top** control to every room in English, Spanish and
+  Hebrew. It appears after 280 px, sits above the phone dock and stays out of
+  the tab order while hidden.
 - Added the **On This Day · En un día como hoy** room to the Stories hub
   (`#/on-this-day`). It reads one calendar date across every observed year
   (observed plays, with years outside the archive omitted rather than shown

@@ -74,6 +74,7 @@ import {
 // The gate is absent from the hero and imports the real dock only below md, so
 // desktop visitors never download the mobile navigation implementation.
 const MobileNavigationGate = React.lazy(() => import('./components/MobileNavigationGate'));
+const BackToTop = React.lazy(() => import('./components/BackToTop'));
 import ExpeditionConsole from './components/shell/ExpeditionConsole';
 import {
   MUSEUM_HUB_ENTRY_ROOMS,
@@ -1901,6 +1902,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
             lang={lang}
             onNavigate={navigateFromCommand}
           />
+          <BackToTop />
         </Suspense>
       )}
 
