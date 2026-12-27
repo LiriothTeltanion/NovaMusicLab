@@ -9,9 +9,18 @@
 
 <br>
 
-[![CI](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml/badge.svg?branch=main)](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml)
-[![Live](https://img.shields.io/badge/live-open-0e7490)](https://liriothteltanion.github.io/NovaMusicLab/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/LiriothTeltanion/NovaMusicLab/quality-and-pages.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/LiriothTeltanion/NovaMusicLab/actions/workflows/quality-and-pages.yml)
+[![Live](https://img.shields.io/badge/live-open%20the%20museum-0e7490?logo=googlechrome&logoColor=white)](https://liriothteltanion.github.io/NovaMusicLab/)
+[![Latest release](https://img.shields.io/github/v/release/LiriothTeltanion/NovaMusicLab?label=release&logo=github&color=2563eb)](https://github.com/LiriothTeltanion/NovaMusicLab/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-475569?logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Repository size](https://img.shields.io/github/repo-size/LiriothTeltanion/NovaMusicLab?label=repo%20size&logo=github&color=7c3aed)](https://github.com/LiriothTeltanion/NovaMusicLab)
+[![Last commit](https://img.shields.io/github/last-commit/LiriothTeltanion/NovaMusicLab?logo=git&logoColor=white&color=ea580c)](https://github.com/LiriothTeltanion/NovaMusicLab/commits/main)
+
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20HE-be185d?logo=googletranslate&logoColor=white)
 
 ### Kevin / Lirioth's listening history — and a private museum you can build from yours 🎧
 
