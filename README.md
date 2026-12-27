@@ -57,6 +57,19 @@ Explore Kevin Cusnir / Lirioth Teltanion's real public listening archive, or imp
 
 No account is required for the public exhibition or local archive import.
 
+### One tap back to the top
+
+Open the [Dashboard](https://liriothteltanion.github.io/NovaMusicLab/#/dashboard) and scroll down to the listening totals. The **↑** button sits just above the phone’s room controls. Tap it to return to the start of the room, or press **Enter** when it has keyboard focus.
+
+<p align="center">
+  <a href="./assets/readme/dashboard-return-en.jpg"><img src="./assets/readme/dashboard-return-en.jpg" width="39%" alt="English Dashboard in the Cyber theme. The focused up arrow sits on the right above the room controls."></a>
+  <a href="./assets/readme/dashboard-return-he.jpg"><img src="./assets/readme/dashboard-return-he.jpg" width="39%" alt="Hebrew Dashboard in the Daylight theme. The same up arrow moves to the left for right-to-left reading."></a>
+</p>
+
+The arrow stays on the right in English and Spanish and moves to the left in Hebrew. It joins the tab order only after you scroll past 280 pixels. If your device requests reduced motion, the return skips the smooth scroll.
+
+<sub>Public Dashboard at 390 × 844 pixels, captured on 27 December 2026 from <a href="https://github.com/LiriothTeltanion/NovaMusicLab/commit/451eeb783b41c61545f2a7a76f454b841402340c">build 451eeb7</a>. Select either image for the full view.</sub>
+
 ---
 
 ## 🖼️ v1.6.0 release visuals — source-fingerprinted
