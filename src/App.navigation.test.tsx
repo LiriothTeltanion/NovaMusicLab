@@ -59,6 +59,38 @@ describe('room navigation focus', () => {
     expect(input).toHaveFocus();
   });
 
+  it('keeps a restored trigger and its scroll position when a room arrives after Escape', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const main = document.createElement('main');
+    const heading = document.createElement('h1');
+    const trigger = document.createElement('button');
+    main.append(heading);
+    document.body.append(trigger, main);
+    const origin = document.activeElement;
+    trigger.focus();
+
+    resetRoomViewport(main, origin);
+
+    expect(trigger).toHaveFocus();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(heading).not.toHaveAttribute('tabindex');
+  });
+
+  it('transfers focus from the initiating navigation control on an uninterrupted room change', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const main = document.createElement('main');
+    const heading = document.createElement('h2');
+    const link = document.createElement('button');
+    main.append(heading);
+    document.body.append(link, main);
+    link.focus();
+
+    resetRoomViewport(main, link);
+
+    expect(heading).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledOnce();
+  });
+
   it('falls back when an embedded browser rejects the modern clipboard API', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('permission denied'));
     const execCommand = vi.fn(() => true);

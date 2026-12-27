@@ -390,6 +390,7 @@ Database design, migrations and failure states are documented in [Storage and mi
 - Correct Hebrew RTL document direction and `he-IL` formatting.
 - Fourteen dark and light museum themes.
 - Keyboard-aware navigation, focus restoration and mobile drawer behavior.
+- Open the room map with **Enter** and dismiss it with **Escape**. The trigger keeps focus even if the dashboard finishes loading afterward. [See the 360 px keyboard check](./docs/design/ACCESSIBILITY.md#room-map-focus-on-a-slow-connection).
 - Expressive, Calm and Static atmosphere modes; Calm is the default and the operating-system reduced-motion preference overrides animation.
 - Reduced-motion behavior across application transitions, charts, canvas art and static repository artwork.
 - Exact-value chart tables and CSV exports for non-visual access.
