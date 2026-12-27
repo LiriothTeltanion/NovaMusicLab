@@ -22,6 +22,8 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
 
 ### Fixed
 
+- Preserve keyboard focus and scroll position when a museum room finishes loading after a visitor dismisses the map. A 360 px browser test now delays the dashboard until Escape has returned focus to its trigger.
+
 - Preserved audited release media across same-version documentation-only
   deployments while keeping the full media audit mandatory whenever the
   product version changes.

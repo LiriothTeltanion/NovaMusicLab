@@ -1,5 +1,5 @@
 import CreatorFooterLinks from './components/CreatorFooterLinks';
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import {
   LayoutDashboard, CalendarDays, Trophy, BrainCircuit, Heart,
@@ -466,10 +466,18 @@ function CopyDeepLinkButton({
   );
 }
 
-export function resetRoomViewport(container: HTMLElement | null) {
+export function resetRoomViewport(container: HTMLElement | null, navigationOrigin: Element | null = null) {
   // Lazy room content can finish mounting after the visitor has opened a modal.
   // Never move the page or steal focus from that active interaction.
   if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
+  // Escape can already have returned focus to a map button while the room was loading.
+  // A later interaction owns both focus and scroll. A navigation link that never lost
+  // focus, however, should still hand off to the destination heading.
+  const current = document.activeElement;
+  if (current && current !== document.body && current !== document.documentElement && current !== navigationOrigin) {
+    return;
+  }
 
   window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   if (!container) return;
@@ -481,20 +489,24 @@ export function resetRoomViewport(container: HTMLElement | null) {
   focusTarget.focus({ preventScroll: true });
 }
 
-function RoomReadyFocus({ activeTab, containerRef }: {
+function RoomReadyFocus({ activeTab, containerRef, originRef }: {
   activeTab: Tab;
   containerRef: React.RefObject<HTMLElement | null>;
+  originRef: React.RefObject<Element | null>;
 }) {
   useEffect(() => {
     let settleFrame = 0;
     const layoutFrame = window.requestAnimationFrame(() => {
-      settleFrame = window.requestAnimationFrame(() => resetRoomViewport(containerRef.current));
+      settleFrame = window.requestAnimationFrame(() => {
+        resetRoomViewport(containerRef.current, originRef.current);
+        originRef.current = null;
+      });
     });
     return () => {
       window.cancelAnimationFrame(layoutFrame);
       window.cancelAnimationFrame(settleFrame);
     };
-  }, [activeTab, containerRef]);
+  }, [activeTab, containerRef, originRef]);
 
   return null;
 }
@@ -639,6 +651,11 @@ function AppInner({ boot }: { boot: AppBoot }) {
   // Let a visitor explore the museum first. The tour opens from its explicit controls.
   const [showTour, setShowTour] = useState(false);
   const mainContentRef = useRef<HTMLElement>(null);
+  const navigationOriginRef = useRef<Element | null>(null);
+  // Capture the starting control in the persistent shell, before Suspense resolves.
+  useLayoutEffect(() => {
+    navigationOriginRef.current = document.activeElement;
+  }, [activeTab]);
   const mobileUtilitiesButtonRef = useRef<HTMLButtonElement>(null);
   const mobileUtilitiesPanelRef = useRef<HTMLDivElement>(null);
   const previousTabRef = useRef<Tab>(activeTab);
@@ -1857,7 +1874,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
                       </div>
                     )}
                   </ErrorBoundary>
-                  <RoomReadyFocus activeTab={activeTab} containerRef={mainContentRef} />
+                  <RoomReadyFocus activeTab={activeTab} containerRef={mainContentRef} originRef={navigationOriginRef} />
                 </Suspense>
               </motion.div>
             </AnimatePresence>

@@ -158,7 +158,15 @@ test('the compact shell stays usable without horizontal overflow at 360px', asyn
     window.localStorage.setItem('nml_motion_mode', 'static');
   });
 
-  await page.goto('/#/dashboard');
+  // Hold the lazy module until Escape restores focus. A warm cache or fast machine
+  // otherwise masks the race between opening the map and mounting the room.
+  let resumeDashboard!: () => void;
+  const dashboardGate = new Promise<void>(resolve => { resumeDashboard = resolve; });
+  await page.route(/\/Dashboard-[^/]+\.js$/, async route => {
+    await dashboardGate;
+    await route.continue();
+  });
+  await page.goto('/#/dashboard', { waitUntil: 'domcontentloaded' });
 
   const header = page.getByTestId('museum-app-header');
   const console = page.getByTestId('expedition-console');
@@ -172,6 +180,15 @@ test('the compact shell stays usable without horizontal overflow at 360px', asyn
   await roomMapTrigger.click();
   await expect(page.getByRole('dialog', { name: 'Room map' })).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(roomMapTrigger).toBeFocused();
+  const roomHeading = page.getByRole('heading', { name: 'The Control Room' });
+  await expect(roomHeading).toHaveCount(0);
+  resumeDashboard();
+  await expect(roomHeading).toBeVisible();
+  // Wait through both layout frames and the following paint before checking the settled focus.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i += 1) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  });
   await expect(roomMapTrigger).toBeFocused();
 
   const mobileDock = page.locator('.museum-mobile-dock');
