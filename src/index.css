@@ -1263,6 +1263,31 @@ a:focus-visible,
   isolation: isolate;
 }
 
+/* A living room paints its own ground, so the tint that softened the drawing is not needed. */
+.dynamic-museum-background[data-live='true'] {
+  opacity: 1;
+  filter: none;
+}
+
+.room-atmosphere {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.room-atmosphere[data-live='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-atmosphere {
+    transition: none;
+  }
+}
+
 .dynamic-museum-grid {
   position: absolute;
   inset: -12%;

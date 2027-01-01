@@ -626,6 +626,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
     }
   });
   const effectiveMotionMode: MotionMode = reduceMotion ? 'static' : motionMode;
+  const [isBackdropLive, setIsBackdropLive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(getMuseumSoundEnabled);
   const [baseMusicData, setBaseMusicData] = useState<MusicDnaData>(() => boot.data);
   const [genreAssignments, setGenreAssignments] = useState<GenreAssignment[]>(() => boot.genreAssignments);
@@ -1356,12 +1357,12 @@ function AppInner({ boot }: { boot: AppBoot }) {
       >
         {skipToContentLabel}
       </a>
-      {activeTab !== 'hero' && effectiveMotionMode === 'expressive' ? (
+      {activeTab !== 'hero' && effectiveMotionMode === 'expressive' && !isBackdropLive ? (
         <Suspense fallback={null}>
           <InteractiveBackdrop data={musicData} motionMode={effectiveMotionMode} />
         </Suspense>
       ) : null}
-      <DynamicMuseumBackground activeTab={activeTab} data={musicData} motionMode={effectiveMotionMode} />
+      <DynamicMuseumBackground activeTab={activeTab} data={musicData} motionMode={effectiveMotionMode} onLiveChange={setIsBackdropLive} />
 
       {/* ── Navbar ── */}
       <header data-testid="museum-app-header" className="nova-app-header sticky top-0 z-40 w-full border-b px-2 py-2 backdrop-blur-md sm:px-4"

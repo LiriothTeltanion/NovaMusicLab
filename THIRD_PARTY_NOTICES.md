@@ -24,7 +24,7 @@ Consult `package-lock.json` and the installed package license files for exact ve
 
 ## Fonts
 
-The application currently requests Inter, Space Grotesk and Noto Sans Hebrew through Google Fonts. Their font licenses and Google's delivery/privacy terms apply.
+Archivo, Inter, Space Grotesk and Noto Sans Hebrew are served from `public/fonts/` as WOFF2 subsets. Each family is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/). Visitors no longer contact Google Fonts.
 
 ## Structured music metadata
 

@@ -1,13 +1,16 @@
-import React, { useId, useMemo } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import AnimatedParticles from './AnimatedParticles';
+import RoomAtmosphere from './RoomAtmosphere';
 import { museumVisualFor, type MotionMode } from './museumVisualIdentity';
 
 interface DynamicMuseumBackgroundProps {
   activeTab: string;
   data: MusicDnaData;
   motionMode?: MotionMode;
+  /** Tells the page whether the living background is on screen, so nothing else has to paint behind it. */
+  onLiveChange?: (live: boolean) => void;
 }
 
 interface NodePoint {
@@ -131,8 +134,14 @@ export default function DynamicMuseumBackground({
   activeTab,
   data,
   motionMode = 'calm',
+  onLiveChange,
 }: DynamicMuseumBackgroundProps) {
   const { tc } = useApp();
+  const [isLive, setIsLive] = useState(false);
+  const handleLive = useCallback((live: boolean) => {
+    setIsLive(live);
+    onLiveChange?.(live);
+  }, [onLiveChange]);
   const reactId = useId().replaceAll(':', '');
   const identity = museumVisualFor(activeTab);
   const section = identity.background;
@@ -188,8 +197,24 @@ export default function DynamicMuseumBackground({
       style={style}
       data-family={identity.family}
       data-motion={motionMode}
+      data-live={isLive}
       aria-hidden="true"
     >
+      {/* The landing brings its own landscape. Every other room breathes here,
+          and the drawing below stays as its still version on devices without a
+          usable graphics card. */}
+      {activeTab !== 'hero' ? (
+        <RoomAtmosphere
+          family={identity.family}
+          colors={identity.palette}
+          density={section.density}
+          angle={section.angle}
+          motion={motionMode}
+          onLiveChange={handleLive}
+        />
+      ) : null}
+      {isLive && activeTab !== 'hero' ? null : (
+      <>
       <div className="dynamic-museum-grid" />
       <div className="dynamic-museum-field dynamic-museum-field-a" />
       <div className="dynamic-museum-field dynamic-museum-field-b" />
@@ -330,6 +355,8 @@ export default function DynamicMuseumBackground({
           ))}
         </g>
       </svg>
+      </>
+      )}
     </div>
   );
 }

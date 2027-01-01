@@ -264,6 +264,11 @@
     background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 78%, transparent), transparent 22rem);
   }
 
+  /* The cover card stands where the tag would; the reader below says the same. */
+  .nova-terrain__tag {
+    display: none;
+  }
+
   .nova-hero__ledger {
     margin-top: 0.5rem;
     border-radius: 1.1rem;

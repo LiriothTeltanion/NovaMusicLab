@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { localeFor, pickLanguage, type Lang } from '../../utils/i18n';
-import type { ScenePalette, Stage } from '../../scene/glStage';
+import type { Stage } from '../../scene/glStage';
 import type { ListeningTerrainScene, TerrainLayout, TerrainMarker } from '../../scene/scenes/listeningTerrain';
 import type { MotionMode } from '../museumVisualIdentity';
 import type { HeroHorizonPoint, HeroHorizonSeries, HeroRange } from './heroHorizonSeries';
@@ -137,32 +137,22 @@ export default function ListeningTerrain({ series, ranges, focus, lang, motion, 
     };
 
     const start = async (surface: HTMLCanvasElement) => {
-      const [{ createStage }, { createListeningTerrain }, { linearColor }] = await Promise.all([
-        import('../../scene/glStage'), import('../../scene/scenes/listeningTerrain'), import('../../scene/math'),
+      const [{ createStage }, { createListeningTerrain }, { readScenePalette, watchTheme }] = await Promise.all([
+        import('../../scene/glStage'), import('../../scene/scenes/listeningTerrain'), import('../../scene/themePalette'),
       ]);
       if (cancelled) return;
-      const readPalette = (): ScenePalette => {
-        const style = getComputedStyle(document.documentElement);
-        const color = (name: string, fallback: readonly [number, number, number]) => linearColor(style.getPropertyValue(name), fallback);
-        return {
-          cyan: color('--c1', [0, 0.89, 0.99]), pink: color('--c2', [0.93, 0.02, 0.24]), violet: color('--c3', [0.4, 0.09, 0.93]),
-          blue: color('--c4', [0.07, 0.59, 0.87]), background: color('--bg', [0, 0, 0.01]),
-          light: document.documentElement.getAttribute('data-mode') === 'light',
-        };
-      };
       const scene = createListeningTerrain(ranges, layout, placeTag);
       scene.setFocus(placeOf(series, ranges, focus.get()));
       const stage = createStage({
-        canvas: surface, scene, motion: motionRef.current, palette: readPalette(), pointerTarget: frame,
+        canvas: surface, scene, motion: motionRef.current, palette: readScenePalette(), pointerTarget: frame,
         onState: state => { if (!cancelled) setLive(state === 'ready'); },
       });
       if (!stage) return;
       sceneRef.current = scene;
       stageRef.current = stage;
-      const themes = new MutationObserver(() => stage.setPalette(readPalette()));
-      themes.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-mode', 'data-theme', 'class'] });
+      const stopTheme = watchTheme(palette => stage.setPalette(palette));
       stopWatching = () => {
-        themes.disconnect();
+        stopTheme();
         stage.dispose();
         stageRef.current = null;
         sceneRef.current = null;
