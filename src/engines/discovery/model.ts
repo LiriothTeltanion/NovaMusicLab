@@ -163,5 +163,6 @@ export interface YearReading {
   year: number;
   /** Plays are null when the archive does not count them per artist and year. */
   artists: Array<{ artist: DiscoveryArtist; plays: number | null }>;
+  /** The song of the year. Totals do not say who sings it. */
   track?: string;
 }

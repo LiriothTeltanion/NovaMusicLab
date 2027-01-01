@@ -122,10 +122,12 @@ export function createTotalsSource(data: MusicDnaData): DiscoverySource {
   const setList = (kind: SetListKind, from?: string): SetList | null => {
     let entries: SetListEntry[] = [];
     if (kind === 'years') {
-      entries = eras.filter(era => era.top_artist && era.top_track).map(era => ({
+      // `top_track` is the song of the year, often by somebody else, so each
+      // leader is paired with the song of their own that the museum knows.
+      entries = eras.filter(era => byName.has(era.top_artist)).map(era => ({
         artistKey: era.top_artist,
         artist: era.top_artist,
-        track: era.top_track,
+        track: favouriteSong(era.top_artist),
         note: { kind: 'year', year: era.year },
       }));
     } else if (kind === 'repeat') {
