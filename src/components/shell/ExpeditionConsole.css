@@ -289,7 +289,7 @@
   background: color-mix(in srgb, var(--c1) 7%, var(--bg));
 }
 
-.nova-command-trigger > span,
+.nova-command-trigger > span:not(.nova-prism),
 .nova-command-trigger > kbd {
   position: absolute;
   width: 1px;
@@ -674,5 +674,94 @@
   .nova-command__journeys button,
   .nova-command__rooms ul > li > button {
     transition: none;
+  }
+}
+
+/* Nova analog studio: layered anodized navy, etched circuit tracks, LED state.
+   Keep signal purely decorative; the archive is a dated snapshot, never a live connection. */
+:root:not([data-mode='light']) :is(.expedition-journey,.archive-capsule,.nova-command-trigger,.nova-command,.archive-capsule__panel) {
+  background:
+    linear-gradient(125deg,#b2e5ff13,transparent 34%),
+    repeating-linear-gradient(0deg,#b9ddff05 0 1px,transparent 1px 4px),
+    linear-gradient(146deg,#162c48,#070e1b 62%,#0b2135);
+  border-color: #365a78;
+  box-shadow: inset 0 1px 0 #d2f2ff4a,inset 0 -2px 4px #02060d99,0 4px 16px #03091344;
+}
+:root:not([data-mode='light']) :is(.nova-command,.archive-capsule__panel) {
+  box-shadow: inset 0 1px 1px #c3efff42,0 0 0 2px #07101f,0 24px 70px #020613bb;
+}
+:root:not([data-mode='light']) :is(.expedition-journey__option,.nova-command__journeys button,.nova-command__rooms ul > li > button,.archive-capsule__manage) {
+  border-color: #354d6a;
+  background: linear-gradient(#192d43,#102135 50%,#091726);
+  color: #d7e4f3;
+  box-shadow: inset 0 1px 0 #d0ebff20,inset 0 -2px 1px #01081395;
+}
+:root:not([data-mode='light']) :is(.expedition-journey__option[aria-pressed='true'],.nova-command__journeys button[aria-pressed='true'],.nova-command__rooms button[aria-current='page']) {
+  border-color: #56cfff;
+  background: linear-gradient(133deg,#1b4262,#11243d 67%,#1e3150);
+  color: #d9f7ff;
+  box-shadow: inset 0 1px 0 #c2f1ff66,inset 0 -2px 0 #41d6ff3d,0 0 15px #38e2ff29;
+}
+:root:not([data-mode='light']) :is(.nova-command__search,.archive-capsule__compact-status,.nova-command__room-icon) {
+  background: linear-gradient(#06101e,#10263c 52%,#071522);
+  box-shadow: inset 0 2px 3px #03070d91,inset 0 -1px 0 #99cbef43;
+}
+:root:not([data-mode='light']) .archive-capsule__compact-status {
+  border-radius: .28rem;
+  padding: .12rem .2rem;
+}
+:root:not([data-mode='light']) :is(.nova-command__header,.archive-capsule__details) {
+  position: relative;
+  background-image:
+    linear-gradient(90deg,#38e2ff55 0 12%,transparent 12% 88%,#38e2ff55 88% 100%),
+    linear-gradient(90deg,transparent 0 11%,#38e2ff2d 11% 89%,transparent 89%);
+  background-size: 100% 1px,100% 1px;
+  background-position: center bottom, center calc(100% - 3px);
+  background-repeat: no-repeat;
+}
+.archive-capsule__signal[data-archive-state='bundled']::after {
+  background: #65bfff;
+  box-shadow: 0 0 7px #65bfff;
+}
+.archive-capsule__signal[data-archive-state='temporary']::after {
+  background: #fbbf24;
+  box-shadow: 0 0 7px #fbbf24;
+}
+:root:not([data-mode='light']) :is(.archive-capsule__term,.nova-command__header small,.nova-command__rooms small,.nova-command__search input::placeholder,.nova-command__journeys h2,.nova-command__rooms h2) {
+  color: #bacce2;
+}
+:root:not([data-mode='light']) .archive-capsule__value { color: #e2f2ff; }
+.archive-capsule__term,.archive-capsule__value,.nova-command__rooms strong,.nova-command__rooms small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.28;
+}
+.archive-capsule__term { align-items: flex-start; }
+.archive-capsule__term svg { flex: none; margin-block-start: .1rem; }
+.nova-command__rooms em { max-width: 30%; white-space: normal; overflow-wrap: anywhere; }
+.nova-command__journeys button span { min-width: 0; overflow-wrap: anywhere; }
+.nova-command__journeys button svg { flex: none; }
+:root[data-mode='light'] .nova-command__journeys button[aria-pressed='true'] {
+  border-color: #2563eb;
+  box-shadow: inset 0 -2px 0 #2563eb;
+}
+:is(.expedition-journey__option,.archive-capsule,.archive-capsule__manage,.nova-command-trigger,.nova-command__close,.nova-command__journeys button,.nova-command__rooms button):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.nova-command__search:focus-within {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+[dir='rtl'] :is(.archive-capsule__term,.nova-command__journeys h2,.nova-command__rooms h2) { letter-spacing: normal; }
+@media (max-width: 680px) {
+  .nova-command__rooms ul > li > button { align-items: flex-start; }
+  .nova-command__rooms em { max-width: 25%; }
+  .archive-capsule__panel { max-height: min(60dvh,34rem); overflow-y: auto; }
+}
+@media (forced-colors: active) {
+  :is(.expedition-journey__option[aria-pressed='true'],.nova-command__journeys button[aria-pressed='true'],.nova-command__rooms button[aria-current='page']) {
+    outline: 2px solid Highlight;
   }
 }

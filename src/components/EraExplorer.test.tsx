@@ -30,6 +30,29 @@ describe('EraExplorer visual identity', () => {
     delete document.documentElement.dataset.language;
   });
 
+  it.each([
+    ['es', 'Dos capítulos, una trayectoria', 'Reproducciones'],
+    ['en', 'Two chapters, one journey', 'Recorded plays'],
+    ['he', 'שני פרקים, מסע אחד', 'השמעות מתועדות'],
+  ])('shows recorded totals and chronological comparison in %s', async (lang, title, plays) => {
+    localStorage.setItem('nml_lang', lang);
+    renderExplorer();
+    const compare = await screen.findByTestId('era-comparison');
+    expect(compare).toHaveAttribute('aria-label', title);
+    const row = within(compare).getByRole('row', { name: new RegExp(plays) });
+    expect(within(row).getAllByRole('cell')).toHaveLength(2);
+    expect(compare).toHaveTextContent(String(data.yearly_eras.at(-2)!.year));
+    expect(compare).toHaveTextContent(String(data.yearly_eras.at(-1)!.year));
+  });
+
+  it('does not fabricate a prior year for the first chapter', async () => {
+    renderExplorer();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('tab', { name: `Seleccionar era ${data.yearly_eras[0].year}` }));
+    expect(screen.getByTestId('era-comparison')).toHaveTextContent('Este es el primer capítulo del archivo.');
+    expect(within(screen.getByTestId('era-comparison')).queryByRole('table')).not.toBeInTheDocument();
+  });
+
   it('renders the newest real chapter as a data-derived poster', () => {
     renderExplorer();
 

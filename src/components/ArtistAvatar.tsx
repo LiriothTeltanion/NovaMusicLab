@@ -1,3 +1,4 @@
+import { rejectMemberPortrait } from '../utils/memberPortraitPolicy';
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useImageLoadTimeout } from '../hooks/useImageLoadTimeout';
@@ -24,6 +25,7 @@ const MEMBER_ENRICHMENT = memberEnrichment as Record<string, { photo?: string }>
 
 interface ArtistAvatarProps {
   name: string;
+  bandMember?: boolean;
   size?: number;
   className?: string;
   /** Rich hover tooltip with genre/country/flag (default on; disable in dense exports). */
@@ -96,6 +98,7 @@ export function getOpenKnowledgeArtistImageUrl(name: string, size: number): stri
  */
 export default function ArtistAvatar({
   name,
+  bandMember = false,
   size = 40,
   className = '',
   tooltip = true,
@@ -117,9 +120,13 @@ export default function ArtistAvatar({
   // only worth starting once nothing bundled answers for this artist. The hero
   // hands both of its portraits an overrideSrc and the curated set covers most
   // of the top 100, so the landing screen never pays for the long tail.
-  const bundledSrc = overrideSrc || memberPhoto || OPEN_PRIMARY_IMAGES[key];
-  if (!bundledSrc) ensureArtistPhotoMap();
-  const originalSrc = bundledSrc || lookupArtistPhoto(key)?.thumb;
+  const quarantine = rejectMemberPortrait(name, overrideSrc || memberPhoto);
+  // A member and a solo artist may be namesakes. Never try a generic
+  // artist gallery to fill an explicitly disputed member portrait.
+  const initialsOnly = bandMember && quarantine;
+  const bundledSrc = quarantine ? undefined : overrideSrc || memberPhoto || OPEN_PRIMARY_IMAGES[key];
+  if (!bundledSrc && !initialsOnly) ensureArtistPhotoMap();
+  const originalSrc = initialsOnly ? undefined : bundledSrc || lookupArtistPhoto(key)?.thumb;
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
   const [stage, setStage] = useState<'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
     originalSrc ? 'optimized' : 'gallery-loading',
@@ -140,7 +147,7 @@ export default function ArtistAvatar({
 
   useEffect(() => {
     if (stage !== 'gallery-loading') return;
-    if (!fallbackToGallery) {
+    if (initialsOnly || !fallbackToGallery) {
       setStage('failed');
       return;
     }
@@ -176,7 +183,7 @@ export default function ArtistAvatar({
     return () => {
       cancelled = true;
     };
-  }, [fallbackToGallery, name, originalSrc, optimizedSrc, size, stage]);
+  }, [initialsOnly, fallbackToGallery, name, originalSrc, optimizedSrc, size, stage]);
 
   const advanceImageFallback = useCallback(() => {
     setLoaded(false);
@@ -193,7 +200,7 @@ export default function ArtistAvatar({
     });
   }, [fallbackToGallery, galleryIndex, galleryUrls.length, optimizedSrc, originalSrc]);
 
-  const src = stage === 'original'
+  const src = initialsOnly ? undefined : stage === 'original'
     ? originalSrc
     : stage === 'gallery'
       ? galleryUrls[galleryIndex]

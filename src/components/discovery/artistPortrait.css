@@ -1,0 +1,34 @@
+.artist-portrait {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.artist-portrait img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--portrait-ratio, 4 / 5);
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--c1) 12%, var(--bg));
+}
+
+.artist-portrait figcaption {
+  color: var(--type-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.artist-portrait a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.artist-portrait a:hover {
+  color: var(--type-ink-strong);
+}

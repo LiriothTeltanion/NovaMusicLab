@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const defaultOutputPath = path.join(repoRoot, 'src', 'data', 'music_dna_compiled.json');
 const defaultGenreCatalogOutputPath = path.join(repoRoot, 'src', 'data', 'music_dna_genre_catalog.json');
+const publicDatasetManifestPath = path.join(repoRoot, 'src', 'data', 'public_dataset_manifest.json');
 
 function writeLine(message = '') {
   process.stdout.write(`${message}\n`);
@@ -230,6 +231,19 @@ function applyFlagshipStamps(compiledData, options) {
   );
 }
 
+/**
+ * The zone the museum's own days and hours are counted in, as its manifest
+ * declares it. Without it the parser would use the clock of whichever computer
+ * runs this script, and compiling on a trip would quietly move plays made
+ * around midnight to another day. Any other archive keeps its owner's clock.
+ */
+function analysisTimeZoneFor(options) {
+  if (!options.flagship) return undefined;
+  const { analysisTimezone } = JSON.parse(fs.readFileSync(publicDatasetManifestPath, 'utf8'));
+  if (!analysisTimezone) throw new Error('public_dataset_manifest.json declares no analysisTimezone.');
+  return analysisTimezone;
+}
+
 async function loadParser() {
   const vite = await createServer({
     root: repoRoot,
@@ -297,6 +311,7 @@ async function compileData(options) {
     csvTexts,
     spotifyJsonTexts: streamingJsonTexts,
     youtubeHtmlTexts,
+    analysisTimeZone: analysisTimeZoneFor(options),
   });
   applyFlagshipStamps(compiledData, options);
   const metrics = compiledData.core_metrics;

@@ -119,6 +119,20 @@ describe('ObsessionDetector', () => {
     expect(within(spotlight).getByText('9×')).toHaveAttribute('dir', 'ltr');
   }, 15_000);
 
+  it('shows the flagship days and hours on the clock the archive was listened to on', () => {
+    renderRoom('es', {
+      ...testData,
+      narrative_scope: 'flagship',
+      obsessions: [{ artist: 'Artist One', track: 'Signal One', date: '2021-07-26', count: 31 }],
+      sessions: [{ ...testData.sessions[0], start: '2025-09-29T21:55:11.000Z' }],
+    });
+
+    const room = screen.getByTestId('obsession-room');
+    expect(room).toHaveTextContent('26 jul 2021');
+    // 21:55 UTC is already the next day in Jerusalem, whoever is reading.
+    expect(room).toHaveTextContent(/30 sept? 2025 · 00:55/);
+  });
+
   it('shows honest empty states for archives without loops or sessions', () => {
     renderRoom('en', { ...testData, obsessions: [], sessions: [] });
 

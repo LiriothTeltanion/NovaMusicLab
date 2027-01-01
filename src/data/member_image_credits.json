@@ -1,0 +1,4475 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2027-01-01",
+  "matchingPolicy": "A member photo ships only when its own source page, or the Wikipedia or Wikidata page that uses it, names that musician, and when author, licence and source page are recorded. Likeness is never evidence. Without such a photo the member keeps the initials monogram.",
+  "portraits": {
+    "aaron north": {
+      "photos": [
+        {
+          "file": "Aaron North Edinburgh 2007-08-21 (cropped).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Aaron North at Nine Inch Nails gig"
+        }
+      ]
+    },
+    "adam hann": {
+      "photos": [
+        {
+          "file": "The 1975 - 2019158235719 2019-06-07 Rock am Ring - 2278 - AK8I7628 (cropped).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Adam Hann"
+        }
+      ]
+    },
+    "adrian belew": {
+      "photos": [
+        {
+          "file": "Beat Sept 18 2024, Phoenix, Arizona (1) (Adrian Belew crop).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Adrian Belew"
+        }
+      ]
+    },
+    "aksu hanttu": {
+      "photos": [
+        {
+          "file": "Entwine - Kuopio Rockcock - Aksu Hanttu 01.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Entwine Kuopio Rockcock 2008"
+        }
+      ]
+    },
+    "alessandro cortini": {
+      "photos": [
+        {
+          "file": "Alessandro Cortini & His Buchla 200e.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Alessandro Cortini"
+        }
+      ]
+    },
+    "alex beyrodt": {
+      "photos": [
+        {
+          "file": "Alexbeyrodt.png",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Der Gitarrist Alex Beyrodt"
+        }
+      ]
+    },
+    "alex carapetis": {
+      "photos": [
+        {
+          "file": "Wolfmother 2016 (13 von 13).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Category: Members of the Dead Daisies. Portrait in the English Wikipedia article on Alex Carapetis"
+        }
+      ]
+    },
+    "alex grossi": {
+      "photos": [
+        {
+          "file": "ALEX GROSSI.jpg",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Category: Quiet Riot, guitarists from the United States. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "alex landenburg": {
+      "photos": [
+        {
+          "file": "LTRhapsody 2016, Alex.JPG",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Luca Turilli's Rhapsody: Alex Landenburg"
+        }
+      ]
+    },
+    "anders nyström": {
+      "photos": [
+        {
+          "file": "Bloodbath – Wacken Open Air 2015 04.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Anders Nyström"
+        }
+      ]
+    },
+    "andi deris": {
+      "photos": [
+        {
+          "file": "Helloween - Andi Deris at Masters of Rock 2018 by vSpectrum (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Andi Deris"
+        }
+      ]
+    },
+    "aquiles priester": {
+      "photos": [
+        {
+          "file": "Aquiles Priester Cropped -Aquiles Priester El SALVADOR.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Aquiles Priester"
+        },
+        {
+          "file": "W.A.S.P. - Wacken Open Air -DAY 4 -8 (54732202878) (cropped).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article on Aquiles Priester"
+        }
+      ]
+    },
+    "archie cruz": {
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 02.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Archie Cruz. Category: Santa Cruz Tuska 2013"
+        },
+        {
+          "file": "Archie Cruz 2016.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Archie Cruz from Santa Cruz"
+        }
+      ]
+    },
+    "arttu kuosmanen": {
+      "alsoKnownAs": [
+        "Archie Cruz"
+      ],
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 02.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Archie Cruz. Category: Santa Cruz Tuska 2013"
+        }
+      ]
+    },
+    "atticus ross": {
+      "photos": [
+        {
+          "file": "ATTICUS ROSS.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Atticus Ross"
+        }
+      ]
+    },
+    "beat!beat!beat!": {
+      "photos": [
+        {
+          "file": "Beat!Beat!Beat! 2001.jpg",
+          "identity": [
+            "title",
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: Beat!Beat!Beat! live at Dockville festival 2011. Used in de.wikipedia \"Beat! Beat! Beat!\""
+        }
+      ]
+    },
+    "beau bokan": {
+      "photos": [
+        {
+          "file": "2014-06-05 Vainsteam Blessthefall Beau Bokan 05.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Blessthefall"
+        }
+      ]
+    },
+    "ben bruce": {
+      "photos": [
+        {
+          "file": "Ben Bruce 2018.jpg",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Category: Asking Alexandria Rock am Ring 2018. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "big john bates": {
+      "photos": [
+        {
+          "file": "Bigjohnbates frankwesp (cropped).jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "The musician is also credited as co-author"
+        }
+      ]
+    },
+    "bill kaulitz": {
+      "photos": [
+        {
+          "file": "Tokio Hotel 2008.06.27 001 (cropped).jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Bill Kaulitz in 2008"
+        },
+        {
+          "file": "2023-09-28-Bill Kaulitz-Deutscher Fernsehpreis 2023 -0348 (cropped) (cropped).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Bill Kaulitz in 2023"
+        }
+      ]
+    },
+    "bill leverty": {
+      "photos": [
+        {
+          "file": "Bill Leverty live.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Bill Leverty"
+        }
+      ]
+    },
+    "billy hamilton": {
+      "alsoKnownAs": [
+        "Bill Hamilton"
+      ],
+      "photos": [
+        {
+          "file": "Silverstein - Bill Hamilton - Two days a week - 2016-07-06-10-22-20.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Bill Hamilton. Category: Silverstein, Two Days a Week 2016"
+        }
+      ]
+    },
+    "blackfield": {
+      "photos": [
+        {
+          "file": "Blackfield2.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Description: Steven Wilson and Aviv Geffen. Category: Blackfield 2005"
+        }
+      ]
+    },
+    "brandon flowers": {
+      "photos": [
+        {
+          "file": "Brandon Flowers by Sarah Junker.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Brandon Flowers"
+        }
+      ]
+    },
+    "charlie clouser": {
+      "photos": [
+        {
+          "file": "Charlie Clouser by Gage Skidmore.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: links to the Wikipedia article on Charlie Clouser"
+        }
+      ]
+    },
+    "chris vrenna": {
+      "photos": [
+        {
+          "file": "Chrisvrennadrums (cropped2).jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Chris Vrenna"
+        }
+      ]
+    },
+    "cj snare": {
+      "alsoKnownAs": [
+        "C.J. Snare"
+      ],
+      "photos": [
+        {
+          "file": "CJ Snare of FireHouse (2008).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: C.J. Snare"
+        }
+      ]
+    },
+    "craig mabbitt": {
+      "photos": [
+        {
+          "file": "Blessthefall Warped Tour 2007 Milwaukee.jpg",
+          "identity": [
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Category: Blessthefall and Craig Mabbitt. Also the portrait Wikipedia or Wikidata uses for this musician"
+        },
+        {
+          "file": "13-06-09 RaR Escape the Fate Craig Mabbitt 03.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Craig Mabbitt"
+        }
+      ]
+    },
+    "curtis ward": {
+      "photos": [
+        {
+          "file": "Bring Me The Horizon Curtis Ward.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Bring Me the Horizon"
+        }
+      ]
+    },
+    "dance gavin dance": {
+      "photos": [
+        {
+          "file": "Jon Mess at Hartford 5-11-22.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description: Jon Mess performing within Dance Gavin Dance. Category: Dance Gavin Dance"
+        }
+      ]
+    },
+    "daniel cardoso": {
+      "photos": [
+        {
+          "file": "DaniHCS1.jpg",
+          "identity": [
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: Daniel Cardoso, his own site. Category: Musicians from Portugal, 1981 births. Portrait on Wikidata item Q5216753 (Daniel Cardoso)"
+        }
+      ]
+    },
+    "daniel cavanagh": {
+      "alsoKnownAs": [
+        "Danny Cavanagh"
+      ],
+      "photos": [
+        {
+          "file": "Daniel Cavanagh.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Danny Cavanagh"
+        }
+      ]
+    },
+    "daniel löble": {
+      "photos": [
+        {
+          "file": "Helloween - Pumpkins United - Wacken Open Air 2018 34 (cropped).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article on Daniel Löble"
+        }
+      ]
+    },
+    "daniel tompkins": {
+      "photos": [
+        {
+          "file": "Tesseract at Campus Industry, Parma, November 24th, 2018.jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the Italian Wikipedia article and on Wikidata item Q63484570 (Daniel Tompkins)"
+        }
+      ]
+    },
+    "daniel tracy": {
+      "photos": [
+        {
+          "file": "Creepers (16472202000).jpg",
+          "identity": [
+            "category",
+            "description"
+          ],
+          "evidence": "Category: Daniel Tracy (drummer). Description: side project of Deafheaven members Dan Tracy and Shiv Mehra"
+        }
+      ]
+    },
+    "danny worsnop": {
+      "photos": [
+        {
+          "file": "Asking Alexandria - Rock am Ring 2018-4441.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Danny Worsnop"
+        }
+      ]
+    },
+    "darren white": {
+      "photos": [
+        {
+          "file": "Anathema (Darren White) @ Roadburn, Tilburg, NL, 12.04.2015.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Roadburn 2015"
+        }
+      ]
+    },
+    "dave keuning": {
+      "photos": [
+        {
+          "file": "Dave Keuning.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Description: guitarist for The Killers"
+        }
+      ]
+    },
+    "dave padden": {
+      "photos": [
+        {
+          "file": "Annihilator @ 70000 tons of metal 2015 01.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Dave Padden"
+        }
+      ]
+    },
+    "dave pybus": {
+      "photos": [
+        {
+          "file": "Dave Pybus.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Dave Pybus of Cradle of Filth"
+        },
+        {
+          "file": "Cradle of Filth Live in Fort Lauderlade (8354392187) (cropped).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Dave Pybus"
+        }
+      ]
+    },
+    "dave “the snake” sabo": {
+      "alsoKnownAs": [
+        "Dave Sabo"
+      ],
+      "photos": [
+        {
+          "file": "Skid Row - Dave \"Snake\" Sabo (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Dave Sabo with Skid Row"
+        }
+      ]
+    },
+    "denis stoff": {
+      "photos": [
+        {
+          "file": "Denis Stoff 2015 cropped.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Denis Stoff. Category: Asking Alexandria Rock am Ring 2015"
+        }
+      ]
+    },
+    "duncan patterson": {
+      "photos": [
+        {
+          "file": "Duncan Patterson.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Duncan Patterson playing with Alternative 4"
+        }
+      ]
+    },
+    "emarosa": {
+      "photos": [
+        {
+          "file": "Emarosa Lineup 2016.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: lineup of the band Emarosa"
+        }
+      ]
+    },
+    "eric lambert": {
+      "photos": [
+        {
+          "file": "2014-06-05 Vainsteam Blessthefall Eric Lambert 01.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Blessthefall"
+        },
+        {
+          "file": "2014-06-05 Vainsteam Blessthefall Eric Lambert 03.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Blessthefall"
+        }
+      ]
+    },
+    "eric rivers": {
+      "photos": [
+        {
+          "file": "H.E.A.T Eric Rivers.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Eric Rivers, guitar player in H.E.A.T"
+        }
+      ]
+    },
+    "erik grönwall": {
+      "photos": [
+        {
+          "file": "Erik Grönwall.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Erik Grönwall"
+        },
+        {
+          "file": "Bokmässan 2024 338 – Erik Grönwall.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Erik Grönwall"
+        }
+      ]
+    },
+    "fredrik norrman": {
+      "alsoKnownAs": [
+        "Fred Norrman"
+      ],
+      "photos": [
+        {
+          "file": "Katatonia 2005 - Fred Norrman.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Fred Norrman from Katatonia"
+        }
+      ]
+    },
+    "georg hólm": {
+      "photos": [
+        {
+          "file": "GeorgHólm.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Georg Hólm playing live. Category: Sigur Rós"
+        }
+      ]
+    },
+    "georg listing": {
+      "photos": [
+        {
+          "file": "Tokio Hotel - Georg Listing.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Georg Listing"
+        },
+        {
+          "file": "Georg Listing 2017.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Georg Listing"
+        }
+      ]
+    },
+    "george clarke": {
+      "photos": [
+        {
+          "file": "Deafheaven @ A Colossal Weekend 2017 37 Crop.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: George Clarke, Deafheaven vocalist"
+        }
+      ]
+    },
+    "george daniel": {
+      "photos": [
+        {
+          "file": "George Daniel - Dublin, June 2023.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: George Daniel (musician)"
+        }
+      ]
+    },
+    "gustav schäfer": {
+      "photos": [
+        {
+          "file": "2017-03-27 Gustav Schäfer Wikipedia Volkshaus Zürich.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Gustav Schäfer"
+        }
+      ]
+    },
+    "henrik ohlsson": {
+      "photos": [
+        {
+          "file": "Scar Symmetry in Avesta april 2010 26-Henrik Ohlsson.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Drummer Henrik Ohlsson in Scar Symmetry"
+        }
+      ]
+    },
+    "ilan rubin": {
+      "photos": [
+        {
+          "file": "IlanRubinatstudiotakenbyfriend.JPG",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Ilan Rubin"
+        }
+      ]
+    },
+    "isles & glaciers": {
+      "photos": [
+        {
+          "file": "IslesAndGlaciers.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Craig Owens and Jonny Craig of Isles & Glaciers"
+        }
+      ]
+    },
+    "jaani kähkönen": {
+      "photos": [
+        {
+          "file": "Entwine - Kuopio Rockcock - Jaani Kähkönen.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Entwine Kuopio Rockcock 2008"
+        }
+      ]
+    },
+    "jamie cavanagh": {
+      "photos": [
+        {
+          "file": "Jamie Cavanagh.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Anathema"
+        }
+      ]
+    },
+    "jani liimatainen": {
+      "photos": [
+        {
+          "file": "Insomnium John Smith 2019 (4).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Jani Liimatainen and Insomnium"
+        }
+      ]
+    },
+    "jared leto": {
+      "photos": [
+        {
+          "file": "Jared Leto, San Diego Comic Con 2016 (2).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Jared Leto in 2016"
+        },
+        {
+          "file": "Jared Leto by Gage Skidmore 2.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Jared Leto"
+        }
+      ]
+    },
+    "jared warth": {
+      "photos": [
+        {
+          "file": "Jared Warth in Berlin 2011.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Jared Warth from Blessthefall"
+        },
+        {
+          "file": "2014-06-05 Vainsteam Blessthefall Jared Warth 01.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Warth (surname)"
+        }
+      ]
+    },
+    "jeff waters": {
+      "photos": [
+        {
+          "file": "Jeff Waters at Wacken Open Air 2013.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Jeff Waters"
+        },
+        {
+          "file": "Annihilator Rockharz 2016 13.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Jeff Waters"
+        }
+      ]
+    },
+    "jeordie white": {
+      "photos": [
+        {
+          "file": "Jeordie White.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Twiggy Ramirez (Jeordie White)"
+        }
+      ]
+    },
+    "joe elliott": {
+      "photos": [
+        {
+          "file": "JoeElliott.JPG",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Joe Elliott with Def Leppard"
+        },
+        {
+          "file": "DefLappardO2061218-24 (49913647568) Cropped.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Joe Elliott"
+        }
+      ]
+    },
+    "joel quartuccio": {
+      "photos": [
+        {
+          "file": "Being as an Ocean Joel Quartuccio Vocals.JPG",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Description: lead vocalist of Being as an Ocean"
+        }
+      ]
+    },
+    "johnny cruz": {
+      "photos": [
+        {
+          "file": "Johnny Cruz 2016 2.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description: Johnny Cruz. Category: Joonas Parkkonen"
+        }
+      ]
+    },
+    "johnny franck": {
+      "photos": [
+        {
+          "file": "Johnny Franck Live.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description and category: Johnny Franck performing in April 2024. Portrait in en, de and es Wikipedia, Wikidata Q112212859"
+        }
+      ]
+    },
+    "johnny kelly": {
+      "photos": [
+        {
+          "file": "JohnnyKelly-2014.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Description: ex-Type O Negative. Category: Johnny Kelly"
+        }
+      ]
+    },
+    "johnny solinger": {
+      "photos": [
+        {
+          "file": "Johnny Solinger – Wacken Open Air 2014 02.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Johnny Solinger"
+        },
+        {
+          "file": "Johnny Solinger – Wacken Open Air 2014 05.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Johnny Solinger"
+        }
+      ]
+    },
+    "jona weinhofen": {
+      "photos": [
+        {
+          "file": "Jona bmth 091709.jpg",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Jona Weinhofen playing with Bring Me the Horizon"
+        }
+      ]
+    },
+    "jonas kjellgren": {
+      "photos": [
+        {
+          "file": "Scar Symmetry Avesta 2011-04-30 (126).JPG",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Jonas Kjellgren"
+        }
+      ]
+    },
+    "jonas renkse": {
+      "photos": [
+        {
+          "file": "Concierto de Katatonia en Barcelona, Razz2.jpg",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Katatonia at Barcelona (Jonas Renkse)"
+        },
+        {
+          "file": "JonasRenkse4Sept2007.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Jonas Renkse singing for Katatonia"
+        }
+      ]
+    },
+    "joni miettinen": {
+      "photos": [
+        {
+          "file": "Entwine - Kuopio Rockcock - Joni Miettinen 01.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Entwine Kuopio Rockcock 2008"
+        }
+      ]
+    },
+    "jonny craig": {
+      "photos": [
+        {
+          "file": "Johnnycraig.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Jonny Craig"
+        },
+        {
+          "file": "Jonny craig townballroom.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Jonny Craig, singer for Emarosa"
+        }
+      ]
+    },
+    "joonas parkkonen": {
+      "alsoKnownAs": [
+        "Johnny Cruz"
+      ],
+      "photos": [
+        {
+          "file": "Johnny Cruz 2016 2.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description: Johnny Cruz. Category: Joonas Parkkonen"
+        }
+      ]
+    },
+    "jordan fish": {
+      "photos": [
+        {
+          "file": "2016 RiP Bring Me the Horizon - Jordan Fish - by 2eight - 8SC6495.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Jordan Fish, Bring Me the Horizon"
+        }
+      ]
+    },
+    "josh bradford": {
+      "photos": [
+        {
+          "file": "2014-06-05 Vainsteam Silverstein Josh Bradford 01.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Josh Bradford"
+        }
+      ]
+    },
+    "josh freese": {
+      "photos": [
+        {
+          "file": "Foo Fighters - 2023153231552 2023-06-02 Rock am Ring - Sven - 1D X MK II - 3725 - B70I4881 (cropped).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article and on Wikidata item Q451076 (Josh Freese)"
+        }
+      ]
+    },
+    "josh silver": {
+      "photos": [
+        {
+          "file": "Josh Silver.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Josh Silver, keyboardist of Type O Negative"
+        },
+        {
+          "file": "Josh Silver 2.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Josh Silver with Type O Negative"
+        }
+      ]
+    },
+    "joshua eustis": {
+      "photos": [
+        {
+          "file": "Joshua Eustis with Telefon Tel Aviv in 2009.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Joshua Eustis performing with Telefon Tel Aviv"
+        }
+      ]
+    },
+    "jukka pelkonen": {
+      "photos": [
+        {
+          "file": "Omnium Gatherum Rockharz 2016 05.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Jukka Pelkonen"
+        }
+      ]
+    },
+    "justin meldal‐johnsen": {
+      "photos": [
+        {
+          "file": "Justin Meldal-Johnsen Santa Barbara, California, 2009.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Justin Meldal-Johnsen, Nine Inch Nails"
+        }
+      ]
+    },
+    "jónsi": {
+      "photos": [
+        {
+          "file": "Sigur Rós, Victoria Park, London (Citadel Festival) (27836688703).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article on Jónsi"
+        }
+      ]
+    },
+    "kai hansen": {
+      "photos": [
+        {
+          "file": "Gamma Ray-10 (53871173995) (cropped).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article on Kai Hansen"
+        }
+      ]
+    },
+    "ken hickey": {
+      "alsoKnownAs": [
+        "Kenny Hickey"
+      ],
+      "photos": [
+        {
+          "file": "Kenny Hickey (cropped).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Kenny Hickey. Category: Seventh Void concert"
+        }
+      ]
+    },
+    "kenneth seil": {
+      "photos": [
+        {
+          "file": "Scar Symmetry in Avesta april 2010 22-Kenneth Seil.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Bass player Kenneth Seil in Scar Symmetry"
+        }
+      ]
+    },
+    "kenny leckremo": {
+      "photos": [
+        {
+          "file": "Heat with Kenny Leckremo.png",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: H.E.A.T with Kenny Leckremo (group photo)"
+        }
+      ]
+    },
+    "keri kelli": {
+      "photos": [
+        {
+          "file": "Keri Kelli Night Ranger 2022 (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Keri Kelli"
+        }
+      ]
+    },
+    "kerry mccoy": {
+      "photos": [
+        {
+          "file": "Kerry McCoy performing with Deafheaven in 2013.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Kerry McCoy (musician)"
+        }
+      ]
+    },
+    "kjartan sveinsson": {
+      "photos": [
+        {
+          "file": "Kjartan “Kjarri” Sveinsson .jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Kjartan Sveinsson"
+        }
+      ]
+    },
+    "la sale famine de valfunde": {
+      "photos": [
+        {
+          "file": "Peste Noire 7.jpg",
+          "identity": [
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: La sale Famine de Valfunde in concert. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "lars palmqvist": {
+      "photos": [
+        {
+          "file": "Scar Symmetry in Avesta april 2010 19-Lars Palmqvist.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Vocalist Lars Palmqvist in Scar Symmetry"
+        }
+      ]
+    },
+    "lee douglas": {
+      "photos": [
+        {
+          "file": "Anathema headline Prog in the Park at Ramblin' man Fair 2019 - 49101412578.jpg",
+          "identity": [
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description: Anathema. Category: Lee Douglas. Portrait in the Polish Wikipedia article and on Wikidata item Q10316864 (Lee Douglas)"
+        },
+        {
+          "file": "Lee Douglas.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Description: Anathema. Category: Lee Douglas"
+        }
+      ]
+    },
+    "lee malia": {
+      "photos": [
+        {
+          "file": "Bring me the Horizon - 2019159205329 2019-06-08 Rock am Ring - 2044 - AK8I9943 (cropped).jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the Spanish and Portuguese Wikipedia articles and on Wikidata item Q51944723 (Lee Malia)"
+        }
+      ]
+    },
+    "leif sundin": {
+      "photos": [
+        {
+          "file": "Leif Sundin Tallinn.JPG",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Category: Heavy metal vocalists/guitarists from Sweden. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "leo stillman": {
+      "photos": [
+        {
+          "file": "Leo Stillman Kotka Soi 2019-06-14 (1).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Leo Stillman"
+        }
+      ]
+    },
+    "les smith": {
+      "photos": [
+        {
+          "file": "Les Smith.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Les Smith of Anathema"
+        },
+        {
+          "file": "Les Smith (cropped).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Les Smith of Anathema"
+        }
+      ]
+    },
+    "lisa fischer": {
+      "photos": [
+        {
+          "file": "Alex Logaiski - DSC08753(e).jpg",
+          "identity": [
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: Lisa Fischer 2023. Category: Session musicians from the United States. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "luke holland": {
+      "photos": [
+        {
+          "file": "Luke Holland on 2014.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Male drummers from the United States"
+        }
+      ]
+    },
+    "manuel gardner fernandes": {
+      "photos": [
+        {
+          "file": "Unprocessed - Manuel Gardner Fernandes - Carlswerk Victoria, Köln - 2024-02-17.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Description: singer and guitar player of Unprocessed"
+        }
+      ]
+    },
+    "mark cross": {
+      "photos": [
+        {
+          "file": "Mark Cross.jpg",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Category: Drummers from England. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "mark stoermer": {
+      "photos": [
+        {
+          "file": "Mark Stoermer Live.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mark Stoermer"
+        }
+      ]
+    },
+    "markus grosskopf": {
+      "photos": [
+        {
+          "file": "Markus Grosskopf (cropped).JPG",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Description: bass guitarist of Helloween"
+        }
+      ]
+    },
+    "markus hirvonen": {
+      "photos": [
+        {
+          "file": "Insomnium Party.San Metal Open Air 2017 31.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Markus Hirvonen"
+        }
+      ]
+    },
+    "markus vanhala": {
+      "photos": [
+        {
+          "file": "Omnium Gatherum 2016231134001 2016-08-18 Summer Breeze - Sven - 1D X - 0214 - DV3P8589 mod.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Markus Vanhala"
+        }
+      ]
+    },
+    "martin atkins": {
+      "photos": [
+        {
+          "file": "Martin Atkins.jpg",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Category: Male drummers from the UK, rock drummers. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "mat sinner": {
+      "photos": [
+        {
+          "file": "Mat Sinner 2009.09.25.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Mat Sinner with Primal Fear"
+        },
+        {
+          "file": "MatSinner2019 (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mat Sinner"
+        }
+      ]
+    },
+    "mats levén": {
+      "photos": [
+        {
+          "file": "Mats Leven.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mats Levén"
+        }
+      ]
+    },
+    "matt kean": {
+      "photos": [
+        {
+          "file": "2016 RiP Bring Me the Horizon - Matt Kean - by 2eight - 8SC6703.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Matt Kean, Bring Me the Horizon"
+        }
+      ]
+    },
+    "matt nicholls": {
+      "photos": [
+        {
+          "file": "Matt Nicholls BMTH.jpg",
+          "identity": [
+            "title",
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: Matt Nicholls. Portrait on Wikidata item Q27049904 (Matt Nicholls)"
+        }
+      ]
+    },
+    "matt traynor": {
+      "photos": [
+        {
+          "file": "Blessthefall - With Full Force 2014 05.jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article and on Wikidata item Q6006424 (Matt Traynor)"
+        }
+      ]
+    },
+    "matt wachter": {
+      "photos": [
+        {
+          "file": "Angels&Airwaves Hansaring 02 Matt Wachter.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Matt Wachter"
+        }
+      ]
+    },
+    "matthew healy": {
+      "alsoKnownAs": [
+        "Matty Healy"
+      ],
+      "photos": [
+        {
+          "file": "Matthew Matty Healy The 1975 (253662053).jpeg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Matty Healy in 2017"
+        }
+      ]
+    },
+    "mattias norrman": {
+      "photos": [
+        {
+          "file": "Katatonia - Kuopio Rockcock 02.JPG",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait on Wikidata item Q3852328 (Mattias Norrman)"
+        }
+      ]
+    },
+    "megadeth": {
+      "photos": [
+        {
+          "file": "Megadeth at the O2 Arena, London, 26 October 2025.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Megadeth"
+        }
+      ]
+    },
+    "michael foster": {
+      "photos": [
+        {
+          "file": "Firehouse member Michael Foster in 2024.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Description: drummer and member of Firehouse"
+        }
+      ]
+    },
+    "michael kiske": {
+      "photos": [
+        {
+          "file": "Helloween-Michael Kiske by vSpectrum (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Michael Kiske"
+        }
+      ]
+    },
+    "michael weikath": {
+      "photos": [
+        {
+          "file": "Helloween 2016-3.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Michael Weikath"
+        }
+      ]
+    },
+    "middy": {
+      "alsoKnownAs": [
+        "Mitja Toivonen"
+      ],
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 13.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Mitja Toivonen. Category: Santa Cruz Tuska 2013"
+        }
+      ]
+    },
+    "mika tauriainen": {
+      "photos": [
+        {
+          "file": "Entwine - Kuopio Rockcock - Mika Tauriainen 01.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Entwine Kuopio Rockcock 2008"
+        }
+      ]
+    },
+    "mikael åkerfeldt": {
+      "photos": [
+        {
+          "file": "Mikael Akerfeldt 2024.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mikael Åkerfeldt"
+        }
+      ]
+    },
+    "mike mangini": {
+      "photos": [
+        {
+          "file": "2004-11-25 Mike Mangini in Singapore (Clinic).JPG",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mike Mangini"
+        },
+        {
+          "file": "Mike Mangini at Moscow 12 Jul 2011 (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Mike Mangini"
+        }
+      ]
+    },
+    "mitja toivonen": {
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 13.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Mitja Toivonen. Category: Santa Cruz Tuska 2013"
+        }
+      ]
+    },
+    "nameless ghoul": {
+      "alsoKnownAs": [
+        "Nameless Ghouls"
+      ],
+      "photos": [
+        {
+          "file": "Ghost's Nameless Ghoul with confetti on the background.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Nameless Ghouls"
+        }
+      ]
+    },
+    "neige": {
+      "photos": [
+        {
+          "file": "20200229 03 Alcest (49605436357) (cropped).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Neige"
+        }
+      ]
+    },
+    "nick bassett": {
+      "photos": [
+        {
+          "file": "Nick Bassett 1.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Nick Bassett of Nothing"
+        }
+      ]
+    },
+    "nicolas pablo muñoz": {
+      "alsoKnownAs": [
+        "Boy Pablo"
+      ],
+      "photos": [
+        {
+          "file": "Boy Pablo Piknik i Parken 2019 (170641).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Boy Pablo, aka Nicolas Pablo Munoz"
+        }
+      ]
+    },
+    "niilo sevänen": {
+      "photos": [
+        {
+          "file": "Insomnium - Niilo Sevänen 01.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Niilo Sevänen"
+        }
+      ]
+    },
+    "oliver sykes": {
+      "photos": [
+        {
+          "file": "Bring me the Horizon - 2019159204956 2019-06-08 Rock am Ring - 1921 - AK8I9820.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Oliver Sykes"
+        }
+      ]
+    },
+    "orri páll dýrason": {
+      "photos": [
+        {
+          "file": "Roskilde festival 2006. sigur rós. 3.jpg",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Drummer Orri Páll Dýrason of Sigur Rós"
+        }
+      ]
+    },
+    "paul koehler": {
+      "photos": [
+        {
+          "file": "Paul Koehler (2011).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Paul Koehler, drummer for Silverstein"
+        }
+      ]
+    },
+    "paul‐marc rousseau": {
+      "photos": [
+        {
+          "file": "2014-06-05 Vainsteam Silverstein Paul Marc Rousseau 02.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Paul Marc Rousseau"
+        }
+      ]
+    },
+    "per nilsson": {
+      "photos": [
+        {
+          "file": "Scar Symmetry in Avesta april 2010 27-Per Nilsson.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Guitarist Per Nilsson in Scar Symmetry"
+        }
+      ]
+    },
+    "perry richardson": {
+      "photos": [
+        {
+          "file": "PerryRichardson.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Description: former Firehouse bass player. Category: Perry Richardson"
+        }
+      ]
+    },
+    "peter steele": {
+      "photos": [
+        {
+          "file": "Type O Negative - Coliseu dos Recreios3.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Peter Steele"
+        },
+        {
+          "file": "Type O Negative - Coliseu dos Recreios.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Peter Steele"
+        }
+      ]
+    },
+    "phil collen": {
+      "photos": [
+        {
+          "file": "Phil Collen in Australia.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Phil Collen of Def Leppard"
+        }
+      ]
+    },
+    "phil varone": {
+      "photos": [
+        {
+          "file": "Varone3.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Phil Varone. Uploaded by the drummer himself, user Philvarone"
+        }
+      ]
+    },
+    "philip strand": {
+      "photos": [
+        {
+          "file": "Normandie - Bochum Total - 160716LEOKR008681510000.jpg",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Philip Strand (Vocals) of Normandie"
+        }
+      ]
+    },
+    "pino palladino": {
+      "photos": [
+        {
+          "file": "The Who Philadelphia PA Oct. 26, 2008.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Pino Palladino"
+        }
+      ]
+    },
+    "rachel bolan": {
+      "photos": [
+        {
+          "file": "Rachel Bolan – Wacken Open Air 2014 04.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Rachel Bolan of Skid Row"
+        },
+        {
+          "file": "Rachel Bolan – Wacken Open Air 2014 01.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Rachel Bolan of Skid Row"
+        }
+      ]
+    },
+    "rain city drive": {
+      "alsoKnownAs": [
+        "Slaves"
+      ],
+      "photos": [
+        {
+          "file": "Slaves American band.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Slaves performing with Michael Swank"
+        }
+      ]
+    },
+    "ralf scheepers": {
+      "photos": [
+        {
+          "file": "Primal Fear – Logo Hamburg 2016 05.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Ralf Scheepers"
+        }
+      ]
+    },
+    "randy black": {
+      "photos": [
+        {
+          "file": "VSpectrum-Destruction-Randy Black-0339.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Randy Black"
+        }
+      ]
+    },
+    "randy rampage": {
+      "photos": [
+        {
+          "file": "Randyrampage2007.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Randy Rampage of DOA"
+        }
+      ]
+    },
+    "richard patrick": {
+      "photos": [
+        {
+          "file": "Patrick, Richard (2008).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Richard Patrick, lead vocalist for Filter"
+        }
+      ]
+    },
+    "rick allen": {
+      "photos": [
+        {
+          "file": "RickAllen.JPG",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Rick Allen (drummer)"
+        }
+      ]
+    },
+    "rick savage": {
+      "photos": [
+        {
+          "file": "Rick Savage.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Rick Savage. Category: Def Leppard concert"
+        },
+        {
+          "file": "Rick Savage Performing.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Def Leppard bassist Rick Savage"
+        }
+      ]
+    },
+    "rob halford": {
+      "photos": [
+        {
+          "file": "Rob Halford of Judas Priest.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Rob Halford"
+        },
+        {
+          "file": "Rob Halford.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Rob Halford"
+        }
+      ]
+    },
+    "rob hammersmith": {
+      "photos": [
+        {
+          "file": "20140808-0431 PictureOn 2014-Skid Row-Rob Hammersmith.JPG",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Skid Row"
+        }
+      ]
+    },
+    "roberth karlsson": {
+      "photos": [
+        {
+          "file": "Scar Symmetry in Avesta april 2010 07-Roberth Karlsson.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Vocalist Roberth Karlsson in Scar Symmetry"
+        }
+      ]
+    },
+    "robin finck": {
+      "photos": [
+        {
+          "file": "Robin Finck performing with Nine Inch Nails -- June 2009.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Robin Finck with Nine Inch Nails"
+        }
+      ]
+    },
+    "roger öjersson": {
+      "photos": [
+        {
+          "file": "20180518 Gelsenkirchen RockHard Tiamat 0064.jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait in the English Wikipedia article and on Wikidata item Q129533040 (Roger Öjersson)"
+        }
+      ]
+    },
+    "roland grapow": {
+      "photos": [
+        {
+          "file": "Roland-grapow-agapito-2026.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Roland Grapow"
+        }
+      ]
+    },
+    "ronnie vannucci jr.": {
+      "photos": [
+        {
+          "file": "Ronnie Vannucci Jr. 2017.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Ronnie Vannucci Jr."
+        }
+      ]
+    },
+    "ross macdonald": {
+      "photos": [
+        {
+          "file": "Ross MacDonald.png",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Ross MacDonald of The 1975"
+        }
+      ]
+    },
+    "sal abruscato": {
+      "photos": [
+        {
+          "file": "Sal Abruscato.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Sal Abruscato. Category: Members of Type O Negative"
+        }
+      ]
+    },
+    "sascha gerstner": {
+      "photos": [
+        {
+          "file": "Sascha Gerstner live in Hamburg.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Sascha Gerstner"
+        }
+      ]
+    },
+    "scotti hill": {
+      "photos": [
+        {
+          "file": "Scotti Hill.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Scotti Hill, guitarist of Skid Row"
+        },
+        {
+          "file": "Scotti Hill – Wacken Open Air 2014 03.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Scotti Hill of Skid Row"
+        }
+      ]
+    },
+    "sebastian bach": {
+      "photos": [
+        {
+          "file": "Sebastian Bach 2012.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Sebastian Bach"
+        }
+      ]
+    },
+    "shane told": {
+      "photos": [
+        {
+          "file": "Silverstein - Rock am Ring 2023-44230.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Shane Told. Category: Silverstein Rock am Ring 2023"
+        }
+      ]
+    },
+    "shannon leto": {
+      "photos": [
+        {
+          "file": "Thrity Seconds to Mars - 2018152231538 2018-06-01 Rock am Ring - 1D X MK II - 1833 - AK8I3702 (cropped).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Shannon Leto in 2018"
+        },
+        {
+          "file": "Shannon Leto 2024.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Shannon Leto"
+        }
+      ]
+    },
+    "shiv mehra": {
+      "photos": [
+        {
+          "file": "Deafheaven @ A Colossal Weekend 2017 40.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Shiv Mehra"
+        }
+      ]
+    },
+    "solon bixler": {
+      "photos": [
+        {
+          "file": "Solon bixler aug 07.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Solon Bixler"
+        }
+      ]
+    },
+    "som wardner": {
+      "photos": [
+        {
+          "file": "Som Wardner.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Rock guitarists from England"
+        }
+      ]
+    },
+    "stefan schwarzmann": {
+      "photos": [
+        {
+          "file": "W0754-Hellfest2013 Accept StefanSchwarzmann 69398 (cropped).JPG",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Stefan Schwarzmann"
+        }
+      ]
+    },
+    "steve clark": {
+      "photos": [
+        {
+          "file": "Steve Clark.jpeg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description: Steve Clark with a Gibson Les Paul. Category: Steve Clark"
+        }
+      ]
+    },
+    "steven wilson": {
+      "photos": [
+        {
+          "file": "HF2023PorcupineTree 3 (cropped).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Steven Wilson"
+        }
+      ]
+    },
+    "stu brooks": {
+      "photos": [
+        {
+          "file": "Stu Brooks-1.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: bassist Stu Brooks"
+        }
+      ]
+    },
+    "taime downe": {
+      "photos": [
+        {
+          "file": "Taime Downe Faster Pussycat 2010.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Faster Pussycat singer Taime Downe. Category: Faster Pussycat members"
+        }
+      ]
+    },
+    "taz": {
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 06.jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait on Wikidata item Q85945689 (Tapani Fagerström, known as Taz, Finnish drummer)"
+        }
+      ]
+    },
+    "the plot in you": {
+      "photos": [
+        {
+          "file": "The Plot In You (7019757459).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: The Plot in You (band)"
+        }
+      ]
+    },
+    "tim henson": {
+      "photos": [
+        {
+          "file": "Tim Henson, Polyphia, Shepherd's Bush Empire (52942364417).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Tim Henson, Polyphia"
+        }
+      ]
+    },
+    "timothy diduro": {
+      "photos": [
+        {
+          "file": "Timbodiduro.jpg",
+          "identity": [
+            "description"
+          ],
+          "evidence": "Description: Timothy DiDuro. Category: Male drummers from the United States"
+        }
+      ]
+    },
+    "tobias forge": {
+      "photos": [
+        {
+          "file": "Ghost Rockavaria 2016 (7 von 14).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Papa Emeritus III (Tobias Forge role)"
+        },
+        {
+          "file": "Tobias Forge (Ghost) au Hellfest 2022.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Tobias Forge (Ghost)"
+        }
+      ]
+    },
+    "tom kaulitz": {
+      "photos": [
+        {
+          "file": "2023-09-28-Bill und Tom Kaulitz-Deutscher Fernsehpreis 2023 -0338 (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Tom Kaulitz"
+        }
+      ]
+    },
+    "tom mikkola": {
+      "photos": [
+        {
+          "file": "Entwine - Kuopio Rockcock - Tom Mikkola.jpg",
+          "identity": [
+            "title"
+          ],
+          "evidence": "Category: Entwine Kuopio Rockcock 2008"
+        }
+      ]
+    },
+    "tom naumann": {
+      "photos": [
+        {
+          "file": "Tom Naumann - 2018102201504 2018-04-12 Rock Meets Classic - Sven - 1D X MK II - 0303 - B70I8605.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Tom Naumann - Rock meets Classic 2018"
+        }
+      ]
+    },
+    "tomo miličević": {
+      "photos": [
+        {
+          "file": "Tomo Miličević 30 Seconds to Mars.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Tomo Miličević in 2009"
+        },
+        {
+          "file": "Tomo Milicevic (North Gate, 2010) (cropped).jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Tomo Miličević in 2010"
+        }
+      ]
+    },
+    "tomy laisto": {
+      "photos": [
+        {
+          "file": "Mors Principium Est Rockharz 2016 05.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Tomy Laisto"
+        }
+      ]
+    },
+    "tony harnell": {
+      "photos": [
+        {
+          "file": "Kille 12 SV copy.jpg",
+          "identity": [
+            "description",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description and category: Tony Harnell. Also the portrait Wikipedia or Wikidata uses for this musician"
+        },
+        {
+          "file": "Tony Harnell of the Norwegian rock band TNT at Sweden Rock Festival 2023 (cropped).jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Tony Harnell"
+        }
+      ]
+    },
+    "trent reznor": {
+      "photos": [
+        {
+          "file": "Trent Reznor-FEB2008 (cropped, but higher quality) (2).jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Trent Reznor of Nine Inch Nails"
+        }
+      ]
+    },
+    "tyler carter": {
+      "photos": [
+        {
+          "file": "Tyler Carter. Singer of Issues.png",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Tyler Carter of Issues performing live"
+        }
+      ]
+    },
+    "tyler smith": {
+      "photos": [
+        {
+          "file": "TylerTelleSmith.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Tyler \"Telle\" Smith, circa 2003"
+        }
+      ]
+    },
+    "ville friman": {
+      "alsoKnownAs": [
+        "Ville Frimann"
+      ],
+      "photos": [
+        {
+          "file": "Insomnium - Ville Frimann 01.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Ville Friman"
+        }
+      ]
+    },
+    "vincent cavanagh": {
+      "photos": [
+        {
+          "file": "Vincent Cavanagh.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Vincent Cavanagh"
+        },
+        {
+          "file": "The Radicant promo pic 1 LOGO 2.jpg",
+          "identity": [
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Vincent Cavanagh"
+        }
+      ]
+    },
+    "vivian campbell": {
+      "photos": [
+        {
+          "file": "Vivian Campbell guitarist (cropped).jpg",
+          "identity": [
+            "title",
+            "wikipedia"
+          ],
+          "evidence": "Def Leppard at Hellfest 2019. Also the portrait Wikipedia or Wikidata uses for this musician"
+        }
+      ]
+    },
+    "winterhalter": {
+      "photos": [
+        {
+          "file": "Alcest @ Prophecy Fest 2016 13.jpg",
+          "identity": [
+            "wikipedia"
+          ],
+          "evidence": "Portrait of Winterhalter in de.wikipedia and on Wikidata Q39019026"
+        }
+      ]
+    },
+    "zaher zorgati": {
+      "photos": [
+        {
+          "file": "2024 Pol’and’Rock - Myrath (05).jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Category: Zaher Zorgati"
+        },
+        {
+          "file": "Zaher Zorgati with Myrath.jpg",
+          "identity": [
+            "title",
+            "description"
+          ],
+          "evidence": "Description: Singer Zaher Zorgati with Myrath"
+        }
+      ]
+    },
+    "zp theart": {
+      "photos": [
+        {
+          "file": "ZP Theart.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: ZP Theart"
+        },
+        {
+          "file": "ZP Theart Live.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: ZP Theart"
+        }
+      ]
+    },
+    "אביב גפן": {
+      "alsoKnownAs": [
+        "Aviv Geffen"
+      ],
+      "photos": [
+        {
+          "file": "Aviv Geffen 1.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category"
+          ],
+          "evidence": "Description and category: Aviv Geffen"
+        }
+      ]
+    },
+    "אורית שחף": {
+      "alsoKnownAs": [
+        "Orit Shahaf"
+      ],
+      "photos": [
+        {
+          "file": "HaYehudim - Live in Redding 3 232650.jpg",
+          "identity": [
+            "category"
+          ],
+          "evidence": "Description: HaYehudim. Category: Orit Shahaf"
+        }
+      ]
+    },
+    "גיא באר": {
+      "alsoKnownAs": [
+        "Guy Be'er"
+      ],
+      "photos": [
+        {
+          "file": "גיא באר בהופעה במועדון התיאטרון, 2019.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description and category: Guy Be'er. The Hebrew Wikipedia article says Guy Be'er joined HaYehudim in 2003 and left in 2014, as in the line-up"
+        }
+      ]
+    },
+    "גלעד כהנא": {
+      "alsoKnownAs": [
+        "Gilad Kahana",
+        "Gilad Kahane"
+      ],
+      "photos": [
+        {
+          "file": "Gilad Kahane.jpg",
+          "identity": [
+            "title",
+            "category"
+          ],
+          "evidence": "Category: Gilad Kahana"
+        }
+      ]
+    },
+    "דידי ארז": {
+      "alsoKnownAs": [
+        "Didi Erez"
+      ],
+      "photos": [
+        {
+          "file": "Didi Erez - singer, composer and radio broadcaster.jpg",
+          "identity": [
+            "title",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description: singer, composer, radio. Category: Didi Erez. The Hebrew Wikipedia article names Didi Erez as co-founder of Girafot"
+        }
+      ]
+    },
+    "ניר מימון": {
+      "alsoKnownAs": [
+        "Nir Maimon"
+      ],
+      "photos": [
+        {
+          "file": "ניר מימון.jpg",
+          "identity": [
+            "title",
+            "description",
+            "wikipedia"
+          ],
+          "evidence": "Description: Nir Maimon playing bass. Portrait in the Hebrew Wikipedia article and on Wikidata item Q93447434 (Nir Maimon)"
+        }
+      ]
+    },
+    "ערן מיטלמן": {
+      "alsoKnownAs": [
+        "Eran Mitelman"
+      ],
+      "photos": [
+        {
+          "file": "Eran Mitelman at Akko, Israel.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description and category: Eran Mitelman. The Hebrew Wikipedia article names Eran Mitelman as keyboardist of HaYehudim"
+        }
+      ]
+    },
+    "רועי זוארץ": {
+      "alsoKnownAs": [
+        "Roy Zu-Arets"
+      ],
+      "photos": [
+        {
+          "file": "Roy-zu-arets--pianist-composer.jpg",
+          "identity": [
+            "title",
+            "description",
+            "category",
+            "wikipedia"
+          ],
+          "evidence": "Description and category: Roy Zu-Arets. Portrait on Wikidata item Q7373543; the Hebrew Wikipedia article on Guy Zu-Arets names Roy as keyboardist of HaYehudim"
+        }
+      ]
+    }
+  },
+  "files": {
+    "13-06-09 RaR Escape the Fate Craig Mabbitt 03.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:13-06-09_RaR_Escape_the_Fate_Craig_Mabbitt_03.jpg",
+      "width": 2588
+    },
+    "2004-11-25 Mike Mangini in Singapore (Clinic).JPG": {
+      "author": "Sehsuan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2004-11-25_Mike_Mangini_in_Singapore_(Clinic).JPG",
+      "width": 1000
+    },
+    "2014-06-05 Vainsteam Blessthefall Beau Bokan 05.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Blessthefall_Beau_Bokan_05.jpg",
+      "width": 2848
+    },
+    "2014-06-05 Vainsteam Blessthefall Eric Lambert 01.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Blessthefall_Eric_Lambert_01.jpg",
+      "width": 4105
+    },
+    "2014-06-05 Vainsteam Blessthefall Eric Lambert 03.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Blessthefall_Eric_Lambert_03.jpg",
+      "width": 4288
+    },
+    "2014-06-05 Vainsteam Blessthefall Jared Warth 01.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Blessthefall_Jared_Warth_01.jpg",
+      "width": 1690
+    },
+    "2014-06-05 Vainsteam Silverstein Josh Bradford 01.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Silverstein_Josh_Bradford_01.jpg",
+      "width": 4004
+    },
+    "2014-06-05 Vainsteam Silverstein Paul Marc Rousseau 02.jpg": {
+      "author": "Achim Raschka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2014-06-05_Vainsteam_Silverstein_Paul_Marc_Rousseau_02.jpg",
+      "width": 1944
+    },
+    "20140808-0431 PictureOn 2014-Skid Row-Rob Hammersmith.JPG": {
+      "author": "Biha",
+      "license": "CC BY-SA 3.0 DE",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+      "source": "https://commons.wikimedia.org/wiki/File:20140808-0431_PictureOn_2014-Skid_Row-Rob_Hammersmith.JPG",
+      "width": 5184
+    },
+    "2016 RiP Bring Me the Horizon - Jordan Fish - by 2eight - 8SC6495.jpg": {
+      "author": "Stefan Brending (2eight)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2016_RiP_Bring_Me_the_Horizon_-_Jordan_Fish_-_by_2eight_-_8SC6495.jpg",
+      "width": 2048
+    },
+    "2016 RiP Bring Me the Horizon - Matt Kean - by 2eight - 8SC6703.jpg": {
+      "author": "Stefan Brending (2eight)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2016_RiP_Bring_Me_the_Horizon_-_Matt_Kean_-_by_2eight_-_8SC6703.jpg",
+      "width": 1367
+    },
+    "2017-03-27 Gustav Schäfer Wikipedia Volkshaus Zürich.jpg": {
+      "author": "Pascal Parvex",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2017-03-27_Gustav_Sch%C3%A4fer_Wikipedia_Volkshaus_Z%C3%BCrich.jpg",
+      "width": 1440
+    },
+    "20180518 Gelsenkirchen RockHard Tiamat 0064.jpg": {
+      "author": "Markus Felix (PushingPixels)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:20180518_Gelsenkirchen_RockHard_Tiamat_0064.jpg",
+      "width": 2580
+    },
+    "20200229 03 Alcest (49605436357) (cropped).jpg": {
+      "author": "Stéphane Gallay",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:20200229_03_Alcest_(49605436357)_(cropped).jpg",
+      "width": 913
+    },
+    "2023-09-28-Bill Kaulitz-Deutscher Fernsehpreis 2023 -0348 (cropped) (cropped).jpg": {
+      "author": "Superbass",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2023-09-28-Bill_Kaulitz-Deutscher_Fernsehpreis_2023_-0348_(cropped)_(cropped).jpg",
+      "width": 1430
+    },
+    "2023-09-28-Bill und Tom Kaulitz-Deutscher Fernsehpreis 2023 -0338 (cropped).jpg": {
+      "author": "Superbass",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2023-09-28-Bill_und_Tom_Kaulitz-Deutscher_Fernsehpreis_2023_-0338_(cropped).jpg",
+      "width": 1061
+    },
+    "2024 Pol’and’Rock - Myrath (05).jpg": {
+      "author": "Ralf Lotys (Sicherlich)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Pol%E2%80%99and%E2%80%99Rock_-_Myrath_(05).jpg",
+      "width": 1874
+    },
+    "ALEX GROSSI.jpg": {
+      "author": "Fanboy1099",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:ALEX_GROSSI.jpg",
+      "width": 1652
+    },
+    "ATTICUS ROSS.jpg": {
+      "author": "Aaron Tait",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:ATTICUS_ROSS.jpg",
+      "width": 197
+    },
+    "Aaron North Edinburgh 2007-08-21 (cropped).jpg": {
+      "author": "Comfortablyblue",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Aaron_North_Edinburgh_2007-08-21_(cropped).jpg",
+      "width": 800
+    },
+    "Alcest @ Prophecy Fest 2016 13.jpg": {
+      "author": "Grywnn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Alcest_@_Prophecy_Fest_2016_13.jpg",
+      "width": 3648
+    },
+    "Alessandro Cortini & His Buchla 200e.jpg": {
+      "author": "Synthesizers (Flickr)",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Cortini_%26_His_Buchla_200e.jpg",
+      "width": 1071
+    },
+    "Alex Logaiski - DSC08753(e).jpg": {
+      "author": "OriginalArtistsNY",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Logaiski_-_DSC08753(e).jpg",
+      "width": 2336
+    },
+    "Alexbeyrodt.png": {
+      "author": "Tromla",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexbeyrodt.png",
+      "width": 1130
+    },
+    "Anathema (Darren White) @ Roadburn, Tilburg, NL, 12.04.2015.jpg": {
+      "author": "deepskyobject",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Anathema_(Darren_White)_@_Roadburn,_Tilburg,_NL,_12.04.2015.jpg",
+      "width": 1920
+    },
+    "Anathema headline Prog in the Park at Ramblin' man Fair 2019 - 49101412578.jpg": {
+      "author": "kitmasterbloke",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Anathema_headline_Prog_in_the_Park_at_Ramblin'_man_Fair_2019_-_49101412578.jpg",
+      "width": 3888
+    },
+    "Angels&Airwaves Hansaring 02 Matt Wachter.jpg": {
+      "author": "A.Savin",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Angels%26Airwaves_Hansaring_02_Matt_Wachter.jpg",
+      "width": 2519
+    },
+    "Annihilator @ 70000 tons of metal 2015 01.jpg": {
+      "author": "Grywnn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Annihilator_@_70000_tons_of_metal_2015_01.jpg",
+      "width": 1365
+    },
+    "Annihilator Rockharz 2016 13.jpg": {
+      "author": "S. Bollmann",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Annihilator_Rockharz_2016_13.jpg",
+      "width": 3648
+    },
+    "Aquiles Priester Cropped -Aquiles Priester El SALVADOR.jpg": {
+      "author": "Iphoenix 03",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Aquiles_Priester_Cropped_-Aquiles_Priester_El_SALVADOR.jpg",
+      "width": 773
+    },
+    "Archie Cruz 2016.jpg": {
+      "author": "Elena Pavlova",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Archie_Cruz_2016.jpg",
+      "width": 1000
+    },
+    "Asking Alexandria - Rock am Ring 2018-4441.jpg": {
+      "author": "Andreas Lawen, Fotandi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Asking_Alexandria_-_Rock_am_Ring_2018-4441.jpg",
+      "width": 4480
+    },
+    "Aviv Geffen 1.jpg": {
+      "author": "Ronen Fadida",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Aviv_Geffen_1.jpg",
+      "width": 1080
+    },
+    "Beat Sept 18 2024, Phoenix, Arizona (1) (Adrian Belew crop).jpg": {
+      "author": "Kevin Dooley",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Beat_Sept_18_2024,_Phoenix,_Arizona_(1)_(Adrian_Belew_crop).jpg",
+      "width": 853
+    },
+    "Beat!Beat!Beat! 2001.jpg": {
+      "author": "Lara Janssen",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Beat!Beat!Beat!_2001.jpg",
+      "width": 3456
+    },
+    "Being as an Ocean Joel Quartuccio Vocals.JPG": {
+      "author": "Goroth",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Being_as_an_Ocean_Joel_Quartuccio_Vocals.JPG",
+      "width": 4608
+    },
+    "Ben Bruce 2018.jpg": {
+      "author": "Andreas Lawen, Fotandi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ben_Bruce_2018.jpg",
+      "width": 2718
+    },
+    "Bigjohnbates frankwesp (cropped).jpg": {
+      "author": "Frank Wesp / Big John Bates",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bigjohnbates_frankwesp_(cropped).jpg",
+      "width": 342
+    },
+    "Bill Leverty live.jpg": {
+      "author": "Limply",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bill_Leverty_live.jpg",
+      "width": 2048
+    },
+    "Blackfield2.jpg": {
+      "author": "Alex Harden",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Blackfield2.jpg",
+      "width": 1280
+    },
+    "Blessthefall - With Full Force 2014 05.jpg": {
+      "author": "Grywnn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Blessthefall_-_With_Full_Force_2014_05.jpg",
+      "width": 2048
+    },
+    "Blessthefall Warped Tour 2007 Milwaukee.jpg": {
+      "author": "Chad (Flickr)",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Blessthefall_Warped_Tour_2007_Milwaukee.jpg",
+      "width": 486
+    },
+    "Bloodbath – Wacken Open Air 2015 04.jpg": {
+      "author": "Frank Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bloodbath_%E2%80%93_Wacken_Open_Air_2015_04.jpg",
+      "width": 4000
+    },
+    "Bokmässan 2024 338 – Erik Grönwall.jpg": {
+      "author": "Johan Jönsson (Julle)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bokm%C3%A4ssan_2024_338_%E2%80%93_Erik_Gr%C3%B6nwall.jpg",
+      "width": 5568
+    },
+    "Boy Pablo Piknik i Parken 2019 (170641).jpg": {
+      "author": "Tore Sætre",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Boy_Pablo_Piknik_i_Parken_2019_(170641).jpg",
+      "width": 900
+    },
+    "Brandon Flowers by Sarah Junker.jpg": {
+      "author": "Sarah Junker",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Brandon_Flowers_by_Sarah_Junker.jpg",
+      "width": 774
+    },
+    "Bring Me The Horizon Curtis Ward.jpg": {
+      "author": "chloe delong",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_Me_The_Horizon_Curtis_Ward.jpg",
+      "width": 398
+    },
+    "Bring me the Horizon - 2019159204956 2019-06-08 Rock am Ring - 1921 - AK8I9820.jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_me_the_Horizon_-_2019159204956_2019-06-08_Rock_am_Ring_-_1921_-_AK8I9820.jpg",
+      "width": 1914
+    },
+    "Bring me the Horizon - 2019159205329 2019-06-08 Rock am Ring - 2044 - AK8I9943 (cropped).jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_me_the_Horizon_-_2019159205329_2019-06-08_Rock_am_Ring_-_2044_-_AK8I9943_(cropped).jpg",
+      "width": 2187
+    },
+    "CJ Snare of FireHouse (2008).jpg": {
+      "author": "Kate Patten",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:CJ_Snare_of_FireHouse_(2008).jpg",
+      "width": 2030
+    },
+    "Charlie Clouser by Gage Skidmore.jpg": {
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Charlie_Clouser_by_Gage_Skidmore.jpg",
+      "width": 2034
+    },
+    "Chrisvrennadrums (cropped2).jpg": {
+      "author": "Mousermixer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Chrisvrennadrums_(cropped2).jpg",
+      "width": 474
+    },
+    "Concierto de Katatonia en Barcelona, Razz2.jpg": {
+      "author": "Alterna2",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Concierto_de_Katatonia_en_Barcelona,_Razz2.jpg",
+      "width": 2848
+    },
+    "Cradle of Filth Live in Fort Lauderlade (8354392187) (cropped).jpg": {
+      "author": "Luis Blanco",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Cradle_of_Filth_Live_in_Fort_Lauderlade_(8354392187)_(cropped).jpg",
+      "width": 2035
+    },
+    "Creepers (16472202000).jpg": {
+      "author": "Allan Wan",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Creepers_(16472202000).jpg",
+      "width": 4170
+    },
+    "DaniHCS1.jpg": {
+      "author": "InsaneMediaGroup",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:DaniHCS1.jpg",
+      "width": 300
+    },
+    "Daniel Cavanagh.jpg": {
+      "author": "Alexandre Cardoso",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Daniel_Cavanagh.jpg",
+      "width": 533
+    },
+    "Dave Keuning.jpg": {
+      "author": "Hillary Lipko",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "source": "https://commons.wikimedia.org/wiki/File:Dave_Keuning.jpg",
+      "width": 1536
+    },
+    "Dave Pybus.jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Dave_Pybus.jpg",
+      "width": 682
+    },
+    "Deafheaven @ A Colossal Weekend 2017 37 Crop.jpg": {
+      "author": "Grywnn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Deafheaven_@_A_Colossal_Weekend_2017_37_Crop.jpg",
+      "width": 2592
+    },
+    "Deafheaven @ A Colossal Weekend 2017 40.jpg": {
+      "author": "Grywnn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Deafheaven_@_A_Colossal_Weekend_2017_40.jpg",
+      "width": 3456
+    },
+    "DefLappardO2061218-24 (49913647568) Cropped.jpg": {
+      "author": "Raph_PH",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:DefLappardO2061218-24_(49913647568)_Cropped.jpg",
+      "width": 2139
+    },
+    "Denis Stoff 2015 cropped.jpg": {
+      "author": "Andreas Lawen, Fotandi",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Denis_Stoff_2015_cropped.jpg",
+      "width": 1571
+    },
+    "Didi Erez - singer, composer and radio broadcaster.jpg": {
+      "author": "Pinhas stern",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Didi_Erez_-_singer,_composer_and_radio_broadcaster.jpg",
+      "width": 1646
+    },
+    "Duncan Patterson.jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Duncan_Patterson.jpg",
+      "width": 2848
+    },
+    "Emarosa Lineup 2016.jpg": {
+      "author": "Hopeless Records",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Emarosa_Lineup_2016.jpg",
+      "width": 1000
+    },
+    "Entwine - Kuopio Rockcock - Aksu Hanttu 01.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Entwine_-_Kuopio_Rockcock_-_Aksu_Hanttu_01.jpg",
+      "width": 2048
+    },
+    "Entwine - Kuopio Rockcock - Jaani Kähkönen.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Entwine_-_Kuopio_Rockcock_-_Jaani_K%C3%A4hk%C3%B6nen.jpg",
+      "width": 1536
+    },
+    "Entwine - Kuopio Rockcock - Joni Miettinen 01.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Entwine_-_Kuopio_Rockcock_-_Joni_Miettinen_01.jpg",
+      "width": 1536
+    },
+    "Entwine - Kuopio Rockcock - Mika Tauriainen 01.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Entwine_-_Kuopio_Rockcock_-_Mika_Tauriainen_01.jpg",
+      "width": 1536
+    },
+    "Entwine - Kuopio Rockcock - Tom Mikkola.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Entwine_-_Kuopio_Rockcock_-_Tom_Mikkola.jpg",
+      "width": 1536
+    },
+    "Eran Mitelman at Akko, Israel.jpg": {
+      "author": "Yuval Y",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Eran_Mitelman_at_Akko,_Israel.jpg",
+      "width": 3000
+    },
+    "Erik Grönwall.jpg": {
+      "author": "Snowflake2235",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Erik_Gr%C3%B6nwall.jpg",
+      "width": 1024
+    },
+    "Firehouse member Michael Foster in 2024.jpg": {
+      "author": "Limply",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Firehouse_member_Michael_Foster_in_2024.jpg",
+      "width": 883
+    },
+    "Foo Fighters - 2023153231552 2023-06-02 Rock am Ring - Sven - 1D X MK II - 3725 - B70I4881 (cropped).jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Foo_Fighters_-_2023153231552_2023-06-02_Rock_am_Ring_-_Sven_-_1D_X_MK_II_-_3725_-_B70I4881_(cropped).jpg",
+      "width": 1864
+    },
+    "Gamma Ray-10 (53871173995) (cropped).jpg": {
+      "author": "Dario De Marco",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Gamma_Ray-10_(53871173995)_(cropped).jpg",
+      "width": 2269
+    },
+    "Georg Listing 2017.jpg": {
+      "author": "Zosmoa",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Georg_Listing_2017.jpg",
+      "width": 397
+    },
+    "GeorgHólm.jpg": {
+      "author": "Shimelle Laine",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:GeorgH%C3%B3lm.jpg",
+      "width": 900
+    },
+    "George Daniel - Dublin, June 2023.jpg": {
+      "author": "Meg Wilson",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:George_Daniel_-_Dublin,_June_2023.jpg",
+      "width": 776
+    },
+    "Ghost Rockavaria 2016 (7 von 14).jpg": {
+      "author": "pitpony.photography",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ghost_Rockavaria_2016_(7_von_14).jpg",
+      "width": 3074
+    },
+    "Ghost's Nameless Ghoul with confetti on the background.jpg": {
+      "author": "BraunOBruno",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ghost's_Nameless_Ghoul_with_confetti_on_the_background.jpg",
+      "width": 2084
+    },
+    "Gilad Kahane.jpg": {
+      "author": "106fm Jerusalem",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Gilad_Kahane.jpg",
+      "width": 462
+    },
+    "H.E.A.T Eric Rivers.jpg": {
+      "author": "Pär Altan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:H.E.A.T_Eric_Rivers.jpg",
+      "width": 2048
+    },
+    "HF2023PorcupineTree 3 (cropped).jpg": {
+      "author": "Selbymay",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:HF2023PorcupineTree_3_(cropped).jpg",
+      "width": 1455
+    },
+    "HaYehudim - Live in Redding 3 232650.jpg": {
+      "author": "Liadmalone",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:HaYehudim_-_Live_in_Redding_3_232650.jpg",
+      "width": 1875
+    },
+    "Heat with Kenny Leckremo.png": {
+      "author": "Gustaf Sandholm Andersson",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Heat_with_Kenny_Leckremo.png",
+      "width": 1160
+    },
+    "Helloween - Andi Deris at Masters of Rock 2018 by vSpectrum (cropped).jpg": {
+      "author": "V-spectrum",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Helloween_-_Andi_Deris_at_Masters_of_Rock_2018_by_vSpectrum_(cropped).jpg",
+      "width": 2244
+    },
+    "Helloween - Pumpkins United - Wacken Open Air 2018 34 (cropped).jpg": {
+      "author": "Frank Schwichtenberg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Helloween_-_Pumpkins_United_-_Wacken_Open_Air_2018_34_(cropped).jpg",
+      "width": 2356
+    },
+    "Helloween 2016-3.jpg": {
+      "author": "pitpony.photography",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Helloween_2016-3.jpg",
+      "width": 3074
+    },
+    "Helloween-Michael Kiske by vSpectrum (cropped).jpg": {
+      "author": "V-spectrum",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Helloween-Michael_Kiske_by_vSpectrum_(cropped).jpg",
+      "width": 1669
+    },
+    "IlanRubinatstudiotakenbyfriend.JPG": {
+      "author": "Rachelcwood123",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:IlanRubinatstudiotakenbyfriend.JPG",
+      "width": 3589
+    },
+    "Insomnium - Niilo Sevänen 01.jpg": {
+      "author": "Frank Schwichtenberg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Insomnium_-_Niilo_Sev%C3%A4nen_01.jpg",
+      "width": 4000
+    },
+    "Insomnium - Ville Frimann 01.jpg": {
+      "author": "Frank Schwichtenberg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Insomnium_-_Ville_Frimann_01.jpg",
+      "width": 4000
+    },
+    "Insomnium John Smith 2019 (4).jpg": {
+      "author": "WanderingTrad",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Insomnium_John_Smith_2019_(4).jpg",
+      "width": 3834
+    },
+    "Insomnium Party.San Metal Open Air 2017 31.jpg": {
+      "author": "S. Bollmann",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Insomnium_Party.San_Metal_Open_Air_2017_31.jpg",
+      "width": 4549
+    },
+    "IslesAndGlaciers.jpg": {
+      "author": "Veronica Luna",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:IslesAndGlaciers.jpg",
+      "width": 3047
+    },
+    "Jamie Cavanagh.jpg": {
+      "author": "Mario (Flickr 7908078@N03)",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jamie_Cavanagh.jpg",
+      "width": 1201
+    },
+    "Jared Leto by Gage Skidmore 2.jpg": {
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jared_Leto_by_Gage_Skidmore_2.jpg",
+      "width": 2724
+    },
+    "Jared Leto, San Diego Comic Con 2016 (2).jpg": {
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jared_Leto,_San_Diego_Comic_Con_2016_(2).jpg",
+      "width": 1755
+    },
+    "Jared Warth in Berlin 2011.jpg": {
+      "author": "Posthc",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jared_Warth_in_Berlin_2011.jpg",
+      "width": 768
+    },
+    "Jeff Waters at Wacken Open Air 2013.jpg": {
+      "author": "Jonas Rogowski",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jeff_Waters_at_Wacken_Open_Air_2013.jpg",
+      "width": 2848
+    },
+    "Jeordie White.jpg": {
+      "author": "Kyral",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jeordie_White.jpg",
+      "width": 220
+    },
+    "JoeElliott.JPG": {
+      "author": "Matt Becker",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:JoeElliott.JPG",
+      "width": 2273
+    },
+    "Johnny Cruz 2016 2.jpg": {
+      "author": "Elena Pavlova",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Cruz_2016_2.jpg",
+      "width": 1000
+    },
+    "Johnny Franck Live.jpg": {
+      "author": "Leo Sypniewski",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Franck_Live.jpg",
+      "width": 295
+    },
+    "Johnny Solinger – Wacken Open Air 2014 02.jpg": {
+      "author": "P. Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Solinger_%E2%80%93_Wacken_Open_Air_2014_02.jpg",
+      "width": 2411
+    },
+    "Johnny Solinger – Wacken Open Air 2014 05.jpg": {
+      "author": "P. Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Solinger_%E2%80%93_Wacken_Open_Air_2014_05.jpg",
+      "width": 3605
+    },
+    "JohnnyKelly-2014.jpg": {
+      "author": "Dominik Matus",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:JohnnyKelly-2014.jpg",
+      "width": 1044
+    },
+    "Johnnycraig.jpg": {
+      "author": "Tori-Chelby Morse",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnnycraig.jpg",
+      "width": 1855
+    },
+    "Jon Mess at Hartford 5-11-22.jpg": {
+      "author": "MrFib",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jon_Mess_at_Hartford_5-11-22.jpg",
+      "width": 3520
+    },
+    "Jona bmth 091709.jpg": {
+      "author": "Al Morales (FEARdesigns)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jona_bmth_091709.jpg",
+      "width": 533
+    },
+    "JonasRenkse4Sept2007.jpg": {
+      "author": "OzzyRules",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:JonasRenkse4Sept2007.jpg",
+      "width": 1024
+    },
+    "Jonny craig townballroom.jpg": {
+      "author": "Alex Kral",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Jonny_craig_townballroom.jpg",
+      "width": 532
+    },
+    "Josh Silver 2.jpg": {
+      "author": "Mark Scott Austin",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Josh_Silver_2.jpg",
+      "width": 559
+    },
+    "Josh Silver.jpg": {
+      "author": "MarkScottAustinTX",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Josh_Silver.jpg",
+      "width": 3648
+    },
+    "Joshua Eustis with Telefon Tel Aviv in 2009.jpg": {
+      "author": "basic_sounds",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Joshua_Eustis_with_Telefon_Tel_Aviv_in_2009.jpg",
+      "width": 1044
+    },
+    "Justin Meldal-Johnsen Santa Barbara, California, 2009.jpg": {
+      "author": "Gebgdc",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Justin_Meldal-Johnsen_Santa_Barbara,_California,_2009.jpg",
+      "width": 2336
+    },
+    "Katatonia - Kuopio Rockcock 02.JPG": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Katatonia_-_Kuopio_Rockcock_02.JPG",
+      "width": 1536
+    },
+    "Katatonia 2005 - Fred Norrman.jpg": {
+      "author": "Krzysztof Raś",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "source": "https://commons.wikimedia.org/wiki/File:Katatonia_2005_-_Fred_Norrman.jpg",
+      "width": 1200
+    },
+    "Kenny Hickey (cropped).jpg": {
+      "author": "Alterna2",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Kenny_Hickey_(cropped).jpg",
+      "width": 2145
+    },
+    "Keri Kelli Night Ranger 2022 (cropped).jpg": {
+      "author": "Lance Cpl. Andrew Bray",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Keri_Kelli_Night_Ranger_2022_(cropped).jpg",
+      "width": 3189
+    },
+    "Kerry McCoy performing with Deafheaven in 2013.jpg": {
+      "author": "Saul Torres",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Kerry_McCoy_performing_with_Deafheaven_in_2013.jpg",
+      "width": 1124
+    },
+    "Kille 12 SV copy.jpg": {
+      "author": "Gregers gram",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Kille_12_SV_copy.jpg",
+      "width": 3287
+    },
+    "Kjartan “Kjarri” Sveinsson .jpg": {
+      "author": "Shimelle Laine",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Kjartan_%E2%80%9CKjarri%E2%80%9D_Sveinsson_.jpg",
+      "width": 800
+    },
+    "LTRhapsody 2016, Alex.JPG": {
+      "author": "XanonymusX",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:LTRhapsody_2016,_Alex.JPG",
+      "width": 3264
+    },
+    "Lee Douglas.jpg": {
+      "author": "adam (Flickr 65226395@N00)",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Lee_Douglas.jpg",
+      "width": 852
+    },
+    "Leif Sundin Tallinn.JPG": {
+      "author": "El Gurka Rapido",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Leif_Sundin_Tallinn.JPG",
+      "width": 2592
+    },
+    "Leo Stillman Kotka Soi 2019-06-14 (1).jpg": {
+      "author": "SilverBullitt",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Leo_Stillman_Kotka_Soi_2019-06-14_(1).jpg",
+      "width": 2561
+    },
+    "Les Smith (cropped).jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Les_Smith_(cropped).jpg",
+      "width": 696
+    },
+    "Les Smith.jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Les_Smith.jpg",
+      "width": 1200
+    },
+    "Luke Holland on 2014.jpg": {
+      "author": "Judson Christudas",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Luke_Holland_on_2014.jpg",
+      "width": 449
+    },
+    "Mark Cross.jpg": {
+      "author": "Mcross",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mark_Cross.jpg",
+      "width": 542
+    },
+    "Mark Stoermer Live.jpg": {
+      "author": "Torey Mundkowsky",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mark_Stoermer_Live.jpg",
+      "width": 1000
+    },
+    "Markus Grosskopf (cropped).JPG": {
+      "author": "PactaSuntServanda",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Markus_Grosskopf_(cropped).JPG",
+      "width": 720
+    },
+    "Martin Atkins.jpg": {
+      "author": "Ryan Van Etten",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Martin_Atkins.jpg",
+      "width": 693
+    },
+    "Mat Sinner 2009.09.25.jpg": {
+      "author": "Thargol",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mat_Sinner_2009.09.25.jpg",
+      "width": 2112
+    },
+    "MatSinner2019 (cropped).jpg": {
+      "author": "Matsinner",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:MatSinner2019_(cropped).jpg",
+      "width": 2991
+    },
+    "Mats Leven.jpg": {
+      "author": "MissSwan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mats_Leven.jpg",
+      "width": 1224
+    },
+    "Matt Nicholls BMTH.jpg": {
+      "author": "Rodiondc",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Matt_Nicholls_BMTH.jpg",
+      "width": 604
+    },
+    "Matthew Matty Healy The 1975 (253662053).jpeg": {
+      "author": "Pedro Mora",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Matthew_Matty_Healy_The_1975_(253662053).jpeg",
+      "width": 1365
+    },
+    "Megadeth at the O2 Arena, London, 26 October 2025.jpg": {
+      "author": "Justice for the Beholder of the Harvester of Blackened Straw",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Megadeth_at_the_O2_Arena,_London,_26_October_2025.jpg",
+      "width": 3609
+    },
+    "Mikael Akerfeldt 2024.jpg": {
+      "author": "Birgit Fostervold",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mikael_Akerfeldt_2024.jpg",
+      "width": 2477
+    },
+    "Mike Mangini at Moscow 12 Jul 2011 (cropped).jpg": {
+      "author": "LFCSSP",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mike_Mangini_at_Moscow_12_Jul_2011_(cropped).jpg",
+      "width": 371
+    },
+    "Mors Principium Est Rockharz 2016 05.jpg": {
+      "author": "S. Bollmann",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Mors_Principium_Est_Rockharz_2016_05.jpg",
+      "width": 5472
+    },
+    "Nick Bassett 1.jpg": {
+      "author": "Afirebenside",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Nick_Bassett_1.jpg",
+      "width": 800
+    },
+    "Normandie - Bochum Total - 160716LEOKR008681510000.jpg": {
+      "author": "leokreissig.de",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Normandie_-_Bochum_Total_-_160716LEOKR008681510000.jpg",
+      "width": 4872
+    },
+    "Omnium Gatherum 2016231134001 2016-08-18 Summer Breeze - Sven - 1D X - 0214 - DV3P8589 mod.jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Omnium_Gatherum_2016231134001_2016-08-18_Summer_Breeze_-_Sven_-_1D_X_-_0214_-_DV3P8589_mod.jpg",
+      "width": 5184
+    },
+    "Omnium Gatherum Rockharz 2016 05.jpg": {
+      "author": "S. Bollmann",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Omnium_Gatherum_Rockharz_2016_05.jpg",
+      "width": 3648
+    },
+    "Patrick, Richard (2008).jpg": {
+      "author": "Samantha L. Quigley, US Department of Defense",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Patrick,_Richard_(2008).jpg",
+      "width": 1818
+    },
+    "Paul Koehler (2011).jpg": {
+      "author": "Paul Koehler",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Paul_Koehler_(2011).jpg",
+      "width": 640
+    },
+    "PerryRichardson.jpg": {
+      "author": "Johnny Spasm",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:PerryRichardson.jpg",
+      "width": 3024
+    },
+    "Peste Noire 7.jpg": {
+      "author": "Il Conte Esum",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Peste_Noire_7.jpg",
+      "width": 600
+    },
+    "Phil Collen in Australia.jpg": {
+      "author": "Kevin Nixon",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Phil_Collen_in_Australia.jpg",
+      "width": 3289
+    },
+    "Primal Fear – Logo Hamburg 2016 05.jpg": {
+      "author": "Frank Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Primal_Fear_%E2%80%93_Logo_Hamburg_2016_05.jpg",
+      "width": 3930
+    },
+    "Rachel Bolan – Wacken Open Air 2014 01.jpg": {
+      "author": "P. Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rachel_Bolan_%E2%80%93_Wacken_Open_Air_2014_01.jpg",
+      "width": 3755
+    },
+    "Rachel Bolan – Wacken Open Air 2014 04.jpg": {
+      "author": "P. Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rachel_Bolan_%E2%80%93_Wacken_Open_Air_2014_04.jpg",
+      "width": 3376
+    },
+    "Randyrampage2007.jpg": {
+      "author": "Uncleweed",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Randyrampage2007.jpg",
+      "width": 1733
+    },
+    "Rick Savage Performing.jpg": {
+      "author": "Rickmunroe01",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rick_Savage_Performing.jpg",
+      "width": 2034
+    },
+    "Rick Savage.jpg": {
+      "author": "Weatherman90",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Rick_Savage.jpg",
+      "width": 1013
+    },
+    "RickAllen.JPG": {
+      "author": "Matt Becker",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:RickAllen.JPG",
+      "width": 2770
+    },
+    "Rob Halford of Judas Priest.jpg": {
+      "author": "Aaron Rubin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rob_Halford_of_Judas_Priest.jpg",
+      "width": 1333
+    },
+    "Rob Halford.jpg": {
+      "author": "Birgit Fostervold",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rob_Halford.jpg",
+      "width": 2477
+    },
+    "Robin Finck performing with Nine Inch Nails -- June 2009.jpg": {
+      "author": "Plain Alicia's Photography",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Robin_Finck_performing_with_Nine_Inch_Nails_--_June_2009.jpg",
+      "width": 3888
+    },
+    "Roland-grapow-agapito-2026.jpg": {
+      "author": "Dhpito",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Roland-grapow-agapito-2026.jpg",
+      "width": 1922
+    },
+    "Ronnie Vannucci Jr. 2017.jpg": {
+      "author": "Raph_PH",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ronnie_Vannucci_Jr._2017.jpg",
+      "width": 1048
+    },
+    "Roskilde festival 2006. sigur rós. 3.jpg": {
+      "author": "deep ghosh",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Roskilde_festival_2006._sigur_r%C3%B3s._3.jpg",
+      "width": 1200
+    },
+    "Ross MacDonald.png": {
+      "author": "Alessia Damone",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ross_MacDonald.png",
+      "width": 4272
+    },
+    "Roy-zu-arets--pianist-composer.jpg": {
+      "author": "JayMeydad",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Roy-zu-arets--pianist-composer.jpg",
+      "width": 1951
+    },
+    "Sal Abruscato.jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sal_Abruscato.jpg",
+      "width": 2848
+    },
+    "Sascha Gerstner live in Hamburg.jpg": {
+      "author": "Franz Schepers",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sascha_Gerstner_live_in_Hamburg.jpg",
+      "width": 1536
+    },
+    "Scar Symmetry Avesta 2011-04-30 (126).JPG": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_Avesta_2011-04-30_(126).JPG",
+      "width": 3456
+    },
+    "Scar Symmetry in Avesta april 2010 07-Roberth Karlsson.jpg": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_in_Avesta_april_2010_07-Roberth_Karlsson.jpg",
+      "width": 2304
+    },
+    "Scar Symmetry in Avesta april 2010 19-Lars Palmqvist.jpg": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_in_Avesta_april_2010_19-Lars_Palmqvist.jpg",
+      "width": 1794
+    },
+    "Scar Symmetry in Avesta april 2010 22-Kenneth Seil.jpg": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_in_Avesta_april_2010_22-Kenneth_Seil.jpg",
+      "width": 2184
+    },
+    "Scar Symmetry in Avesta april 2010 26-Henrik Ohlsson.jpg": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_in_Avesta_april_2010_26-Henrik_Ohlsson.jpg",
+      "width": 1520
+    },
+    "Scar Symmetry in Avesta april 2010 27-Per Nilsson.jpg": {
+      "author": "Calle Eklund/V-wolf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scar_Symmetry_in_Avesta_april_2010_27-Per_Nilsson.jpg",
+      "width": 1553
+    },
+    "Scotti Hill – Wacken Open Air 2014 03.jpg": {
+      "author": "P. Schwichtenberg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scotti_Hill_%E2%80%93_Wacken_Open_Air_2014_03.jpg",
+      "width": 4000
+    },
+    "Scotti Hill.jpg": {
+      "author": "Alexandre Cardoso",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Scotti_Hill.jpg",
+      "width": 853
+    },
+    "Sebastian Bach 2012.jpg": {
+      "author": "Toglenn",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sebastian_Bach_2012.jpg",
+      "width": 1152
+    },
+    "Shannon Leto 2024.jpg": {
+      "author": "Rick Munroe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Shannon_Leto_2024.jpg",
+      "width": 2290
+    },
+    "Sigur Rós, Victoria Park, London (Citadel Festival) (27836688703).jpg": {
+      "author": "Drew de F Fawkes",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sigur_R%C3%B3s,_Victoria_Park,_London_(Citadel_Festival)_(27836688703).jpg",
+      "width": 3456
+    },
+    "Silverstein - Bill Hamilton - Two days a week - 2016-07-06-10-22-20.jpg": {
+      "author": "Biha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Silverstein_-_Bill_Hamilton_-_Two_days_a_week_-_2016-07-06-10-22-20.jpg",
+      "width": 5184
+    },
+    "Silverstein - Rock am Ring 2023-44230.jpg": {
+      "author": "Andreas Lawen",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Silverstein_-_Rock_am_Ring_2023-44230.jpg",
+      "width": 4267
+    },
+    "Skid Row - Dave \"Snake\" Sabo (cropped).jpg": {
+      "author": "Alexandre Cardoso",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Skid_Row_-_Dave_%22Snake%22_Sabo_(cropped).jpg",
+      "width": 584
+    },
+    "Slaves American band.jpg": {
+      "author": "Jax 0677",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Slaves_American_band.jpg",
+      "width": 3264
+    },
+    "Solon bixler aug 07.jpg": {
+      "author": "Bunnymix",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Solon_bixler_aug_07.jpg",
+      "width": 300
+    },
+    "Som Wardner.jpg": {
+      "author": "Som Wardner",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Som_Wardner.jpg",
+      "width": 253
+    },
+    "Steve Clark.jpeg": {
+      "author": "Thuddy",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Steve_Clark.jpeg",
+      "width": 281
+    },
+    "Stu Brooks-1.jpg": {
+      "author": "Harald Krichel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Stu_Brooks-1.jpg",
+      "width": 1068
+    },
+    "Taime Downe Faster Pussycat 2010.jpg": {
+      "author": "Ted Van Pelt",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Taime_Downe_Faster_Pussycat_2010.jpg",
+      "width": 2013
+    },
+    "Tesseract at Campus Industry, Parma, November 24th, 2018.jpg": {
+      "author": "Dennis Radaelli",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tesseract_at_Campus_Industry,_Parma,_November_24th,_2018.jpg",
+      "width": 1917
+    },
+    "The 1975 - 2019158235719 2019-06-07 Rock am Ring - 2278 - AK8I7628 (cropped).jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_1975_-_2019158235719_2019-06-07_Rock_am_Ring_-_2278_-_AK8I7628_(cropped).jpg",
+      "width": 1985
+    },
+    "The Plot In You (7019757459).jpg": {
+      "author": "Derrick Austinson",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Plot_In_You_(7019757459).jpg",
+      "width": 4256
+    },
+    "The Radicant promo pic 1 LOGO 2.jpg": {
+      "author": "The Radicant",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Radicant_promo_pic_1_LOGO_2.jpg",
+      "width": 3635
+    },
+    "The Who Philadelphia PA Oct. 26, 2008.jpg": {
+      "author": "kubacheck",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Who_Philadelphia_PA_Oct._26,_2008.jpg",
+      "width": 2112
+    },
+    "Thrity Seconds to Mars - 2018152231538 2018-06-01 Rock am Ring - 1D X MK II - 1833 - AK8I3702 (cropped).jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Thrity_Seconds_to_Mars_-_2018152231538_2018-06-01_Rock_am_Ring_-_1D_X_MK_II_-_1833_-_AK8I3702_(cropped).jpg",
+      "width": 3047
+    },
+    "Tim Henson, Polyphia, Shepherd's Bush Empire (52942364417).jpg": {
+      "author": "Drew de F Fawkes",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tim_Henson,_Polyphia,_Shepherd's_Bush_Empire_(52942364417).jpg",
+      "width": 12000
+    },
+    "Timbodiduro.jpg": {
+      "author": "Cosmokazi",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Timbodiduro.jpg",
+      "width": 567
+    },
+    "Tobias Forge (Ghost) au Hellfest 2022.jpg": {
+      "author": "Tilly antoine",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tobias_Forge_(Ghost)_au_Hellfest_2022.jpg",
+      "width": 3744
+    },
+    "Tokio Hotel - Georg Listing.jpg": {
+      "author": "Pascal Parvex",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tokio_Hotel_-_Georg_Listing.jpg",
+      "width": 1037
+    },
+    "Tokio Hotel 2008.06.27 001 (cropped).jpg": {
+      "author": "livepict.com",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tokio_Hotel_2008.06.27_001_(cropped).jpg",
+      "width": 2278
+    },
+    "Tom Naumann - 2018102201504 2018-04-12 Rock Meets Classic - Sven - 1D X MK II - 0303 - B70I8605.jpg": {
+      "author": "Sven Mandel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tom_Naumann_-_2018102201504_2018-04-12_Rock_Meets_Classic_-_Sven_-_1D_X_MK_II_-_0303_-_B70I8605.jpg",
+      "width": 5472
+    },
+    "Tomo Milicevic (North Gate, 2010) (cropped).jpg": {
+      "author": "Kristina Cortez",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomo_Milicevic_(North_Gate,_2010)_(cropped).jpg",
+      "width": 399
+    },
+    "Tomo Miličević 30 Seconds to Mars.jpg": {
+      "author": "Jason Anfinsen",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomo_Mili%C4%8Devi%C4%87_30_Seconds_to_Mars.jpg",
+      "width": 864
+    },
+    "Tony Harnell of the Norwegian rock band TNT at Sweden Rock Festival 2023 (cropped).jpg": {
+      "author": "Aphasia83",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tony_Harnell_of_the_Norwegian_rock_band_TNT_at_Sweden_Rock_Festival_2023_(cropped).jpg",
+      "width": 1540
+    },
+    "Trent Reznor-FEB2008 (cropped, but higher quality) (2).jpg": {
+      "author": "Rob Sheridan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Trent_Reznor-FEB2008_(cropped,_but_higher_quality)_(2).jpg",
+      "width": 620
+    },
+    "Tuska 20130630 - Santa Cruz - 02.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tuska_20130630_-_Santa_Cruz_-_02.jpg",
+      "width": 2030
+    },
+    "Tuska 20130630 - Santa Cruz - 06.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tuska_20130630_-_Santa_Cruz_-_06.jpg",
+      "width": 2527
+    },
+    "Tuska 20130630 - Santa Cruz - 13.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tuska_20130630_-_Santa_Cruz_-_13.jpg",
+      "width": 3648
+    },
+    "Tyler Carter. Singer of Issues.png": {
+      "author": "Burrr11",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tyler_Carter._Singer_of_Issues.png",
+      "width": 646
+    },
+    "TylerTelleSmith.jpg": {
+      "author": "Beyondbcheeks",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:TylerTelleSmith.jpg",
+      "width": 600
+    },
+    "Type O Negative - Coliseu dos Recreios.jpg": {
+      "author": "Manuel Lino",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Type_O_Negative_-_Coliseu_dos_Recreios.jpg",
+      "width": 426
+    },
+    "Type O Negative - Coliseu dos Recreios3.jpg": {
+      "author": "Manuel Lino",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Type_O_Negative_-_Coliseu_dos_Recreios3.jpg",
+      "width": 426
+    },
+    "Unprocessed - Manuel Gardner Fernandes - Carlswerk Victoria, Köln - 2024-02-17.jpg": {
+      "author": "Tetris L",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Unprocessed_-_Manuel_Gardner_Fernandes_-_Carlswerk_Victoria,_K%C3%B6ln_-_2024-02-17.jpg",
+      "width": 1726
+    },
+    "VSpectrum-Destruction-Randy Black-0339.jpg": {
+      "author": "V-spectrum",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:VSpectrum-Destruction-Randy_Black-0339.jpg",
+      "width": 4200
+    },
+    "Varone3.jpg": {
+      "author": "Philvarone",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Varone3.jpg",
+      "width": 360
+    },
+    "Vincent Cavanagh.jpg": {
+      "author": "Mario (Flickr 7908078@N03)",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Vincent_Cavanagh.jpg",
+      "width": 1040
+    },
+    "Vivian Campbell guitarist (cropped).jpg": {
+      "author": "Selbymay",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Vivian_Campbell_guitarist_(cropped).jpg",
+      "width": 1090
+    },
+    "W.A.S.P. - Wacken Open Air -DAY 4 -8 (54732202878) (cropped).jpg": {
+      "author": "Dario De Marco",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:W.A.S.P._-_Wacken_Open_Air_-DAY_4_-8_(54732202878)_(cropped).jpg",
+      "width": 1068
+    },
+    "W0754-Hellfest2013 Accept StefanSchwarzmann 69398 (cropped).JPG": {
+      "author": "Llann Wé²",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:W0754-Hellfest2013_Accept_StefanSchwarzmann_69398_(cropped).JPG",
+      "width": 1825
+    },
+    "Wolfmother 2016 (13 von 13).jpg": {
+      "author": "pitpony.photography",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Wolfmother_2016_(13_von_13).jpg",
+      "width": 3074
+    },
+    "ZP Theart Live.jpg": {
+      "author": "Ekisek",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:ZP_Theart_Live.jpg",
+      "width": 800
+    },
+    "ZP Theart.jpg": {
+      "author": "Cap'n Jo",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:ZP_Theart.jpg",
+      "width": 639
+    },
+    "Zaher Zorgati with Myrath.jpg": {
+      "author": "Shadowgate",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Zaher_Zorgati_with_Myrath.jpg",
+      "width": 2736
+    },
+    "גיא באר בהופעה במועדון התיאטרון, 2019.jpg": {
+      "author": "Paz Dror",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:%D7%92%D7%99%D7%90_%D7%91%D7%90%D7%A8_%D7%91%D7%94%D7%95%D7%A4%D7%A2%D7%94_%D7%91%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F_%D7%94%D7%AA%D7%99%D7%90%D7%98%D7%A8%D7%95%D7%9F,_2019.jpg",
+      "width": 720
+    },
+    "ניר מימון.jpg": {
+      "author": "Netacello",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:%D7%A0%D7%99%D7%A8_%D7%9E%D7%99%D7%9E%D7%95%D7%9F.jpg",
+      "width": 600
+    }
+  },
+  "rejectedPhotos": [
+    {
+      "member": "adam hicks",
+      "file": "Adam Hicks.jpg",
+      "shows": "the actor Adam Hicks, according to the Wikipedia articles that use it, not the ERRA member",
+      "source": "https://commons.wikimedia.org/wiki/File:Adam_Hicks.jpg"
+    },
+    {
+      "member": "aloha",
+      "file": "Flowers arranged to ALOHA, Hilo, Hawaii.JPG",
+      "shows": "flowers that spell ALOHA in Hilo, Hawaii",
+      "source": "https://commons.wikimedia.org/wiki/File:Flowers_arranged_to_ALOHA,_Hilo,_Hawaii.JPG"
+    },
+    {
+      "member": "anders wikström",
+      "file": "AndersWikstrom.jpg",
+      "shows": "a footballer; its category is the club Gefle IF",
+      "source": "https://commons.wikimedia.org/wiki/File:AndersWikstrom.jpg"
+    },
+    {
+      "member": "beat!beat!beat!",
+      "file": "Two hearts that beat as one LCCN2013650573.jpg",
+      "shows": "a studio print from the early 1900s, Library of Congress",
+      "source": "https://commons.wikimedia.org/wiki/File:Two_hearts_that_beat_as_one_LCCN2013650573.jpg"
+    },
+    {
+      "member": "billy hamilton",
+      "file": "Billy Hamilton (28938150307).jpg",
+      "shows": "a Cincinnati Reds baseball player, 2018 season",
+      "source": "https://commons.wikimedia.org/wiki/File:Billy_Hamilton_(28938150307).jpg"
+    },
+    {
+      "member": "chris roberts",
+      "file": "Chris Roberts 1.png",
+      "shows": "the German schlager singer on a Dutch TV show in 1976",
+      "source": "https://commons.wikimedia.org/wiki/File:Chris_Roberts_1.png"
+    },
+    {
+      "member": "chris roberts",
+      "file": "Chris Roberts 2 cropped.jpg",
+      "shows": "the German schlager singer on a Dutch TV show in 1976",
+      "source": "https://commons.wikimedia.org/wiki/File:Chris_Roberts_2_cropped.jpg"
+    },
+    {
+      "member": "crash",
+      "file": "2008 UCI World Track Cycling Championships a crash (cropped).jpg",
+      "shows": "a crash at the 2008 track cycling world championships",
+      "source": "https://commons.wikimedia.org/wiki/File:2008_UCI_World_Track_Cycling_Championships_a_crash_(cropped).jpg"
+    },
+    {
+      "member": "daniel tracy",
+      "file": "Deafheaven @ A Colossal Weekend 2017 15.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Deafheaven_@_A_Colossal_Weekend_2017_15.jpg"
+    },
+    {
+      "member": "gary talpas",
+      "file": "Nine Inch Nails logo.svg",
+      "shows": "the Nine Inch Nails logo that Gary Talpas designed, not the person",
+      "source": "https://commons.wikimedia.org/wiki/File:Nine_Inch_Nails_logo.svg"
+    },
+    {
+      "member": "george clarke",
+      "file": "Deafheaven @ A Colossal Weekend 2017 26.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Deafheaven_@_A_Colossal_Weekend_2017_26.jpg"
+    },
+    {
+      "member": "james woolley",
+      "file": "Turret Clock by James Woolley 1726.jpg",
+      "shows": "a church clock made in 1726 by a clockmaker of that name",
+      "source": "https://commons.wikimedia.org/wiki/File:Turret_Clock_by_James_Woolley_1726.jpg"
+    },
+    {
+      "member": "jamie’s elsewhere",
+      "file": "Jamies elsewhere logo.jpg",
+      "shows": "the band logo, not its members",
+      "source": "https://commons.wikimedia.org/wiki/File:Jamies_elsewhere_logo.jpg"
+    },
+    {
+      "member": "jason mays",
+      "file": "Biologist Jason Mays searches for noonday globe snails (47760625342).jpg",
+      "shows": "a biologist of the US Fish and Wildlife Service",
+      "source": "https://commons.wikimedia.org/wiki/File:Biologist_Jason_Mays_searches_for_noonday_globe_snails_(47760625342).jpg"
+    },
+    {
+      "member": "jimmy jay",
+      "file": "James Jay 1905.jpg",
+      "shows": "a Brentford footballer of the 1905/06 season",
+      "source": "https://commons.wikimedia.org/wiki/File:James_Jay_1905.jpg"
+    },
+    {
+      "member": "joakim larsson",
+      "file": "Joakim Larsson 01.jpg",
+      "shows": "a Swedish handball player of TV Großwallstadt",
+      "source": "https://commons.wikimedia.org/wiki/File:Joakim_Larsson_01.jpg"
+    },
+    {
+      "member": "johnny cruz",
+      "file": "Johnny Rockets in Santa Cruz, Bolivia.jpg",
+      "shows": "a restaurant in Santa Cruz, Bolivia",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Rockets_in_Santa_Cruz,_Bolivia.jpg"
+    },
+    {
+      "member": "johnny franck",
+      "file": "Johnny Franck 2012.png",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Franck_2012.png"
+    },
+    {
+      "member": "jordan fish",
+      "file": "Jordan Fisher 2016.jpg",
+      "shows": "the American actor and singer Jordan Fisher",
+      "source": "https://commons.wikimedia.org/wiki/File:Jordan_Fisher_2016.jpg"
+    },
+    {
+      "member": "kevin mcmahon",
+      "file": "Kevin McMahon Conductor.jpg",
+      "shows": "an orchestra conductor and composer, not the rock musician",
+      "source": "https://commons.wikimedia.org/wiki/File:Kevin_McMahon_Conductor.jpg"
+    },
+    {
+      "member": "lee malia",
+      "file": "2016 RiP Bring Me the Horizon - Lee Malia - by 2eight - 8SC6576.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:2016_RiP_Bring_Me_the_Horizon_-_Lee_Malia_-_by_2eight_-_8SC6576.jpg"
+    },
+    {
+      "member": "matt kean",
+      "file": "Bring Me The Horizon - Rock am Ring 2024 - by 2eight - 8SC0810.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_Me_The_Horizon_-_Rock_am_Ring_2024_-_by_2eight_-_8SC0810.jpg"
+    },
+    {
+      "member": "matt nicholls",
+      "file": "Bring Me The Horizon - Rock am Ring 2024 - by 2eight - 8SC0829.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_Me_The_Horizon_-_Rock_am_Ring_2024_-_by_2eight_-_8SC0829.jpg"
+    },
+    {
+      "member": "neige",
+      "file": "Alcest Hellfest 2024 03.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Alcest_Hellfest_2024_03.jpg"
+    },
+    {
+      "member": "oliver sykes",
+      "file": "Bring Me The Horizon - Rock am Ring 2024 - by 2eight - 8SC0801.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Bring_Me_The_Horizon_-_Rock_am_Ring_2024_-_by_2eight_-_8SC0801.jpg"
+    },
+    {
+      "member": "sean price",
+      "file": "Sean Price at the Come Up Show 2013.jpg",
+      "shows": "the rapper Sean Price (1972-2015)",
+      "source": "https://commons.wikimedia.org/wiki/File:Sean_Price_at_the_Come_Up_Show_2013.jpg"
+    },
+    {
+      "member": "simon lorenz",
+      "file": "SimonLorenz.jpg",
+      "shows": "a VfL Bochum footballer",
+      "source": "https://commons.wikimedia.org/wiki/File:SimonLorenz.jpg"
+    },
+    {
+      "member": "tension",
+      "file": "Tension —bottom.jpg",
+      "shows": "a rope pulled tight around a stake in the grass",
+      "source": "https://commons.wikimedia.org/wiki/File:Tension_%E2%80%94bottom.jpg"
+    },
+    {
+      "member": "winterhalter",
+      "file": "Alcest Hellfest 2024 07.jpg",
+      "shows": "nothing: the file no longer exists on Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Alcest_Hellfest_2024_07.jpg"
+    }
+  ],
+  "rejectedEntities": [
+    {
+      "member": "chris roberts",
+      "wikidata": "Q70303",
+      "is": "Chris Roberts, German schlager singer (1944-2017)"
+    },
+    {
+      "member": "darren white",
+      "wikidata": "Q5204449",
+      "is": "dBridge, a British drum and bass producer also called Darren White"
+    },
+    {
+      "member": "jimmy jay",
+      "wikidata": "Q3179065",
+      "is": "Jimmy Jay, a French DJ and producer"
+    },
+    {
+      "member": "jordan fish",
+      "wikidata": "Q19955856",
+      "is": "Jordan Fisher, an American actor and singer"
+    }
+  ]
+}

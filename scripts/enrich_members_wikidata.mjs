@@ -2,6 +2,11 @@
  * Query Wikidata API to fetch portraits, birthdates (age), and social/streaming links
  * for all band members of Kevin's top 100 artists.
  *
+ * A name search returns namesakes, so a candidate counts only when its
+ * MusicBrainz id (Wikidata P434) is the one recorded for that band member in
+ * scripts/member_mbids.json. Every photo also needs its identity and credit
+ * record in src/data/member_image_credits.json.
+ *
  * Caches Wikidata responses under scripts/.cache/wikidata_members.
  *
  * Usage: node scripts/enrich_members_wikidata.mjs
@@ -15,12 +20,21 @@ import {
   cacheKeyFor as cacheKey,
   mediaKey as memberKey,
 } from './lib/commonsPortraits.mjs';
+import {
+  findRejectedEntity,
+  findRejectedPhoto,
+  wikidataMatchesMusicBrainz,
+} from './lib/memberPortraits.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KNOWLEDGE_PATH = join(ROOT, 'src', 'data', 'offline_artist_knowledge.json');
 const COMPILED_PATH = join(ROOT, 'src', 'data', 'music_dna_compiled.json');
 const OUTPUT_PATH = join(ROOT, 'src', 'data', 'member_enrichment.json');
 const CACHE_DIR = join(ROOT, 'scripts', '.cache', 'wikidata_members');
+const credits = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'member_image_credits.json'), 'utf8'));
+const memberMbids = JSON.parse(readFileSync(join(ROOT, 'scripts', 'member_mbids.json'), 'utf8'));
+// Bump when the matching rule changes: older cache files hold name-only matches.
+const MATCH_RULE_VERSION = 2;
 mkdirSync(CACHE_DIR, { recursive: true });
 
 const UA = 'NovaMusicLab/1.0 (+https://github.com/LiriothTeltanion/NovaMusicLab)';
@@ -79,7 +93,7 @@ for (const memberName of targetMembers) {
   const cKey = cacheKey(memberName);
   const cachedVal = cacheGet(cKey);
   
-  if (cachedVal !== null) {
+  if (cachedVal?.matchRule === MATCH_RULE_VERSION) {
     if (cachedVal.found) {
       database[key] = cachedVal.data;
     }
@@ -108,6 +122,8 @@ for (const memberName of targetMembers) {
       for (const qid of qids) {
         const entity = claimsData.entities?.[qid];
         if (!entity) continue;
+        if (findRejectedEntity(credits, memberName, qid)) continue;
+        if (!wikidataMatchesMusicBrainz(entity, memberMbids[key])) continue;
 
         // Check instance of Human (P31 -> Q5)
         const isHuman = (entity.claims?.P31 ?? []).some((c) => c.mainsnak?.datavalue?.value?.id === 'Q5');
@@ -120,8 +136,11 @@ for (const memberName of targetMembers) {
         if (isMusician) {
           // Extract Image (P18)
           const imgClaim = entity.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
-          const photo = imgClaim
+          const candidate = imgClaim
             ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(imgClaim)}?width=300`
+            : '';
+          const photo = candidate && !findRejectedPhoto(credits, memberName, candidate)
+            ? candidate
             : '';
 
           // Extract Birthdate (P569)
@@ -170,6 +189,7 @@ for (const memberName of targetMembers) {
     }
 
     cachePut(cKey, {
+      matchRule: MATCH_RULE_VERSION,
       found: Boolean(resolvedData),
       data: resolvedData
     });

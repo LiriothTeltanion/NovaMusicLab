@@ -4,6 +4,11 @@
  *
  * Caches responses in scripts/.cache/member_images to prevent redundant API queries.
  *
+ * This searches by NAME, so every hit is only a candidate. Before committing a
+ * new photo, read its source page and add the identity and credit record to
+ * src/data/member_image_credits.json; scripts/memberPortraits.test.mjs fails
+ * until you do. Photos rejected there are never proposed again.
+ *
  * Usage: node scripts/fetch_member_photos.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -15,12 +20,14 @@ import {
   looksLikePortrait,
   mediaKey as memberKey,
 } from './lib/commonsPortraits.mjs';
+import { findRejectedPhoto } from './lib/memberPortraits.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KNOWLEDGE_PATH = join(ROOT, 'src', 'data', 'offline_artist_knowledge.json');
 const COMPILED_PATH = join(ROOT, 'src', 'data', 'music_dna_compiled.json');
 const OUTPUT_PATH = join(ROOT, 'src', 'data', 'member_images.json');
 const RESIDUE_PATH = join(ROOT, 'scripts', 'member_photo_residue.json');
+const credits = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'member_image_credits.json'), 'utf8'));
 const CACHE_DIR = join(ROOT, 'scripts', '.cache', 'member_images');
 mkdirSync(CACHE_DIR, { recursive: true });
 
@@ -111,23 +118,27 @@ console.log(
  * - "audit the final output instead of trusting fetch success".
  */
 async function resolvePortrait(memberName, band) {
+  const isUsable = async (url) => (
+    url && !findRejectedPhoto(credits, memberName, url) && await urlIsLive(url)
+  );
+
   // 1. Wikipedia PageImages - the lead image of the person's own article.
   const wiki = await fromWikipediaPageImage(memberName);
-  if (wiki && await urlIsLive(wiki)) return { url: wiki, source: 'wikipedia-pageimage' };
+  if (await isUsable(wiki)) return { url: wiki, source: 'wikipedia-pageimage' };
   await sleep(WIKIPEDIA_DELAY_MS);
 
   // 2. Commons "Category:<Person name>" - the largest untapped source. This
   // technique already powers expand_artist_gallery_v2.mjs for bands but has
   // never been pointed at individual members.
   const category = await fromCommonsCategory(memberName);
-  if (category && await urlIsLive(category)) return { url: category, source: 'commons-category' };
+  if (await isUsable(category)) return { url: category, source: 'commons-category' };
   await sleep(COMMONS_DELAY_MS);
 
   // 3. Commons free-text search, scoped by the band name so a same-named
   // stranger is far less likely to win.
   if (band) {
     const searched = await fromCommonsSearch(memberName, band);
-    if (searched && await urlIsLive(searched)) return { url: searched, source: 'commons-search' };
+    if (await isUsable(searched)) return { url: searched, source: 'commons-search' };
     await sleep(COMMONS_DELAY_MS);
   }
 
@@ -257,7 +268,7 @@ for (const memberName of targetMembers) {
     && cachedVal.waterfall === SOURCE_WATERFALL_VERSION;
 
   if (cacheIsCurrent) {
-    if (cachedVal.url) {
+    if (cachedVal.url && !findRejectedPhoto(credits, memberName, cachedVal.url)) {
       memberImages[key] = cachedVal.url;
     }
     cached++;

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { playMuseumSound } from '../audio/sonicFeedback';
 import { useApp } from '../context/AppContext';
 import type { MusicDnaData, Obsession } from '../types';
+import { archiveTimeZone, formatArchiveMoment } from '../utils/archiveMoment';
 import { localeFor, pickLanguage } from '../utils/i18n';
 import ArtistAvatar from './ArtistAvatar';
 import CoverArt from './CoverArt';
@@ -98,17 +99,15 @@ export default function ObsessionDetector({ data }: ObsessionDetectorProps) {
   const remainingObsessions = obsessions.slice(1);
   const locale = localeFor(lang);
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return dateStr;
-    return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-  };
-
-  const formatTime = (dateStr: string) => {
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-  };
+  // The archive's days and hours are its own: they do not move with the clock
+  // of the computer that reads them.
+  const timeZone = archiveTimeZone(data);
+  const formatDate = (dateStr: string) => (
+    formatArchiveMoment(dateStr, locale, { day: 'numeric', month: 'short', year: 'numeric' }, timeZone) ?? dateStr
+  );
+  const formatTime = (dateStr: string) => (
+    formatArchiveMoment(dateStr, locale, { hour: '2-digit', minute: '2-digit' }, timeZone) ?? ''
+  );
 
   const formatDuration = (minutes: number) => {
     const rounded = Math.max(0, Math.round(minutes));
