@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Palette, Eye, Moon, Film, Gamepad2, Landmark, Music, Zap, Star, Orbit } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Building2, Orbit } from 'lucide-react';
 import { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import { pickLanguage, type Lang } from '../utils/i18n';
+import { playMuseumSound } from '../audio/sonicFeedback';
 import SectionNarrative from './SectionNarrative';
 import GenreConstellation from './GenreConstellation';
+import NeopolisCity from './inner/NeopolisCity';
+import type { DistrictReading } from './inner/DistrictPage';
+import type { DistrictId } from './inner/neopolisModel';
+import './InnerWorld.css';
 
 interface InnerWorldProps {
   data: MusicDnaData;
   isPersonalArchive?: boolean;
 }
-
-const cardVariants = {
-  initial: { opacity: 0, y: 24 },
-  animate: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.1, duration: 0.5 } }),
-};
 
 interface InnerWorldLocalCopy {
   identityTab: string;
@@ -109,254 +108,156 @@ const VISITOR_ARCHIVE_COPY: Record<Lang, { title: string; body: string; evidence
 
 export default function InnerWorld({ data, isPersonalArchive = false }: InnerWorldProps) {
   const [viewMode, setViewMode] = useState<'identity' | 'constellation'>('identity');
-  const { lang, tc, t } = useApp();
+  const { lang, t, setActiveTab, setSelectedArtistName } = useApp();
   const localCopy = pickLanguage(lang, INNER_WORLD_LOCAL_COPY);
+  const openArtist = useCallback((name: string) => {
+    playMuseumSound('open');
+    setSelectedArtistName(name);
+    setActiveTab('artist');
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+  }, [setActiveTab, setSelectedArtistName]);
 
   if (isPersonalArchive) {
     const visitorCopy = pickLanguage(lang, VISITOR_ARCHIVE_COPY);
     return (
-      <div className="space-y-8 animate-fade-in" data-testid="visitor-inner-world">
-        <section className="glass-panel rounded-3xl border border-white/10 p-6 sm:p-8">
-          <p className="type-label mb-3" style={{ color: tc.c3 }}>🧭 {visitorCopy.title}</p>
-          <p className="max-w-3xl text-sm leading-relaxed text-gray-300">{visitorCopy.body}</p>
-          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-gray-500">{visitorCopy.evidence}</p>
+      <div className="inner-world" data-testid="visitor-inner-world">
+        <NeopolisCity data={data} lang={lang} onOpenArtist={openArtist} />
+        <section className="inner-world__note">
+          <h3>{visitorCopy.title}</h3>
+          <p>{visitorCopy.body}</p>
+          <p>{visitorCopy.evidence}</p>
         </section>
         <GenreConstellation data={data} />
       </div>
     );
   }
 
-  const CARDS = [
-    {
-      icon: Eye, color: '#00f2fe',
-      title: t.innerWorld.colorPaletteTitle,
-      body: () => (
-        <div className="space-y-3">
-          <p className="text-xs text-gray-300 leading-relaxed">
-            {t.innerWorld.colorPaletteIntro}
-          </p>
-          <div className="flex items-center gap-3">
-            {[
-              { color: '#00f2fe', label: t.innerWorld.colorNeonCyan,     glow: 'rgba(0,242,254,0.5)' },
-              { color: '#f72585', label: t.innerWorld.colorCyberPink,    glow: 'rgba(247,37,133,0.5)' },
-              { color: '#7209b7', label: t.innerWorld.colorMysticPurple, glow: 'rgba(114,9,183,0.5)' },
-              { color: '#030712', label: t.innerWorld.colorAbyssBlack,   border: true },
-              { color: '#4cc9f0', label: t.innerWorld.colorElectricBlue, glow: 'rgba(76,201,240,0.5)' },
-            ].map(({ color, label, glow, border }) => (
-              <div key={label} className="flex flex-col items-center group cursor-default">
-                <div className="w-8 h-8 rounded-full transition-transform group-hover:scale-125"
-                  style={{ backgroundColor: color, border: border ? '1px solid rgba(0,242,254,0.3)' : 'none', boxShadow: glow ? `0 0 12px ${glow}` : 'none' }} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      icon: Moon, color: '#7209b7',
-      title: t.innerWorld.emotionalLandscapeTitle,
-      body: () => (
-        <p className="text-xs text-gray-300 leading-relaxed">
-          {t.innerWorld.emotionalLandscapeBody}
-        </p>
-      ),
-    },
-    {
-      icon: Film, color: '#f72585',
-      title: t.innerWorld.soundtrackTitle,
-      body: () => (
-        <div className="space-y-2 text-xs text-gray-300">
-          {[
-            { v: t.innerWorld.versionPast,    s: 'Love Who Loves You Back', a: 'Tokio Hotel',    c: '#4cc9f0', d: t.innerWorld.versionPastDesc },
-            { v: t.innerWorld.versionPresent, s: 'In Blur',                  a: 'Deafheaven',     c: '#00f2fe', d: t.innerWorld.versionPresentDesc },
-            { v: t.innerWorld.versionFuture,  s: 'Aperol Spritz',            a: 'The Kid LAROI',  c: '#34d399', d: t.innerWorld.versionFutureDesc },
-          ].map(({ v, s, a, c, d }) => (
-            <div key={v} className="p-2 rounded-xl border border-white/5 bg-white/3">
-              <span className="text-[10px] font-mono font-bold uppercase" style={{ color: c }}>{v}</span>
-              <p className="font-semibold text-white"><bdi dir="auto">{s}</bdi></p>
-              <p className="text-gray-400 text-[10px]" dir="auto"><bdi dir="auto">{a}</bdi> · {d}</p>
-            </div>
-          ))}
-        </div>
-      ),
-    },
-    {
-      icon: Landmark, color: '#34d399',
-      title: t.innerWorld.imaginaryCityTitle,
-      body: () => (
-        <p className="text-xs text-gray-300 leading-relaxed">
-          <strong className="text-white">{t.innerWorld.imaginaryCityName}</strong>:{' '}
-          {t.innerWorld.imaginaryCityBody}
-        </p>
-      ),
-    },
-    {
-      icon: Gamepad2, color: '#fb923c',
-      title: t.innerWorld.gamerDnaTitle,
-      body: () => (
-        <div className="space-y-2">
-          <p className="text-xs text-gray-300 leading-relaxed">
-            {t.innerWorld.gamerDnaBody}
-          </p>
-          <div className="flex flex-wrap gap-1 pt-1">
-            {localCopy.gamerTags.map(tag => (
-              <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-orange-950/30 border border-orange-500/20 text-orange-300 font-mono">{tag}</span>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      icon: Star, color: '#a78bfa',
-      title: t.innerWorld.archetypesTitle,
-      body: () => (
-        <div className="space-y-1.5">
-          {[
-            { name: t.innerWorld.archetypeExplorerName, desc: t.innerWorld.archetypeExplorerDesc, color: '#00f2fe' },
-            { name: t.innerWorld.archetypeWarriorName,  desc: t.innerWorld.archetypeWarriorDesc,  color: '#f72585' },
-            { name: t.innerWorld.archetypeArchitectName,desc: t.innerWorld.archetypeArchitectDesc,color: '#a78bfa' },
-            { name: t.innerWorld.archetypeFuturistName, desc: t.innerWorld.archetypeFuturistDesc, color: '#34d399' },
-          ].map(({ name, desc, color }) => (
-            <div key={name} className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-              <div><span className="text-xs font-bold text-white">{name}</span><span className="text-[10px] text-gray-400 ms-1">— {desc}</span></div>
-            </div>
-          ))}
-        </div>
-      ),
-    },
-    {
-      icon: Music, color: '#06b6d4',
-      title: t.innerWorld.lyricalThemesTitle,
-      body: () => (
-        <div className="flex flex-wrap gap-1.5">
-          {localCopy.lyricalThemes.map(({ tag, color }) => (
-            <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold"
-              style={{ color, backgroundColor: `${color}15`, border: `1px solid ${color}30` }}>{tag}</span>
-          ))}
-        </div>
-      ),
-    },
-    {
-      icon: Zap, color: '#facc15',
-      title: t.innerWorld.creativeIdentityTitle,
-      body: () => (
-        <div className="space-y-2 text-xs text-gray-300">
-          <p>{t.innerWorld.creativeIdentityIntro}</p>
-          <ul className="space-y-1">
-            {localCopy.creativePaths.map(item => (
-              <li key={item} className="flex items-start gap-1.5">
-                <span className="text-[10px] leading-relaxed" dir="auto">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ),
-    },
+  const text = t.innerWorld;
+  const swatches = [
+    { color: '#00f2fe', label: text.colorNeonCyan },
+    { color: '#f72585', label: text.colorCyberPink },
+    { color: '#7209b7', label: text.colorMysticPurple },
+    { color: '#030712', label: text.colorAbyssBlack },
+    { color: '#4cc9f0', label: text.colorElectricBlue },
+  ];
+  const versions = [
+    { when: text.versionPast, song: 'Love Who Loves You Back', artist: 'Tokio Hotel', note: text.versionPastDesc },
+    { when: text.versionPresent, song: 'In Blur', artist: 'Deafheaven', note: text.versionPresentDesc },
+    { when: text.versionFuture, song: 'Aperol Spritz', artist: 'The Kid LAROI', note: text.versionFutureDesc },
+  ];
+  const archetypes = [
+    { name: text.archetypeExplorerName, note: text.archetypeExplorerDesc },
+    { name: text.archetypeWarriorName, note: text.archetypeWarriorDesc },
+    { name: text.archetypeArchitectName, note: text.archetypeArchitectDesc },
+    { name: text.archetypeFuturistName, note: text.archetypeFuturistDesc },
   ];
 
-  const moodTags = localCopy.moodTags;
+  /** The authored essay, one text per quarter of the city. */
+  const readings: Record<Exclude<DistrictId, 'unmapped'>, DistrictReading> = {
+    core: {
+      title: text.imaginaryCityTitle,
+      body: <p><strong>{text.imaginaryCityName}</strong>: {text.imaginaryCityBody}</p>,
+    },
+    haze: {
+      title: text.emotionalLandscapeTitle,
+      body: <p>{text.emotionalLandscapeBody}</p>,
+    },
+    synth: {
+      title: text.colorPaletteTitle,
+      body: (
+        <>
+          <p>{text.colorPaletteIntro}</p>
+          <ul className="inner-palette">
+            {swatches.map(({ color, label }) => (
+              <li key={color}><i style={{ backgroundColor: color }} aria-hidden="true" /><span>{label}</span></li>
+            ))}
+          </ul>
+        </>
+      ),
+    },
+    steel: {
+      title: text.gamerDnaTitle,
+      body: (
+        <>
+          <p>{text.gamerDnaBody}</p>
+          <ul className="inner-run">{localCopy.gamerTags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+        </>
+      ),
+    },
+    prog: {
+      title: text.creativeIdentityTitle,
+      body: (
+        <>
+          <p>{text.creativeIdentityIntro}</p>
+          <ul className="inner-lines">{localCopy.creativePaths.map(path => <li key={path} dir="auto">{path}</li>)}</ul>
+        </>
+      ),
+    },
+    rock: {
+      title: text.archetypesTitle,
+      body: (
+        <dl className="inner-pairs">
+          {archetypes.map(({ name, note }) => <div key={name}><dt>{name}</dt><dd>{note}</dd></div>)}
+        </dl>
+      ),
+    },
+    emo: {
+      title: text.lyricalThemesTitle,
+      body: <ul className="inner-run inner-run--large">{localCopy.lyricalThemes.map(({ tag }) => <li key={tag}>{tag}</li>)}</ul>,
+    },
+    open: {
+      title: text.soundtrackTitle,
+      body: (
+        <dl className="inner-pairs">
+          {versions.map(({ when, song, artist, note }) => (
+            <div key={when}>
+              <dt>{when}</dt>
+              <dd><strong><bdi dir="auto">{song}</bdi></strong><span dir="auto"><bdi dir="auto">{artist}</bdi> · {note}</span></dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    },
+  };
+
+  const toolbar = (
+    <div className="inner-world__views" role="group" aria-label={text.pageTitle}>
+      <button type="button" onClick={() => setViewMode('identity')} aria-pressed={viewMode === 'identity'}>
+        <Building2 aria-hidden="true" /><span>{localCopy.identityTab}</span>
+      </button>
+      <button type="button" onClick={() => setViewMode('constellation')} aria-pressed={viewMode === 'constellation'}>
+        <Orbit aria-hidden="true" /><span>{localCopy.constellationTab}</span>
+      </button>
+    </div>
+  );
+
+  if (viewMode === 'constellation') {
+    return (
+      <div className="inner-world">
+        <div className="inner-world__bar">{toolbar}</div>
+        <SectionNarrative content={t.deepNarratives.inner} accent="c3" />
+        <GenreConstellation data={data} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="flex justify-end">
-        {/* View Toggle Tabs */}
-        <div
-          className="nova-on-dark flex w-fit rounded-2xl border border-white/10 bg-black/40 p-1 z-10"
-          role="group"
-          aria-label={t.innerWorld.pageTitle}
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode('identity')}
-            aria-pressed={viewMode === 'identity'}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all ${
-              viewMode === 'identity'
-                ? 'bg-purple-600/20 text-purple-300 border border-purple-500/35 font-extrabold'
-                : 'text-gray-400 hover:text-white border border-transparent'
-            }`}
-          >
-            <Palette className="w-3.5 h-3.5" />
-            <span>{localCopy.identityTab}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('constellation')}
-            aria-pressed={viewMode === 'constellation'}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all ${
-              viewMode === 'constellation'
-                ? 'bg-purple-600/20 text-purple-300 border border-purple-500/35 font-extrabold'
-                : 'text-gray-400 hover:text-white border border-transparent'
-            }`}
-          >
-            <Orbit className="w-3.5 h-3.5" />
-            <span>{localCopy.constellationTab}</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="inner-world">
+      <NeopolisCity
+        data={data}
+        lang={lang}
+        toolbar={toolbar}
+        readings={readings}
+        closing={(
+          <div className="inner-world__closing">
+            <h3>{text.bannerTitle}</h3>
+            <p>{text.bannerBody}</p>
+            <ul className="inner-run">{localCopy.moodTags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+          </div>
+        )}
+        onOpenArtist={openArtist}
+      />
       <SectionNarrative content={t.deepNarratives.inner} accent="c3" />
-
-      {viewMode === 'constellation' ? (
-        <GenreConstellation data={data} />
-      ) : (
-        <>
-          {/* Universe banner */}
-          <div className="glass-panel p-6 md:p-8 rounded-3xl relative overflow-hidden border border-cyberPurple/20">
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              {[...Array(25)].map((_, i) => (
-                <div key={i} className="absolute rounded-full animate-pulse-slow"
-                  style={{
-                    width: `${2 + (i % 3)}px`, height: `${2 + (i % 3)}px`,
-                    backgroundColor: [tc.c1, tc.c2, tc.c3, tc.c4][i % 4],
-                    left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`,
-                    opacity: 0.2 + (i % 4) * 0.1,
-                    animationDelay: `${i * 0.25}s`,
-                  }}
-                />
-              ))}
-            </div>
-            <div className="relative z-10 text-center space-y-3">
-              <h3 className="text-xl font-bold text-white font-mono">
-                {t.innerWorld.bannerTitle}
-              </h3>
-              <p className="text-sm text-gray-300 max-w-2xl mx-auto leading-relaxed">
-                {t.innerWorld.bannerBody}
-              </p>
-              <div className="flex justify-center flex-wrap gap-2 pt-2">
-                {moodTags.map(tag => (
-                  <span key={tag} className="text-xs px-3 py-1 rounded-full border font-mono"
-                    style={{ backgroundColor: `${tc.c3}10`, borderColor: `${tc.c3}30`, color: '#c4b5fd' }}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Cards */}
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}
-          >
-            {CARDS.map((card, i) => {
-              const Icon = card.icon;
-              const Body = card.body;
-              return (
-                <motion.div key={card.title} custom={i} variants={cardVariants} initial="initial" animate="animate"
-                  className="glass-panel p-5 rounded-2xl space-y-3 border-t-2 hover:border-t-4 transition-all"
-                  style={{ borderTopColor: card.color }}>
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 shrink-0" style={{ color: card.color }} />
-                    <h4 className="font-mono text-xs font-bold uppercase tracking-wide text-white leading-tight">{card.title}</h4>
-                  </div>
-                  <Body />
-                </motion.div>
-              );
-            })}
-          </div>
-        </>
-      )}
     </div>
   );
 }

@@ -1703,3 +1703,43 @@
     transition: none !important;
   }
 }
+
+
+/* An engraved PCB author plate, in flow outside the lockup and archive info.
+   The drawn waveform is decorative, never a claim about the visitor's audio. */
+.nova-hero__masthead { justify-content: space-between; gap: clamp(.5rem, 1.4vw, 1rem); }
+.nova-hero__author-rail {
+  display: flex; align-items: center; gap: .38rem;
+  flex: 0 1 clamp(7.5rem, 18vw, 14.5rem); min-width: 0;
+  color: #38dafa; position: relative; isolation: isolate;
+  padding: .14rem .5rem;
+  border-radius: .55rem;
+  border: 1px solid color-mix(in srgb, #4db7ff 29%, transparent);
+  box-shadow: inset 0 1px 0 #d2efff26, inset 0 -9px 16px #050e2229;
+  background: repeating-linear-gradient(0deg,transparent 0 3px,#8cd6ff08 3px 4px),
+    linear-gradient(135deg,#071a37de,#0f2552b8);
+}
+.nova-hero__author-signature {
+  display: block; width: clamp(5rem, 9vw, 8.3rem); height: auto; flex: 0 0 auto;
+  filter: drop-shadow(0 1px 1px #020918c5);
+}
+.nova-hero__author-ink { fill: #70b1ff; stroke: #38daff; stroke-width: 1.6; stroke-linejoin: miter; }
+.nova-hero__author-traces { stroke: currentColor; opacity: .77; }
+.nova-hero__author-star { filter: drop-shadow(0 0 7px #68b9ff88); }
+.nova-hero__author-wave { flex: 1 1 auto; min-width: 0; max-height: 1.9rem; display:block; opacity:.8; }
+.nova-hero__author-signal { stroke-dasharray: 9 91; animation: nova-hero-author-signal 9s linear infinite; }
+@keyframes nova-hero-author-signal { to { stroke-dashoffset: -100; } }
+[data-motion='calm'] .nova-hero__author-signal,
+[data-motion='static'] .nova-hero__author-signal { animation: none; opacity:.5; }
+@media (prefers-reduced-motion: reduce) { .nova-hero__author-signal { animation:none; opacity:.5; } }
+@media (max-width: 760px) {
+  .nova-hero__masthead { flex-wrap: wrap; justify-content: center; row-gap:.36rem; }
+  .nova-hero__author-rail { flex:0 0 9.25rem; margin-inline:auto; }
+  .nova-hero__author-signature { width:5.4rem; }
+  .nova-hero__masthead-meta { max-width:100%; }
+}
+@media (forced-colors: active) {
+  .nova-hero__author-rail { background:none; border-color:CanvasText; color:CanvasText; }
+  .nova-hero__author-ink { stroke:CanvasText; fill:CanvasText; }
+  .nova-hero__author-traces,.nova-hero__author-wave { filter:none; }
+}

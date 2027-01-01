@@ -1,3 +1,4 @@
+import { PrismMark } from './PrismMark';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ElementType, KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import { Command, CornerDownLeft, Search, X } from 'lucide-react';
@@ -37,7 +38,7 @@ export default function CommandPalette({
   onNavigate,
   returnFocusRef,
 }: CommandPaletteProps) {
-  const { setExperienceDepth } = useExperience();
+  const { experienceDepth, setExperienceDepth } = useExperience();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -195,7 +196,7 @@ export default function CommandPalette({
         </header>
 
         <label className="nova-command__search">
-          <Search className="h-5 w-5" aria-hidden="true" />
+          <PrismMark name="search" fallback={Search} />
           <span className="sr-only">{copy.placeholder}</span>
           <input
             ref={inputRef}
@@ -218,7 +219,7 @@ export default function CommandPalette({
                 ['explore', 'explore'],
                 ['deep-dive', 'deep'],
               ] as const).map(([depth, copyKey]) => (
-                <button key={depth} type="button" onClick={() => chooseExperienceDepth(depth)}>
+                <button key={depth} type="button" aria-pressed={experienceDepth === depth} onClick={() => chooseExperienceDepth(depth)}>
                   <span>{copy[copyKey]}</span>
                   <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -288,7 +289,7 @@ export function CommandPaletteButton({
       title={`${copy.open} · Ctrl+K ${copy.shortcut}`}
       data-testid="command-palette-trigger"
     >
-      <Search className="h-4 w-4" aria-hidden="true" />
+      <PrismMark name="search" fallback={Search} />
       <span>{copy.search}</span>
       <kbd>Ctrl K</kbd>
     </button>

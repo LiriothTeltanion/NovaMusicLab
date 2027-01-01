@@ -1,0 +1,110 @@
+/* Collection rail — decorative crystals share the established era palette.
+   The 56px data column retains its original height and relative values. */
+.era-collection-tab {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--era-primary) 16%, transparent);
+  background: radial-gradient(ellipse at top, var(--era-soft), transparent 70%);
+}
+.era-collection-tab:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--era-primary) 55%, transparent);
+}
+.era-collection-tab[aria-selected="true"] {
+  background: radial-gradient(ellipse at 25% 20%, var(--era-soft), transparent), var(--era-soft);
+  box-shadow: inset 0 0 0 1px var(--era-primary), 0 0 12px color-mix(in srgb, var(--era-primary) 28%, transparent);
+}
+.era-collection-tab:focus-visible {
+  outline: 2px solid var(--fg, white) !important;
+  outline-offset: -3px;
+}
+.era-collection-plot {
+  padding-inline-end: 3px;
+  background: color-mix(in srgb, var(--bg, #030613) 82%, var(--era-primary) 18%);
+  background-image: repeating-linear-gradient(to top, transparent 0 13px, color-mix(in srgb, var(--era-primary) 18%, transparent) 13px 14px);
+}
+.era-collection-mark {
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 29px;
+  max-width: calc(100% - 12px);
+  height: auto;
+  overflow: visible;
+  color: var(--era-primary);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--era-secondary) 48%, transparent));
+}
+.era-collection-frame {
+  fill: color-mix(in srgb, var(--era-primary) 17%, transparent);
+  stroke: var(--era-secondary);
+  stroke-width: .7;
+}
+.era-collection-facet { fill: none; stroke: var(--era-secondary); stroke-width: .6; opacity: .72; }
+.era-collection-glyph { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+.era-collection-volume { position: relative; z-index: 1; box-shadow: 0 0 6px var(--era-soft); }
+.era-collection-year { color: var(--fg, #f0f4ff); font-variant-numeric: tabular-nums; }
+.era-collection-tab[aria-selected="true"] .era-collection-year { text-decoration: underline; text-underline-offset: 3px; }
+@media (forced-colors: active) {
+  .era-collection-mark { color: ButtonText; }
+  .era-collection-frame, .era-collection-facet { stroke: ButtonText; }
+  .era-collection-volume { background: ButtonText !important; }
+  .era-collection-tab[aria-selected="true"] { border: 1px solid Highlight; }
+}
+
+/* A preview stays below the scrollport so details never clip or cover tabs.
+   On touch, tapping a year changes the selected poster and the same preview. */
+.era-collection-rail { width: 100%; }
+.era-collection-tab { flex: 1 0 62px; }
+.era-collection-tab .era-collection-mark {
+  width: clamp(29px, calc(100% - 15px), 46px);
+  inset-inline-start: max(2px, calc((100% - 58px) / 2));
+}
+.era-collection-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .72fr);
+  align-items: start;
+  gap: .85rem 1rem;
+  padding: .85rem 1rem .15rem;
+  margin: .6rem 1rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg, white) 15%, transparent);
+  color: var(--fg, #f0f4ff);
+}
+.era-collection-detail > div { min-width: 0; display: grid; gap: .2rem; }
+.era-collection-detail small {
+  font-size: .6875rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--fg, white) 85%, transparent);
+}
+.era-collection-detail bdi, .era-collection-detail strong {
+  font-size: .8125rem;
+  line-height: 1.4;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.era-collection-playcount { font-variant-numeric: tabular-nums; }
+@media (min-width:640px) {
+  .era-collection-tab { flex-basis: 68px; }
+  .era-collection-detail { grid-template-columns: 1.15fr .75fr 1fr 1.4fr; }
+}
+
+/* Miniatures: the original crystal line art remains available for forced
+   colors, while the collector's edition shows layered physical objects. */
+.era-collection-object { filter: drop-shadow(1px 1.25px .75px #020611); }
+.era-collection-line-fallback { display: none; }
+@media (forced-colors: active) {
+  .era-collection-object { display: none; }
+  .era-collection-line-fallback { display: inline; }
+}
+
+/* Additive chronological comparison: tactile, quiet at rest and RTL-safe. */
+.era-comparison { padding: clamp(.85rem, 2vw, 1.4rem); border: 1px solid #436685; border-radius: 1.1rem; background: linear-gradient(125deg,#101e34,#0b1728 60%,#182d42); color: #e4f3ff; box-shadow: inset 0 1px #90caff24, 0 12px 32px #030c1844; }
+.era-comparison-heading { display: flex; align-items: center; gap: .8rem; margin-block-end: .65rem; }
+.era-comparison-heading svg { color: #76eaff; flex-shrink: 0; }
+.era-comparison h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.era-comparison p { margin: .25rem 0; font-size: .8125rem; color: #b9d0e6; }
+.era-comparison-grid { display: grid; gap: .3rem; }
+.era-comparison-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.95fr) minmax(0,.95fr); align-items: stretch; gap: .3rem; }
+.era-comparison-row > span { display: grid; align-content: center; padding: .4rem; min-width: 0; font-size: .8125rem; overflow-wrap: anywhere; }
+.era-comparison-row [role="columnheader"] { font-weight: 800; }
+.era-comparison-row small { font-size: .75rem; color: #b9d0e6; }
+.era-comparison-row [role="cell"] { background: #081426; border: 1px solid #52729155; border-radius: .5rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.era-comparison-row [role="cell"]:last-child { border-color: #5be9ff80; color: #b8f4ff; }
+@media (forced-colors: active) { .era-comparison, .era-comparison-row [role="cell"] { border: 1px solid CanvasText; } }

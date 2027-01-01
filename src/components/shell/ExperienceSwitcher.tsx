@@ -1,3 +1,4 @@
+import { PrismMark } from './PrismMark';
 import { Map, Microscope, Sparkles } from 'lucide-react';
 
 import { useExperience } from '../../context/ExperienceContext';
@@ -85,7 +86,7 @@ export default function ExperienceSwitcher({ lang }: ExperienceSwitcherProps) {
             title={copy[`${id}Description`]}
             data-experience-depth={id}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <PrismMark name={id} fallback={Icon} />
             <span className="expedition-journey__label expedition-journey__label--full">
               {copy[id]}
             </span>

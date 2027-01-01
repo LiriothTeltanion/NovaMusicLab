@@ -10,6 +10,21 @@ const REQUEST_TIMEOUT_MS = 20_000;
 const RETRYABLE_STATUS_CODES = new Set([408, 425, 429]);
 const RETRYABLE_API_ERROR_CODES = new Set([11, 16, 29]);
 
+/**
+ * Our own wording for the numeric codes Last.fm documents. The service's
+ * message is never repeated: an error body can echo parts of the request, and
+ * the request carries the API key.
+ */
+const API_ERROR_REASONS = new Map([
+  [6, 'user not found'],
+  [10, 'invalid API key'],
+  [11, 'the service is offline'],
+  [16, 'the service is temporarily unavailable'],
+  [17, 'the profile keeps its recent listening private'],
+  [26, 'the API key is suspended'],
+  [29, 'too many requests'],
+]);
+
 function abortError() {
   const error = new Error('Last.fm export cancelled. No final file was written.');
   error.name = 'AbortError';
@@ -76,6 +91,38 @@ async function responseJson(response) {
   }
 }
 
+/** The numeric API code in an error payload, or undefined. Text is not a code. */
+function apiErrorCodeFrom(payload) {
+  const value = payload && typeof payload === 'object' ? payload.error : undefined;
+  const code = typeof value === 'string' && /^\d{1,4}$/.test(value) ? Number(value) : value;
+  return Number.isSafeInteger(code) && code >= 0 ? code : undefined;
+}
+
+function describeApiError(code) {
+  return `API error ${code} (${API_ERROR_REASONS.get(code) ?? 'request rejected'})`;
+}
+
+/**
+ * Last.fm explains most refusals in a small JSON body, which used to be
+ * discarded whenever the HTTP status was not OK - so a suspended key, a private
+ * profile and a mistyped key all read as the same bare "HTTP 403".
+ */
+async function httpFailureMessage(response) {
+  let code;
+  try {
+    code = apiErrorCodeFrom(await response.json());
+  } catch {
+    // An unreadable body only means there is no code to report.
+  }
+
+  const failure = `Last.fm request failed with HTTP ${response.status}`;
+  if (code !== undefined) return `${failure}: ${describeApiError(code)}.`;
+  if (response.status === 403) {
+    return `${failure} and no API error code. The account may need an active Last.fm subscription to use API keys.`;
+  }
+  return `${failure}.`;
+}
+
 async function fetchPageJson({
   apiKey,
   lastfmUser,
@@ -130,17 +177,14 @@ async function fetchPageJson({
     if (response.ok) {
       const payload = await responseJson(response);
       if (payload && typeof payload === 'object' && 'error' in payload) {
-        const apiErrorCode = Number(payload.error);
+        const apiErrorCode = apiErrorCodeFrom(payload);
         if (RETRYABLE_API_ERROR_CODES.has(apiErrorCode) && attempt < MAX_ATTEMPTS) {
           await sleepImpl(Math.min(500 * (2 ** (attempt - 1)), 8_000), signal);
           continue;
         }
-        const safeReason = apiErrorCode === 6
-          ? 'user not found'
-          : apiErrorCode === 10
-            ? 'invalid API key'
-            : 'request rejected';
-        throw new Error(`Last.fm API error ${String(payload.error)} (${safeReason}).`);
+        throw new Error(apiErrorCode === undefined
+          ? 'Last.fm rejected the request without a numeric API error code.'
+          : `Last.fm ${describeApiError(apiErrorCode)}.`);
       }
       return payload;
     }
@@ -150,7 +194,7 @@ async function fetchPageJson({
       continue;
     }
 
-    throw new Error(`Last.fm request failed with HTTP ${response.status}.`);
+    throw new Error(await httpFailureMessage(response));
   }
 
   throw new Error('Last.fm request exhausted its retry budget.');

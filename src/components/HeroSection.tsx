@@ -668,6 +668,60 @@ export default function HeroSection({
           {/* No wordmark here. The h1 below carries the full lockup - mark and
               both words - so a second, smaller copy a few hundred pixels above
               it was the same mark twice on one screen. */}
+          {/* Personal author mark, drawn from the original profile signature;
+              not an archive owner name or a visitor-derived listening signal. */}
+          <div className="nova-hero__author-rail" dir="ltr" aria-hidden="true">
+            <svg className="nova-hero__author-signature" viewBox="35 20 678 244" focusable="false">
+              <g className="nova-hero__author-ink">
+              <path d="M156 35L137 94L119 151L102 203L80 213L96 162L115 105L133 45Z" />
+              <path d="M133 111L166 87L199 61L233 34L210 44L177 72L144 98L111 121Z" />
+              <path d="M134 114L158 139L183 163L211 185L188 195L161 174L135 150L111 124Z" />
+              <path d="M352 71L326 50L292 51L259 74L238 113L236 151L253 180L283 187L316 176L344 150L321 160L293 187L261 198L231 190L213 162L215 124L237 84L269 62L303 61L329 81Z" />
+              <path d="M430 37L412 91L394 140L378 182L405 181L433 175L463 164L440 174L411 186L382 192L356 192L372 151L389 102L408 47Z" />
+              <path d="M591 54L573 98L555 142L538 186L516 196L533 153L550 108L569 64Z" />
+              <path d="M506 65L564 52L622 51L679 61L657 71L600 62L541 63L484 75Z" />
+              <path d="M203 188L222 197L244 199L267 193L259 197L236 202L215 201L196 192Z" />
+              </g>
+              <g fill="#d8f4ff" fillOpacity=".56">
+              <path d="M156 35L137 94L119 151L102 203L91 208L108 157L126 99L144 40Z" />
+              <path d="M133 111L166 87L199 61L233 34L222 39L188 67L155 92L122 116Z" />
+              <path d="M134 114L158 139L183 163L211 185L199 190L172 169L147 145L122 119Z" />
+              <path d="M352 71L326 50L292 51L259 74L238 113L236 151L253 180L283 187L316 176L344 150L332 155L304 181L272 193L242 185L225 157L227 118L248 79L280 57L314 56L340 76Z" />
+              <path d="M430 37L412 91L394 140L378 182L405 181L433 175L463 164L451 169L422 181L394 187L367 187L383 146L401 96L419 42Z" />
+              <path d="M591 54L573 98L555 142L538 186L527 191L544 148L562 103L580 59Z" />
+              <path d="M506 65L564 52L622 51L679 61L668 66L611 57L552 58L495 70Z" />
+              <path d="M203 188L222 197L244 199L267 193L263 195L240 201L218 199L199 190Z" />
+              </g>
+              <g className="nova-hero__author-traces" fill="none" strokeLinecap="round" strokeLinejoin="miter">
+              <path d="M70 236H292L304 224H546L558 212H658" strokeWidth="4" />
+              <path d="M63 229V220L52 209" strokeWidth="2.2" />
+              <path d="M180 236L194 250H300" strokeWidth="2.6" />
+              <path d="M425 224L451 250H480" strokeWidth="2.4" />
+              <path d="M500 224L514 238H601" strokeWidth="2.6" />
+              <path d="M672 212H683L692 203V190" strokeWidth="2.6" />
+              <path d="M692 150V126L680 114" strokeWidth="2.2" />
+                {[[63,236,7],[180,236,4],[303,250,4],[483,250,4],[665,212,7],[678,112,4]].map(([cx,cy,r]) => <circle key={cx} cx={cx} cy={cy} r={r} strokeWidth="2.8" />)}
+                <g transform="translate(692 170)" strokeWidth="2.8">
+                  <rect x="-13" y="-13" width="26" height="26" rx="3" />
+                  <path d="M-20-7h7M-20 0h7M-20 7h7M13-7h7M13 0h7M13 7h7M-7 13v7M0 13v7M7 13v7M0-20v7" />
+                  <rect x="-6" y="-6" width="12" height="12" fill="currentColor" opacity=".65" stroke="none" />
+                </g>
+              </g>
+              <g transform="translate(355.3 148)">
+                <path className="nova-hero__author-star" d="M0-15L3.64-4.2 13 0 3.64 4.2 0 15 -3.64 4.2 -13 0 -3.64-4.2Z" fill="#5994ff" />
+                <path d="M0-15L3.64-4.2 13 0 3.64 4.2 0 15 -3.64 4.2 -13 0 -3.64-4.2Z" transform="scale(.46)" fill="#e4fdff" />
+              </g>
+            </svg>
+            <svg className="nova-hero__author-wave" viewBox="0 0 132 28" focusable="false">
+              <path d="M1 14H10L15 11 20 17 25 14 30 14 34 6 39 22 44 11 49 17 54 13 59 14 64 4 69 24 74 10 79 19 84 12 90 14 95 8 100 20 105 14 112 14 120 7H130"
+                fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M1 25H25L30 20H54M78 25H103L114 20H130" stroke="currentColor" strokeWidth=".7" opacity=".47" fill="none" />
+              <circle cx="1" cy="14" r="1.5" fill="currentColor" />
+              <circle cx="130" cy="7" r="1.5" fill="currentColor" />
+              <path className="nova-hero__author-signal" d="M1 14H10L15 11 20 17 25 14 30 14 34 6 39 22 44 11 49 17 54 13 59 14 64 4 69 24 74 10 79 19 84 12 90 14 95 8 100 20 105 14 112 14 120 7H130"
+                stroke="#b2edff" fill="none" strokeWidth="1.6" pathLength="100" />
+            </svg>
+          </div>
           <div className="nova-hero__masthead-meta">
             <button
               type="button"

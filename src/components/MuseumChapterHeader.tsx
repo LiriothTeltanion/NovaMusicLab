@@ -11,6 +11,7 @@ import {
   type MuseumChapterTab,
 } from './museumVisualIdentity';
 import './MuseumChapterHeader.css';
+import { RoomCrystal, RoomPanorama } from './RoomDecor';
 
 export type { MuseumChapterTab } from './museumVisualIdentity';
 export { MUSEUM_CHAPTER_TABS } from './museumVisualIdentity';
@@ -297,6 +298,7 @@ function getMetric(kind: MetricKind, data: MusicDnaData, lang: Lang): ChapterMet
 }
 
 function MotifGeometry({ motif }: { motif: MuseumChapterMotif }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   switch (motif) {
     case 'atlas': return (
       <>
@@ -318,13 +320,70 @@ function MotifGeometry({ motif }: { motif: MuseumChapterMotif }) {
     );
     case 'timeline': return (
       <>
-        <path className="museum-chapter__line museum-chapter__dash" d="M34 112H306" />
-        {[54, 108, 166, 226, 286].map((cx, index) => (
-          <g key={cx} className={index === 3 ? 'museum-chapter__pulse' : undefined}>
-            <circle className="museum-chapter__node" cx={cx} cy="112" r={index === 3 ? 13 : 7} />
-            <path className="museum-chapter__line museum-chapter__line--secondary" d={`M${cx} 88V${index % 2 ? 62 : 72}`} />
+        <defs>
+          <linearGradient id={uid + '-record'} x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#5e83a7" />
+            <stop offset=".22" stopColor="#071a2e" />
+            <stop offset=".64" stopColor="#12354e" />
+            <stop offset=".81" stopColor="var(--chapter-primary)" />
+            <stop offset="1" stopColor="#0b2437" />
+          </linearGradient>
+          <linearGradient id={uid + '-plinth'} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="#477d95" />
+            <stop offset=".15" stopColor="#122e42" />
+            <stop offset="1" stopColor="#030d1e" />
+          </linearGradient>
+          <radialGradient id={uid + '-glint'}>
+            <stop stopColor="white" stopOpacity=".9" />
+            <stop offset=".22" stopColor="var(--chapter-primary)" stopOpacity=".55" />
+            <stop offset="1" stopColor="var(--chapter-primary)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g style={{ isolation: 'isolate' }}>
+          <ellipse cx="166" cy="181" rx="151" ry="19" fill="#00091c" opacity=".6" />
+          <path d="M17 151L166 103 315 151 166 197Z" fill="#0c283d"
+            stroke="var(--chapter-primary)" strokeOpacity=".42" />
+          <path d="M17 151v10l149 46 149-46v-10l-149 46z"
+            fill={`url(#${uid}-plinth)`} stroke="var(--chapter-secondary)" strokeOpacity=".35" />
+          {[0,1,2,3].map(i => <path key={i} d={`M${45+i*30} ${142-i*10}l149 46m-149-6 149-46`}
+            fill="none" stroke="var(--chapter-primary)" strokeOpacity=".14" />)}
+          <g transform="translate(12 -8)">
+            <g transform="translate(55 105) scale(.64)">
+              <circle r="63" cy="6" fill="#020a12" stroke="#375b7d" strokeWidth="3" />
+              <circle r="63" fill={`url(#${uid}-record)`} stroke="var(--chapter-primary)" strokeOpacity=".85" />
+              {[21,28,33,39,46,52,57].map(r => <circle key={r} r={r} fill="none" stroke="#86c5e8" strokeOpacity=".29" />)}
+              <circle r="19" fill="var(--chapter-secondary)" /><circle r="4" fill="#031523" />
+              <path d="M-43 -36l21 25M21 36l28 12" stroke="#efffff" strokeOpacity=".42" strokeWidth="3" />
+            </g>
+            <g transform="translate(155 94)">
+              <circle r="77" cy="5" fill="#040814" stroke="#6389b1" strokeWidth="3" />
+              <circle r="77" fill={`url(#${uid}-record)`} stroke="var(--chapter-primary)" strokeWidth="1.8" />
+              <g className="museum-chapter__spin">
+                {[25,31,37,42,47,52,58,63,69,73].map(r => <circle key={r} r={r} fill="none" stroke="#aeeaff" strokeOpacity=".24" />)}
+                <path d="M0 0L-48 -57A74 74 0 0 1 -22 -71Z" fill="white" opacity=".14" />
+                <path d="M0 0L47 56A74 74 0 0 1 18 72Z" fill="white" opacity=".12" />
+                <circle r="23" fill="var(--chapter-secondary)" stroke="#f0fbff" strokeOpacity=".72" />
+                <circle r="18" fill="#112943" stroke="var(--chapter-primary)" />
+                <path d="M-5 5v-12l11-3v12m-11 3a3 2 0 1 0-6 0 3 2 0 1 0 6 0m11-3a3 2 0 1 0-6 0 3 2 0 1 0 6 0"
+                  fill="none" stroke="#dffcff" strokeWidth="1.8" />
+              </g>
+              <circle r="76" fill="none" stroke="white" strokeOpacity=".3" strokeDasharray="120 357" transform="rotate(219)" />
+            </g>
+            <g transform="translate(259 105) scale(.64)">
+              <circle r="63" cy="6" fill="#020a12" stroke="#375b7d" strokeWidth="3" />
+              <circle r="63" fill={`url(#${uid}-record)`} stroke="var(--chapter-secondary)" />
+              {[24,30,35,42,48,55,59].map(r => <circle key={r} r={r} fill="none" stroke="#86c5e8" strokeOpacity=".29" />)}
+              <circle r="19" fill="var(--chapter-primary)" /><circle r="4" fill="#031523" />
+            </g>
           </g>
-        ))}
+          <path d="M20 151H312" className="museum-chapter__line museum-chapter__dash" />
+          {[32,99,166,233,300].map((cx,i) => <g key={cx}>
+            <ellipse cx={cx} cy="151" rx="13" ry="6" fill="#08192a" stroke="var(--chapter-primary)" />
+            <circle cx={cx} cy="151" r={i===2?5:3} fill={i===2?'#fff':'var(--chapter-tertiary)'} />
+            <path d={`M${cx} 161v7`} stroke="var(--chapter-secondary)" strokeWidth="1.5" />
+          </g>)}
+          <circle className="museum-chapter__pulse" cx="166" cy="151" r="16" fill={`url(#${uid}-glint)`} />
+        </g>
       </>
     );
     case 'crown': return (
@@ -466,13 +525,126 @@ function MotifGeometry({ motif }: { motif: MuseumChapterMotif }) {
   }
 }
 
+/** A physical playback exhibit; the previous archive drawing remains a high-contrast alternative. */
+function TurntableExhibit() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  return (
+    <g className="museum-chapter__turntable">
+      <defs>
+        <linearGradient id={id + '-deck'} x1="0" y1="0" x2=".8" y2="1">
+          <stop stopColor="#d4e4ee" /><stop offset=".18" stopColor="#8296a7" /><stop offset=".45" stopColor="#394f61" /><stop offset=".72" stopColor="#445f73" /><stop offset="1" stopColor="#142635" />
+        </linearGradient>
+        <linearGradient id={id + '-edge'} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#31495b" /><stop offset=".33" stopColor="#081018" /><stop offset=".8" stopColor="#132b38" /><stop offset="1" stopColor="#03090e" />
+        </linearGradient>
+        <linearGradient id={id + '-chrome'} x1="0" y1="0" x2="1" y2=".8">
+          <stop stopColor="#546e80" /><stop offset=".22" stopColor="#f2f7fc" /><stop offset=".4" stopColor="#687b8e" /><stop offset=".7" stopColor="#c4d4e2" /><stop offset="1" stopColor="#253e52" />
+        </linearGradient>
+        <radialGradient id={id + '-vinyl'}>
+          <stop stopColor="#5d7794" /><stop offset=".38" stopColor="#111e2e" /><stop offset=".72" stopColor="#080d15" /><stop offset=".91" stopColor="#19283a" /><stop offset="1" stopColor="#060a10" />
+        </radialGradient>
+        <linearGradient id={id + '-sheen'} x1="0" y1="0" x2=".78" y2=".9">
+          <stop stopColor="#d0e9ff" stopOpacity=".05" /><stop offset=".48" stopColor="#d0e9ff" stopOpacity=".42" /><stop offset=".56" stopColor="#d0e9ff" stopOpacity=".03" /><stop offset="1" stopColor="#6aa6f0" stopOpacity=".22" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="166" cy="193" rx="145" ry="12" fill="#02060a" opacity=".82" />
+      <rect x="18" y="32" width="296" height="161" rx="12" fill={`url(#${id}-edge)`} stroke="#5c849b" strokeWidth="1.5" />
+      <path d="M35 188v12h36v-12m190 0v12h36v-12" fill="#111e29" stroke="#627282" />
+      <rect x="18" y="22" width="296" height="156" rx="12" fill={`url(#${id}-deck)`} stroke="#a0bdcf" />
+      <g opacity=".16">{Array.from({length: 37}, (_, i) => <path key={i} d={`M23 ${31 + i * 3.8}H309`} stroke="#d4e3e9" strokeWidth=".5" />)}</g>
+      {[29,303].map(x => [33,166].map(y => <g key={x + '-' + y}><circle cx={x} cy={y} r="3" fill="#2b4154" stroke="#9cb0be" /><path d={`M${x-1.4} ${y+1.4}l2.8 -2.8`} stroke="#a4b6c5" strokeWidth=".8" /></g>))}
+      <g transform="translate(132 99) scale(1 .88)">
+        <circle r="83" cy="5" fill="#01060b" stroke="#141e2b" strokeWidth="3" />
+        <circle r="82" fill={`url(#${id}-chrome)`} stroke="#d0dce8" />
+        <circle r="79" fill="#121923" stroke="#394d5e" strokeWidth="2" strokeDasharray="1.7 3" />
+        <circle r="75" fill={`url(#${id}-vinyl)`} stroke="#233345" />
+        <g className="museum-chapter__spin">
+          {Array.from({length:25},(_, i) => <circle key={i} r={27 + i * 1.8} fill="none" stroke={i%3 ? '#8d9cae' : '#d4e5f0'} strokeOpacity={i%3 ? '.17' : '.27'} strokeWidth=".55" />)}
+          <path d="M0 0L-63 -41A75 75 0 0 1 -37 -65Z M0 0L61 43A75 75 0 0 1 35 66Z" fill={`url(#${id}-sheen)`} />
+          <circle r="24" fill="#d89132" stroke="#eec979" />
+          <circle r="19.5" fill="#12334c" stroke="#edf2f4" strokeOpacity=".7" />
+          <path d="M-13 -5H13M-9 8H9" stroke="#e4f2ff" strokeOpacity=".8" strokeWidth=".8" />
+          <text x="0" y="-8" fontSize="5.2" fontFamily="sans-serif" fontWeight="700" fill="#f2f6fa" textAnchor="middle">NOVA</text>
+          <text x="0" y="12" fontSize="4" fontFamily="monospace" fill="#d9e9fa" textAnchor="middle">33⅓ RPM</text>
+        </g>
+        <circle r="4.4" fill={`url(#${id}-chrome)`} stroke="#879daa" /><circle r="1.5" fill="#f7faff" />
+      </g>
+      <g>
+        <ellipse cx="265" cy="47" rx="18" ry="16" fill="#14212e" stroke="#d0dce8" />
+        <ellipse cx="265" cy="45" rx="13" ry="12" fill={`url(#${id}-chrome)`} stroke="#354b5e" />
+        <circle cx="265" cy="45" r="5.5" fill="#263846" stroke="#d2e2ed" />
+        <rect x="267" y="35" width="23" height="13" rx="5" fill={`url(#${id}-chrome)`} stroke="#394a56" />
+        <path d="M264 44Q266 62 251 84L218 118Q209 125 195 123" stroke="#101923" strokeWidth="8" strokeLinecap="round" fill="none" />
+        <path d="M264 42Q266 62 251 84L218 118Q209 125 195 123" stroke={`url(#${id}-chrome)`} strokeWidth="5.5" strokeLinecap="round" fill="none" />
+        <path d="M196 116l-17 5 2 12 19 -5z" fill="#11222e" stroke="#dae6eb" strokeWidth="1" />
+        <path d="M182 131l-3 4 1 -6z" fill="#f1d27f" /><circle cx="180" cy="135" r="1.5" fill="#d8efff" />
+        <path d="M273 78v55" stroke="#131f2a" strokeWidth="7" strokeLinecap="round" /><path d="M273 78v55" stroke="#b7c7d5" strokeWidth="1" />
+        <rect x="269" y="107" width="9" height="4" rx="1" fill="#dcebf3" stroke="#344e62" />
+        <circle cx="285" cy="149" r="12" fill="#1a2937" stroke="#c5d5df" />
+        <circle cx="285" cy="149" r="9" fill={`url(#${id}-chrome)`} /><path d="M285 141v5" stroke="#364554" strokeWidth="1.5" />
+        <circle cx="244" cy="151" r="4.2" fill="#122e3d" stroke="#99b3bf" />
+        <circle cx="244" cy="151" r="2.3" fill="#69ffdb" />
+        <rect x="26" y="145" width="27" height="19" rx="3" fill="#162330" stroke="#c0d6dc" />
+        <path d="M36 151l7 4 -7 4z" fill="#d9e5ed" />
+        <rect x="61" y="157" width="13" height="6" rx="1" fill="#223342" stroke="#a9bfc9" />
+        <rect x="77" y="157" width="13" height="6" rx="1" fill="#223342" stroke="#a9bfc9" />
+      </g>
+    </g>
+  );
+}
+
+// Decorative PCB language from the animated developer banner. It lives in
+// its own edge strip, not over the archive figures or the gallery artwork.
+// Neither the traces nor the waveform represent measured audio.
+function ChapterCircuitRail() {
+  const traces = 'M4 13H64L72 5H202L210 13H276L284 5H376 M34 13L42 21H110 M160 5L168 21H242';
+  return (
+    <div className="museum-chapter__circuit" aria-hidden="true">
+      <svg className="museum-chapter__traces" viewBox="0 0 380 26" preserveAspectRatio="none" focusable="false">
+        <path className="museum-chapter__trace" d={traces} />
+        <path className="museum-chapter__trace-signal" pathLength="100" d={traces} />
+        {[[4,13],[34,13],[110,21],[160,5],[242,21],[376,5]].map(([x,y]) =>
+          <g className="museum-chapter__pad" key={x+':'+y}><circle cx={x} cy={y} r="2.5" /><circle cx={x} cy={y} r="1" /></g>
+        )}
+      </svg>
+      <svg className="museum-chapter__chip" viewBox="0 0 52 27" focusable="false">
+        <path className="museum-chapter__chip-leads" d="M16 1v5m10-5v5m10-5v5M16 21v5m10-5v5m10-5v5M2 10h8m-8 7h8m32-7h8m-8 7h8" />
+        <rect className="museum-chapter__chip-case" x="10" y="6" width="32" height="15" rx="2"/>
+        <rect className="museum-chapter__chip-die" x="16" y="9" width="20" height="9" rx="1"/>
+        <path className="museum-chapter__chip-etch" d="M20 13h4l2-2 2 4 2-2h4"/>
+        <circle className="museum-chapter__chip-pilot" cx="13" cy="9" r="1.2"/>
+      </svg>
+      <svg className="museum-chapter__traces museum-chapter__traces--end" viewBox="0 0 110 26" preserveAspectRatio="none" focusable="false">
+        <path className="museum-chapter__trace" d="M2 12H34L42 20H90L98 12H106M58 20L66 4H104"/>
+        <path className="museum-chapter__trace-signal" pathLength="100" d="M2 12H34L42 20H90L98 12H106"/>
+        <g className="museum-chapter__pad"><circle cx="106" cy="12" r="2.4"/><circle cx="106" cy="12" r="1"/></g>
+      </svg>
+    </div>
+  );
+}
+
+function ChapterWaveDivider() {
+  const bars = [1,2,3,5,2,7,4,3,9,2,4,6,3,10,4,6,2,5,7,3,9,5,3,4,8,2,6,3,4,8,5,10,4,7,2,4,6,2,5,3,4,2,1];
+  return (
+    <svg className="museum-chapter__wave" viewBox="0 0 168 24" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+      <path d="M0 12H168" className="museum-chapter__wave-baseline"/>
+      {bars.map((h,i) => <path key={i} className="museum-chapter__wave-bar" d={'M'+(i*4)+' '+(12-h)+'v'+(2*h)} />)}
+    </svg>
+  );
+}
+
 function ChapterArtwork({ motif }: { motif: MuseumChapterMotif }) {
   return (
     <div className="museum-chapter__art" aria-hidden="true">
       <span className="museum-chapter__halo museum-chapter__halo--one" />
       <span className="museum-chapter__halo museum-chapter__halo--two" />
       <svg viewBox="0 0 332 212" focusable="false">
-        <MotifGeometry motif={motif} />
+        {motif === 'timeline' ? (
+          <>
+            <TurntableExhibit />
+            <g className="museum-chapter__timeline-alternative"><MotifGeometry motif={motif} /></g>
+          </>
+        ) : <MotifGeometry motif={motif} />}
       </svg>
       <span className="museum-chapter__art-caption">NOVA / {motif.toUpperCase()}</span>
     </div>
@@ -526,14 +698,16 @@ export default function MuseumChapterHeader({ activeTab, data, lang, density = '
       dir={directionFor(lang)}
     >
       <div className="museum-chapter__ambient" aria-hidden="true">
+        <RoomPanorama key={activeTab} room={activeTab} />
         <span className="museum-chapter__beam" />
         <span className="museum-chapter__scan" />
       </div>
 
+      <ChapterCircuitRail />
       <div className="museum-chapter__content">
         <div className="museum-chapter__copy">
           <p className="museum-chapter__eyebrow">
-            <span className="museum-chapter__emoji" aria-hidden="true">{definition.emoji}</span>
+            <span className="museum-chapter__insignia"><RoomCrystal key={activeTab} room={activeTab} fallback={definition.emoji} /></span>
             <span>{pickLanguage(lang, { es: 'Capítulo', en: 'Chapter', he: 'פרק' })} {displayChapter}</span>
             <span className="museum-chapter__eyebrow-separator" aria-hidden="true">/</span>
             <span>{copy('eyebrow')}</span>
@@ -560,7 +734,7 @@ export default function MuseumChapterHeader({ activeTab, data, lang, density = '
 
       <div className="museum-chapter__footer" aria-hidden="true">
         <span className="museum-chapter__footer-wordmark">NOVA MUSIC LAB</span>
-        <span className="museum-chapter__footer-line" />
+        <span className="museum-chapter__footer-line"><ChapterWaveDivider /></span>
         <bdi dir="ltr">{displayChapter} / {displayTotal}</bdi>
       </div>
     </section>
