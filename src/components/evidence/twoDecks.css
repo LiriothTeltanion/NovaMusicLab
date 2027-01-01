@@ -1,0 +1,369 @@
+/* Two records become one. The discs arrive from their own decks, settle where
+ * their shared area is true to scale, the glass lights, and both arms come down
+ * on the same grooves. It plays once. */
+.ev-decks {
+  position: relative;
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.ev-decks__disc,
+.ev-decks__label,
+.ev-decks__single {
+  position: absolute;
+  transition: transform 1500ms var(--ev-ease);
+}
+
+/* Each deck keeps its own rim, and the legend repeats it. */
+.ev-decks__disc--left {
+  box-shadow: inset 0 0 0 2px var(--ev-steel), 0 18px 44px rgb(2 6 23 / 0.46);
+}
+
+.ev-decks__disc--right {
+  box-shadow: inset 0 0 0 2px var(--ev-lead), 0 18px 44px rgb(2 6 23 / 0.3);
+  /* Lets the grooves of the left record show through the shared area. */
+  opacity: 0.9;
+}
+
+.ev-decks__single[data-corner] {
+  top: auto !important;
+  bottom: 0;
+  box-shadow: inset 0 0 0 1px var(--ev-steel-lo), 0 8px 18px rgb(2 6 23 / 0.4);
+}
+
+.ev-decks__glass,
+.ev-decks__arms {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ev-decks__lens {
+  fill: color-mix(in srgb, var(--ev-lead) 17%, transparent);
+  stroke: var(--ev-lead);
+  stroke-width: 1.25;
+  transition: opacity 700ms ease 1150ms;
+}
+
+.ev-decks__label {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #0a1424, 0 0 0 4px rgb(214 236 255 / 0.4);
+}
+
+.ev-decks__label .ev-tile,
+.ev-decks__label .ev-tile::after {
+  border-radius: 50%;
+}
+
+/* The spindle. */
+.ev-decks__label::after {
+  position: absolute;
+  inset: 0;
+  width: 7%;
+  height: 7%;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ev-steel-hi), var(--ev-steel-lo));
+  box-shadow: 0 0 0 2px rgb(6 11 21 / 0.55);
+  content: '';
+}
+
+.ev-decks__arm {
+  transition: transform 1100ms var(--ev-ease) 1250ms;
+}
+
+.ev-decks__arm--left { transform: rotate(-34deg); }
+.ev-decks__arm--right { transform: rotate(34deg); }
+
+/* Before the figure is in view: two decks, each with its own copy. */
+.ev-decks[data-arrived='false'] .ev-decks__disc--left { transform: translateX(-16%) scale(0.7); }
+.ev-decks[data-arrived='false'] .ev-decks__disc--right { transform: translateX(16%) scale(0.7); }
+.ev-decks[data-arrived='false'][data-decks='2'] .ev-decks__label--left { transform: translateX(-90%) scale(0.7); }
+.ev-decks[data-arrived='false'][data-decks='2'] .ev-decks__label--right { transform: translateX(90%) scale(0.7); }
+.ev-decks[data-arrived='false'] .ev-decks__lens { opacity: 0; }
+.ev-decks[data-arrived='false'] .ev-decks__arm--left { transform: rotate(6deg); }
+.ev-decks[data-arrived='false'] .ev-decks__arm--right { transform: rotate(-6deg); }
+
+/* Records only turn when the visitor chose the lively museum and points at them. */
+@keyframes ev-deck-turn {
+  to { rotate: 360deg; }
+}
+
+[data-motion='expressive'] .ev-decks:hover .ev-decks__disc,
+[data-motion='expressive'] .ev-decks:hover .ev-decks__label {
+  animation: ev-deck-turn 1.8s linear infinite;
+}
+
+/* ── The sum under the records ────────────────────────────────────────────── */
+.ev-ledger {
+  display: grid;
+  margin: clamp(1.25rem, 1rem + 1vw, 2rem) 0 0;
+}
+
+.ev-ledger__row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding-block: 0.65rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.ev-ledger__row dt {
+  display: contents;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ev-ledger__row dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.ev-ledger__why {
+  grid-column: 2 / -1;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+
+.ev-ledger__row--total {
+  border-block-start: 2px solid var(--ev-rule-strong);
+  border-block-end: 0;
+}
+
+.ev-ledger__row--total dd {
+  color: var(--ev-lead);
+  font-size: 1.35rem;
+}
+
+.ev-swatch {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--ev-vinyl);
+  box-shadow: inset 0 0 0 2px var(--ev-swatch, var(--ev-steel));
+}
+
+.ev-swatch--shared {
+  background: color-mix(in srgb, var(--ev-lead) 34%, transparent);
+  --ev-swatch: var(--ev-lead);
+}
+
+/* ── Services, one per line of the desk ───────────────────────────────────── */
+.ev-sources {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-sources__row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: 0.35rem 0.9rem;
+  align-items: center;
+  padding-block: 0.9rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.ev-sources__row:last-child {
+  border-block-end: 0;
+}
+
+.ev-sources__row[data-present='false'] {
+  color: var(--ev-ink-muted);
+}
+
+.ev-sources__name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.ev-sources__count {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-sources__meter {
+  grid-column: 2 / -1;
+}
+
+.ev-sources__state {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ── What each service adds ───────────────────────────────────────────────── */
+.ev-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.ev-pair__side {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 2px solid var(--ev-pair-rule, var(--ev-steel));
+}
+
+.ev-pair__list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.ev-pair__list li {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.ev-pair__list svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-block-start: 0.12rem;
+  color: var(--ev-ink-muted);
+}
+
+.ev-pair__list [data-has='true'] svg {
+  color: var(--ev-lead);
+}
+
+@container nova-room (min-width: 56rem) {
+  .ev-pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr);
+    gap: clamp(2rem, 3vw, 3.5rem);
+  }
+}
+
+/* ── Findings ─────────────────────────────────────────────────────────────── */
+.ev-findings__list {
+  display: grid;
+  gap: 0;
+}
+
+.ev-findings__tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.25rem;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 0.25rem;
+  border: 0;
+  border-block-end: 1px solid var(--ev-rule);
+  background: none;
+  color: var(--ev-ink-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--motion-feedback) ease, border-color var(--motion-feedback) ease;
+}
+
+.ev-findings__tab:hover,
+.ev-findings__tab[aria-pressed='true'] {
+  border-color: var(--ev-lead);
+  color: var(--ev-ink);
+}
+
+.ev-findings__tab svg {
+  opacity: 0;
+  color: var(--ev-lead);
+}
+
+.ev-findings__tab[aria-pressed='true'] svg {
+  opacity: 1;
+}
+
+.ev-findings__records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-findings__records li {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: 0.6rem;
+  align-content: start;
+  max-width: 15rem;
+}
+
+.ev-findings__records small {
+  display: block;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Steps of the reconciliation bridge. */
+.ev-bridge {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ev-bridge__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  font-size: 0.9375rem;
+}
+
+.ev-bridge__row b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-bridge__track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.ev-bridge__bar {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 0.2rem;
+  background: var(--ev-steel);
+}
+
+.ev-bridge__bar[data-tone='remove'] {
+  background: repeating-linear-gradient(135deg, var(--ev-steel) 0 3px, transparent 3px 7px);
+  box-shadow: inset 0 0 0 1px var(--ev-steel);
+}
+
+.ev-bridge__bar[data-tone='add'],
+.ev-bridge__bar[data-tone='final'] {
+  background: var(--ev-lead);
+}

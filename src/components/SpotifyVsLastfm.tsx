@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { CheckCircle2, AlertTriangle, Eye, Music, GitMerge, TableProperties } from 'lucide-react';
+import { ArrowRight, Check, GitMerge, Minus } from 'lucide-react';
 import { MusicDnaData } from '../types';
 import {
   deriveSourceSummary,
@@ -11,28 +10,35 @@ import {
 import { buildSourceReconciliation } from '../utils/chartIntegrity';
 import { useApp } from '../context/AppContext';
 import { useExperienceDepth } from '../context/ExperienceContext';
-import ArtistAvatar from './ArtistAvatar';
 import BrandIcon from './BrandIcon';
 import SectionNarrative from './SectionNarrative';
 import { localizeSourceNote } from '../utils/localizedDatasetText';
 import { ChartCanvas, ChartFrame } from './chartKit';
 import { localeFor, pickLanguage } from '../utils/i18n';
+import TwoDecksFigure from './evidence/TwoDecksFigure';
+import { artistHeadline, isolate, readArtistStory } from './evidence/stories';
+import { ArtistPhoto, LevelBar, LinerNotes, useOpenArtist } from './evidence/kit';
+import { readTwoDecks } from './evidence/twoDecks';
+import { useArrival } from './evidence/useArrival';
+import { StudioNumber, StudioRoom, StudioSleeve, StudioSpread } from './studio';
 
 interface SpotifyVsLastfmProps {
   data: MusicDnaData;
 }
 
+/** One finding, with the records it names or the share it measures. */
 interface Insight {
-  icon: string;
   title: string;
   body: string;
-  color: string;
-  avatarNames?: string[];
+  records?: Array<{ artist: string; title: string; note: string }>;
+  ratio?: { value: number; label: string };
 }
 
 export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
   const [activeInsight, setActiveInsight] = useState(0);
-  const { t, lang, setActiveTab, setSelectedArtistName, setTopSubTab } = useApp();
+  const { t, lang } = useApp();
+  const openArtist = useOpenArtist();
+  const [sourcesRef, sourcesArrived] = useArrival<HTMLUListElement>();
   const experienceDepth = useExperienceDepth();
   const isDeepDive = experienceDepth === 'deep-dive';
   const locale = localeFor(lang);
@@ -50,6 +56,10 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
   const topConsciousArtist = data.top_artists.find(artist => artist.name !== topArtist?.name) ?? data.top_artists[1];
   const twoYearPeak = getTwoYearPeak(data.yearly_eras);
   const night = getNightRatio(data);
+  const decks = readTwoDecks(source);
+  const labelRecord = data.top_albums[0];
+  const leadStory = readArtistStory(data, labelRecord?.artist ?? topArtist?.name ?? '')
+    ?? readArtistStory(data, topArtist?.name ?? '');
   const copy = pickLanguage(lang, {
     en: {
         reconciliationTitle: 'Source reconciliation',
@@ -270,502 +280,537 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
     },
   ];
 
+  const providerName = (id: string) => sourceProviders.find(provider => provider.id === id)?.label ?? id;
+  const spoken = pickLanguage(lang, {
+    en: {
+      headline: decks.shared > 0
+        ? `Two services wrote down the same play ${fmtNum(decks.shared)} times`
+        : decks.decks.length
+          ? `Every play here comes from ${decks.decks.map(deck => providerName(deck.id)).join(' and ')}`
+          : 'No service has sent any plays yet',
+      number: 'plays, each one counted once',
+      figure: decks.decks.length > 1
+        ? `Two records drawn to scale. ${providerName(decks.decks[0].id)} holds ${fmtNum(decks.decks[0].counted)} plays and ${providerName(decks.decks[1].id)} holds ${fmtNum(decks.decks[1].counted)}. They share ${fmtNum(decks.shared)}.`
+        : 'One record: a single service sent every play.',
+      label: labelRecord
+        ? `The label both records share is the most played one here, ${isolate(labelRecord.title)} by ${isolate(labelRecord.artist)}. The archive does not store which service heard which artist.`
+        : '',
+      shared: 'Heard by two services', sharedWhy: 'Counted once, so they come off the sum',
+      short: `After ${fmtNum(reconciliation.shortEvents)} plays under 30 seconds were set aside`,
+      adjust: copy.adjustment, total: 'Plays Nova counts',
+      open: (name: string) => `Open the ${isolate(name)} room`,
+      match: 'of the music is on both sides',
+      plays: 'plays',
+      findings: 'Choose a finding',
+      table: 'Capability table, scrolls sideways',
+    },
+    es: {
+      headline: decks.shared > 0
+        ? `Dos servicios anotaron la misma escucha ${fmtNum(decks.shared)} veces`
+        : decks.decks.length
+          ? `Todo lo que suena aquí viene de ${decks.decks.map(deck => providerName(deck.id)).join(' y ')}`
+          : 'Ningún servicio ha enviado escuchas todavía',
+      number: 'reproducciones, cada una contada una sola vez',
+      figure: decks.decks.length > 1
+        ? `Dos discos dibujados a escala. ${providerName(decks.decks[0].id)} tiene ${fmtNum(decks.decks[0].counted)} reproducciones y ${providerName(decks.decks[1].id)}, ${fmtNum(decks.decks[1].counted)}. Comparten ${fmtNum(decks.shared)}.`
+        : 'Un solo disco: un único servicio envió todas las reproducciones.',
+      label: labelRecord
+        ? `La etiqueta que comparten los dos discos es el más escuchado de aquí, ${isolate(labelRecord.title)} de ${isolate(labelRecord.artist)}. El archivo no guarda qué servicio oyó a cada artista.`
+        : '',
+      shared: 'Oídas por dos servicios', sharedWhy: 'Se cuentan una sola vez, así que se restan',
+      short: `Tras apartar ${fmtNum(reconciliation.shortEvents)} de menos de 30 segundos`,
+      adjust: copy.adjustment, total: 'Reproducciones que cuenta Nova',
+      open: (name: string) => `Abrir la sala de ${isolate(name)}`,
+      match: 'de la música está en los dos lados',
+      plays: 'reproducciones',
+      findings: 'Elige un hallazgo',
+      table: 'Tabla de capacidades, se desplaza hacia los lados',
+    },
+    he: {
+      headline: decks.shared > 0
+        ? `שני שירותים רשמו את אותה השמעה ${fmtNum(decks.shared)} פעמים`
+        : decks.decks.length
+          ? `כל ההשמעות כאן הגיעו מ־${decks.decks.map(deck => isolate(providerName(deck.id))).join(' ומ־')}`
+          : 'אף שירות עדיין לא שלח השמעות',
+      number: 'השמעות, כל אחת נספרה פעם אחת',
+      figure: decks.decks.length > 1
+        ? `שני תקליטים בקנה מידה. ב־${isolate(providerName(decks.decks[0].id))} יש ${fmtNum(decks.decks[0].counted)} השמעות וב־${isolate(providerName(decks.decks[1].id))} יש ${fmtNum(decks.decks[1].counted)}. המשותף לשניהם: ${fmtNum(decks.shared)}.`
+        : 'תקליט אחד: שירות יחיד שלח את כל ההשמעות.',
+      label: labelRecord
+        ? `התווית המשותפת לשני התקליטים היא האלבום המושמע ביותר כאן, ${isolate(labelRecord.title)} של ${isolate(labelRecord.artist)}. הארכיון אינו שומר איזה שירות שמע כל אמן.`
+        : '',
+      shared: 'נשמעו בשני שירותים', sharedWhy: 'נספרות פעם אחת, ולכן מופחתות מהסכום',
+      short: `אחרי שהוצאו ${fmtNum(reconciliation.shortEvents)} השמעות קצרות מ־30 שניות`,
+      adjust: copy.adjustment, total: 'השמעות ש־Nova סופרת',
+      open: (name: string) => `לחדר של ${isolate(name)}`,
+      match: 'מהמוזיקה נמצאת בשני הצדדים',
+      plays: 'השמעות',
+      findings: 'בחירת ממצא',
+      table: 'טבלת יכולות, נגללת לצדדים',
+    },
+  });
+
+  const playsNote = (plays: number) => `${fmtNum(plays)} ${spoken.plays}`;
+  const artistRecord = (name: string | undefined, note: string) => {
+    const story = name ? readArtistStory(data, name) : null;
+    return story?.record ? { artist: story.name, title: story.record.title, note } : null;
+  };
+  const isRecord = <T,>(value: T | null): value is T => value !== null;
+  const peakYears = data.yearly_eras.filter(era => twoYearPeak.label.split('-').includes(String(era.year)));
+
   const insights: Insight[] = [
     {
-      icon: '🕵️',
       title: t.spotifyVsLastfm.insightDominantArtistsTitle,
       body: t.spotifyVsLastfm.insightDominantArtistsBody(
         topArtist?.name ?? t.spotifyVsLastfm.yourTopArtistFallback,
         fmtNum(topArtist?.plays ?? 0),
         topConsciousArtist?.name ?? t.spotifyVsLastfm.yourSecondWaveFallback,
       ),
-      color: '#00f2fe',
-      avatarNames: [topArtist?.name, topConsciousArtist?.name].filter(Boolean) as string[],
+      records: [topArtist, topConsciousArtist]
+        .map(artist => artistRecord(artist?.name, playsNote(artist?.plays ?? 0)))
+        .filter(isRecord),
     },
     {
-      icon: '🔇',
       title: t.spotifyVsLastfm.insightSkipsTitle,
       body: t.spotifyVsLastfm.insightSkipsBody(fmtNum(spotifyOnlyApprox)),
-      color: '#f72585',
+      ratio: spotifyDirectTotal
+        ? { value: spotifyOnlyApprox / spotifyDirectTotal, label: pickLanguage(lang, { en: 'of Spotify events lasted under 30 seconds', es: 'de los eventos de Spotify duró menos de 30 segundos', he: 'מאירועי Spotify נמשכו פחות מ־30 שניות' }) }
+        : undefined,
     },
     {
-      icon: '📅',
       title: t.spotifyVsLastfm.insightTwoYearArcTitle(twoYearPeak.label),
       body: t.spotifyVsLastfm.insightTwoYearArcBody(fmtNum(twoYearPeak.plays)),
-      color: '#7209b7',
+      records: peakYears
+        .map(era => artistRecord(era.top_artist, pickLanguage(lang, {
+          en: `Most played in ${era.year}`, es: `Lo más oído de ${era.year}`, he: `המושמע ביותר ב־${era.year}`,
+        })))
+        .filter(isRecord),
     },
     {
-      icon: '🌙',
       title: t.spotifyVsLastfm.insightNightModeTitle,
       body: t.spotifyVsLastfm.insightNightModeBody(night),
-      color: '#10b981',
+      ratio: { value: night / 100, label: pickLanguage(lang, { en: 'of plays fall between midnight and six', es: 'de las escuchas cae entre la medianoche y las seis', he: 'מההשמעות הן בין חצות לשש בבוקר' }) },
     },
     {
-      icon: '🎵',
       title: t.spotifyVsLastfm.insightOverlapTitle,
       body: t.spotifyVsLastfm.insightOverlapBody(source.overlap_unique_tracks),
-      color: '#fb923c',
+      ratio: data.core_metrics.unique_tracks
+        ? { value: source.overlap_unique_tracks / data.core_metrics.unique_tracks, label: pickLanguage(lang, { en: 'of the songs appear in two services', es: 'de las canciones aparece en dos servicios', he: 'מהשירים מופיעים בשני שירותים' }) }
+        : undefined,
     },
   ];
+  const insight = insights[activeInsight];
 
-  const statCards = [
+  const figures = [
     {
       label: copy.raw,
       value: fmtNum(reconciliation.rawEvents),
-      sub: pickLanguage(lang, { en: 'All inbound source counters', es: 'Todos los contadores de entrada', he: 'כל מוני האירועים שנקלטו' }),
-      color: '#38bdf8',
-      icon: 'Σ',
+      note: pickLanguage(lang, { en: 'All inbound source counters', es: 'Todos los contadores de entrada', he: 'כל מוני האירועים שנקלטו' }),
     },
     {
       label: copy.short,
       value: fmtNum(reconciliation.shortEvents),
-      sub: pickLanguage(lang, { en: 'Excluded from counted listens', es: 'Excluidos de escuchas contadas', he: 'לא נכללו בהשמעות שנספרו' }),
-      color: '#f59e0b',
-      icon: '−',
+      note: pickLanguage(lang, { en: 'Excluded from counted listens', es: 'Excluidos de escuchas contadas', he: 'לא נכללו בהשמעות שנספרו' }),
     },
     {
       label: copy.duplicate,
       value: fmtNum(reconciliation.duplicateEvents),
-      sub: pickLanguage(lang, { en: 'Collapsed to one listen', es: 'Colapsados a una escucha', he: 'אוחדו להשמעה אחת' }),
-      color: '#f72585',
-      icon: '≋',
+      note: pickLanguage(lang, { en: 'Collapsed to one listen', es: 'Colapsados a una escucha', he: 'אוחדו להשמעה אחת' }),
     },
     {
       label: copy.final,
       value: fmtNum(reconciliation.finalListens),
-      sub: reconciliation.reconcilesExactly
+      note: reconciliation.reconcilesExactly
         ? pickLanguage(lang, { en: 'Exact reconciliation', es: 'Reconciliación exacta', he: 'התאמה מדויקת' })
         : pickLanguage(lang, { en: 'Includes visible adjustment', es: 'Incluye ajuste visible', he: 'כולל תיקון גלוי' }),
-      color: '#10b981',
-      icon: '✓',
     },
   ];
 
-  const containerVariants = {
-    animate: { transition: { staggerChildren: 0.08 } },
-  };
-  const cardVariants = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  };
+  const pairSides = [
+    {
+      id: 'lastfm',
+      name: 'Last.fm',
+      total: fmtNum(lastfmTotal),
+      note: t.spotifyVsLastfm.verifiedScrobbles,
+      rule: 'var(--ev-steel)',
+      facts: [
+        [true, t.spotifyVsLastfm.lastfmExactTimestamps],
+        [true, t.spotifyVsLastfm.lastfmFullAlbumData],
+        [false, t.spotifyVsLastfm.lastfmNoSkipData],
+        [false, t.spotifyVsLastfm.lastfmNoPlaylistContext],
+      ] as const,
+    },
+    {
+      id: 'spotify',
+      name: 'Spotify',
+      total: spotifyDirectTotal ? fmtNum(spotifyDirectTotal) : '—',
+      note: spotifyDirectTotal
+        ? t.spotifyVsLastfm.measuredPlaysIncludesSkips
+        : pickLanguage(lang, { en: 'No direct Spotify export', es: 'Sin export directo de Spotify', he: 'אין ייצוא ישיר מ-Spotify' }),
+      rule: 'var(--ev-lead)',
+      facts: [
+        [true, t.spotifyVsLastfm.spotifySkipDataIncluded],
+        [true, t.spotifyVsLastfm.spotifyPlaylistContext],
+        [true, t.spotifyVsLastfm.spotifyOfflineDevice],
+        [false, t.spotifyVsLastfm.spotifyEmptyPre2015],
+      ] as const,
+    },
+  ];
+  const pairSide = (side: (typeof pairSides)[number]) => (
+    <div key={side.id} className="ev-pair__side" style={{ '--ev-pair-rule': side.rule } as React.CSSProperties}>
+      <h3 className="studio-name flex items-center gap-3">
+        <BrandIcon name={side.id} size={22} />
+        <bdi>{side.name}</bdi>
+      </h3>
+      <p className="m-0">
+        <span className="ev-figures__value nova-number-ltr block">{side.total}</span>
+        <span className="ev-figures__note">{side.note}</span>
+      </p>
+      <ul className="ev-pair__list">
+        {side.facts.map(([has, label]) => (
+          <li key={label} data-has={has}>
+            {has ? <Check aria-hidden="true" /> : <Minus aria-hidden="true" />}
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
-    <div className="space-y-10 animate-fade-in">
-      <SectionNarrative content={t.deepNarratives.compare} accent="c4" />
-
-      <section
-        data-testid="source-ecosystem"
-        className="glass-panel rounded-3xl border border-white/10 p-5 md:p-6"
-      >
-        <div className="mb-5">
-          <h3 className="type-section type-strong">
-            {isDeepDive ? copy.ecosystemTitle : copy.friendlyEcosystemTitle}
-          </h3>
-          <p className="type-caption type-muted mt-1 max-w-4xl">
-            {isDeepDive ? copy.ecosystemSubtitle : copy.friendlyEcosystemSubtitle}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-          {sourceProviders.map(provider => {
-            const share = sourceTelemetry.segments.find(segment => segment.id === provider.id)?.sharePct ?? 0;
-            const present = provider.plays > 0;
-            return (
-              <article
-                key={provider.id}
-                data-testid={`source-provider-${provider.id}`}
-                className="min-w-0 rounded-2xl border bg-black/15 p-4"
-                style={{ borderColor: `${provider.color}${present ? '45' : '20'}` }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border bg-black/20" style={{ borderColor: `${provider.color}40` }}>
-                    <BrandIcon name={provider.brand} size={19} />
-                  </span>
-                  <span className="text-[9px] font-mono font-black uppercase tracking-wider" style={{ color: present ? provider.color : '#6b7280' }}>
-                    {present ? copy.imported : copy.notImported}
-                  </span>
-                </div>
-                <h4 className="mt-3 truncate text-sm font-black text-white">{provider.label}</h4>
-                <p className="mt-1 font-mono text-xl font-black" style={{ color: present ? provider.color : '#6b7280' }}>
-                  {present ? fmtNum(provider.plays) : '—'}
-                </p>
-                {isDeepDive ? (
-                  <>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/5" aria-hidden="true">
-                      <span
-                        className="block h-full rounded-full"
-                        style={{ width: `${share}%`, backgroundColor: provider.color }}
-                      />
-                    </div>
-                    <p className="mt-2 text-[10px] font-mono text-gray-500">
-                      {`${share.toLocaleString(locale, { maximumFractionDigits: 1 })}% ${copy.rawShare}`}
-                    </p>
-                  </>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
-        <p
-          data-testid="source-friendly-summary"
-          className="mt-4 rounded-2xl border border-white/8 bg-white/[0.035] p-4 text-sm leading-relaxed text-gray-300"
-        >
-          {copy.friendlyReconciliationSummary}
-        </p>
-      </section>
-
-      {musicBeeSnapshot ? (
-        <section
-          data-testid="musicbee-library-layer"
-          className="glass-panel rounded-3xl border border-[#f2a900]/25 p-5 md:p-6"
-        >
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="flex items-center gap-2 text-[10px] font-mono font-black uppercase tracking-[0.18em] text-[#f2a900]">
-                <BrandIcon name="musicbee" size={17} />
-                {musicBeeCopy.eyebrow}
-              </p>
-              <h3 className="type-section type-strong mt-2">{musicBeeCopy.title}</h3>
-              <p className="type-body type-muted mt-2">{musicBeeCopy.body}</p>
-            </div>
-            <div className="grid w-full grid-cols-3 gap-2 lg:max-w-xl">
-              {[
-                [musicBeeCopy.tracks, musicBeeSnapshot.track_count],
-                [musicBeeCopy.artists, musicBeeSnapshot.artist_count],
-                [musicBeeCopy.albums, musicBeeSnapshot.album_count],
-              ].map(([label, value]) => (
-                <div key={String(label)} className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                  <p className="font-mono text-lg font-black text-[#f2a900]">{fmtNum(Number(value))}</p>
-                  <p className="mt-1 text-[10px] leading-tight text-gray-400">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="mt-4 rounded-2xl border border-[#f2a900]/15 bg-[#f2a900]/5 p-4 text-sm leading-relaxed text-gray-300">
-            {isDeepDive ? musicBeeCopy.boundary : musicBeeCopy.simpleBoundary}
-          </p>
-          {isDeepDive ? (
-            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-              <dl className="grid grid-cols-2 gap-2">
-                {[
-                  [
-                    musicBeeCopy.aggregatePlays,
-                    musicBeeSnapshot.capabilities.aggregate_play_counts
-                      ? fmtNum(musicBeeSnapshot.total_play_count)
-                      : musicBeeCopy.notAvailable,
-                  ],
-                  [
-                    musicBeeCopy.playedTracks,
-                    musicBeeSnapshot.capabilities.aggregate_play_counts
-                      ? fmtNum(musicBeeSnapshot.played_track_count)
-                      : musicBeeCopy.notAvailable,
-                  ],
-                  [musicBeeCopy.ratedTracks, fmtNum(musicBeeSnapshot.rated_track_count)],
-                  [
-                    musicBeeCopy.latest,
-                    musicBeeSnapshot.capabilities.last_played
-                      ? musicBeeSnapshot.latest_played_at
-                        ? new Date(musicBeeSnapshot.latest_played_at).toLocaleDateString(locale)
-                        : musicBeeCopy.noLatest
-                      : musicBeeCopy.notAvailable,
-                  ],
-                ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl border border-white/8 bg-black/10 p-3">
-                    <dt className="text-[10px] text-gray-500">{label}</dt>
-                    <dd className="mt-1 font-mono text-sm font-bold text-gray-200">{value}</dd>
+    <StudioRoom className="ev-room">
+      <StudioSpread
+        headline={spoken.headline}
+        media={(
+          <figure className="m-0">
+            <TwoDecksFigure model={decks} record={labelRecord} label={spoken.figure} />
+            <figcaption>
+              <dl className="ev-ledger">
+                {decks.decks.map((deck, index) => (
+                  <div key={deck.id} className="ev-ledger__row">
+                    <dt>
+                      <span className="ev-swatch" style={{ '--ev-swatch': index ? 'var(--ev-lead)' : 'var(--ev-steel)' } as React.CSSProperties} aria-hidden="true" />
+                      <bdi>{providerName(deck.id)}</bdi>
+                    </dt>
+                    <dd className="nova-number-ltr">{fmtNum(deck.counted)}</dd>
+                    {deck.id === 'spotify' && deck.raw !== deck.counted ? <dd className="ev-ledger__why">{spoken.short}</dd> : null}
                   </div>
                 ))}
+                {decks.singles.map(single => (
+                  <div key={single.id} className="ev-ledger__row">
+                    <dt>
+                      <span className="ev-swatch" style={{ '--ev-swatch': 'var(--ev-steel-lo)' } as React.CSSProperties} aria-hidden="true" />
+                      <bdi>{providerName(single.id)}</bdi>
+                    </dt>
+                    <dd className="nova-number-ltr">{fmtNum(single.counted)}</dd>
+                  </div>
+                ))}
+                {decks.shared > 0 ? (
+                  <div className="ev-ledger__row">
+                    <dt><span className="ev-swatch ev-swatch--shared" aria-hidden="true" />{spoken.shared}</dt>
+                    <dd className="nova-number-ltr">−{fmtNum(decks.shared)}</dd>
+                    <dd className="ev-ledger__why">{spoken.sharedWhy}</dd>
+                  </div>
+                ) : null}
+                {reconciliation.adjustment !== 0 ? (
+                  <div className="ev-ledger__row">
+                    <dt><span aria-hidden="true" />{spoken.adjust}</dt>
+                    <dd className="nova-number-ltr">{reconciliation.adjustment > 0 ? '+' : '−'}{fmtNum(Math.abs(reconciliation.adjustment))}</dd>
+                  </div>
+                ) : null}
+                <div className="ev-ledger__row ev-ledger__row--total">
+                  <dt><span aria-hidden="true" />{spoken.total}</dt>
+                  <dd className="nova-number-ltr">{fmtNum(reconciliation.finalListens)}</dd>
+                </div>
               </dl>
-              <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                <h4 className="text-xs font-black uppercase tracking-wider text-gray-300">
-                  {musicBeeCopy.technical}
-                </h4>
-                <ul className="mt-3 space-y-2 text-xs leading-relaxed text-gray-400">
-                  {musicBeeSnapshot.limitations.map(limitation => (
-                    <li key={limitation} className="flex gap-2">
-                      <span aria-hidden="true" className="text-[#f2a900]">•</span>
-                      <span>{musicBeeCopy.limitations[limitation]}</span>
-                    </li>
-                  ))}
-                </ul>
+              {spoken.label ? <p className="ev-note mt-4">{spoken.label}</p> : null}
+            </figcaption>
+          </figure>
+        )}
+      >
+        <StudioNumber value={reconciliation.finalListens} label={spoken.number} unavailable="—" />
+        <p data-testid="source-friendly-summary" className="studio-body">
+          {copy.friendlyReconciliationSummary}
+        </p>
+      </StudioSpread>
+
+      <SectionNarrative content={t.deepNarratives.compare} accent="c4" />
+
+      {leadStory ? (
+        <StudioSpread
+          className="ev-quiet"
+          mediaSide="start"
+          headline={artistHeadline(leadStory, lang)}
+          media={<ArtistPhoto name={leadStory.name} record={leadStory.record} size={820} />}
+        >
+          <LinerNotes story={leadStory} />
+          <button type="button" className="ev-button" onClick={() => openArtist(leadStory.name)}>
+            {spoken.open(leadStory.name)}
+            <ArrowRight className="nova-mirror-rtl h-4 w-4" aria-hidden="true" />
+          </button>
+        </StudioSpread>
+      ) : null}
+
+      <div data-testid="source-ecosystem">
+        <StudioSpread
+          className="ev-quiet"
+          headline={isDeepDive ? copy.ecosystemTitle : copy.friendlyEcosystemTitle}
+          media={(
+            <ul ref={sourcesRef} data-arrived={sourcesArrived} className="ev-sources studio-panel">
+              {sourceProviders.map(provider => {
+                const share = sourceTelemetry.segments.find(segment => segment.id === provider.id)?.sharePct ?? 0;
+                const present = provider.plays > 0;
+                return (
+                  <li
+                    key={provider.id}
+                    data-testid={`source-provider-${provider.id}`}
+                    data-present={present}
+                    className="ev-sources__row"
+                  >
+                    <BrandIcon name={provider.brand} size={24} />
+                    <h3 className="ev-sources__name">{provider.label}</h3>
+                    <p className="ev-sources__count nova-number-ltr">{present ? fmtNum(provider.plays) : '—'}</p>
+                    {present ? <LevelBar className="ev-sources__meter" ratio={share / 100} /> : null}
+                    <p className="ev-sources__state">
+                      {present
+                        ? isDeepDive
+                          ? `${share.toLocaleString(locale, { maximumFractionDigits: 1 })}% ${copy.rawShare}`
+                          : copy.imported
+                        : copy.notImported}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        >
+          <p className="studio-body">{isDeepDive ? copy.ecosystemSubtitle : copy.friendlyEcosystemSubtitle}</p>
+        </StudioSpread>
+      </div>
+
+      {musicBeeSnapshot ? (
+        <section data-testid="musicbee-library-layer" className="ev-stack" aria-labelledby="sources-musicbee">
+          <h2 id="sources-musicbee" className="ev-title flex items-center gap-3">
+            <BrandIcon name="musicbee" size={28} />
+            <span>{musicBeeCopy.title}</span>
+          </h2>
+          <p className="studio-body">{musicBeeCopy.body}</p>
+          <dl className="ev-figures">
+            {[
+              [musicBeeCopy.tracks, fmtNum(musicBeeSnapshot.track_count)],
+              [musicBeeCopy.artists, fmtNum(musicBeeSnapshot.artist_count)],
+              [musicBeeCopy.albums, fmtNum(musicBeeSnapshot.album_count)],
+              ...(isDeepDive ? [
+                [
+                  musicBeeCopy.aggregatePlays,
+                  musicBeeSnapshot.capabilities.aggregate_play_counts
+                    ? fmtNum(musicBeeSnapshot.total_play_count)
+                    : musicBeeCopy.notAvailable,
+                ],
+                [
+                  musicBeeCopy.playedTracks,
+                  musicBeeSnapshot.capabilities.aggregate_play_counts
+                    ? fmtNum(musicBeeSnapshot.played_track_count)
+                    : musicBeeCopy.notAvailable,
+                ],
+                [musicBeeCopy.ratedTracks, fmtNum(musicBeeSnapshot.rated_track_count)],
+                [
+                  musicBeeCopy.latest,
+                  musicBeeSnapshot.capabilities.last_played
+                    ? musicBeeSnapshot.latest_played_at
+                      ? new Date(musicBeeSnapshot.latest_played_at).toLocaleDateString(locale)
+                      : musicBeeCopy.noLatest
+                    : musicBeeCopy.notAvailable,
+                ],
+              ] : []),
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className="ev-figures__value">{value}</dd>
               </div>
+            ))}
+          </dl>
+          <p className="ev-note">
+            {musicBeeCopy.eyebrow}. {isDeepDive ? musicBeeCopy.boundary : musicBeeCopy.simpleBoundary}
+          </p>
+          {isDeepDive ? (
+            <div className="ev-stack">
+              <h3 className="studio-name">{musicBeeCopy.technical}</h3>
+              <ul className="ev-note m-0 list-disc space-y-1 ps-5">
+                {musicBeeSnapshot.limitations.map(limitation => (
+                  <li key={limitation}>{musicBeeCopy.limitations[limitation]}</li>
+                ))}
+              </ul>
             </div>
           ) : null}
         </section>
       ) : null}
 
-      {/* Hero comparison banner */}
-      <div className="glass-panel p-6 md:p-8 rounded-3xl border border-cyan-500/20 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-[#e8334a]/5 to-transparent" />
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[#1DB954]/5 to-transparent" />
-        </div>
-
-        <div className="relative z-10 mb-6">
-          <h3 className="type-section type-strong">
-            {isDeepDive ? copy.pairLensTitle : copy.friendlyPairLensTitle}
-          </h3>
-          <p className="type-caption type-muted mt-1 max-w-4xl">
-            {isDeepDive ? copy.pairLensSubtitle : copy.friendlyPairLensSubtitle}
-          </p>
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-          {/* Last.fm side */}
-          <div className="text-center md:text-left space-y-3">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#e8334a]/10 border border-[#e8334a]/30">
-              <BrandIcon name="lastfm" size={15} />
-              <span className="text-[#e8334a] font-mono text-xs font-bold">LAST.FM</span>
-            </div>
-            <p className="text-4xl font-black text-white font-mono">{fmtNum(lastfmTotal)}</p>
-            <p className="text-xs text-gray-400 font-mono">{t.spotifyVsLastfm.verifiedScrobbles}</p>
-            <div className="space-y-1 text-xs text-gray-300">
-              <p className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-400" />{t.spotifyVsLastfm.lastfmExactTimestamps}</p>
-              <p className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-400" />{t.spotifyVsLastfm.lastfmFullAlbumData}</p>
-              <p className="flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5 text-amber-400" />{t.spotifyVsLastfm.lastfmNoSkipData}</p>
-              <p className="flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5 text-amber-400" />{t.spotifyVsLastfm.lastfmNoPlaylistContext}</p>
-            </div>
+      <section className="ev-stack" aria-labelledby="sources-pair">
+        <h2 id="sources-pair" className="ev-title">
+          {isDeepDive ? copy.pairLensTitle : copy.friendlyPairLensTitle}
+        </h2>
+        <p className="studio-body">{isDeepDive ? copy.pairLensSubtitle : copy.friendlyPairLensSubtitle}</p>
+        <div className="ev-pair mt-2">
+          {pairSide(pairSides[0])}
+          <div className="ev-pair__side">
+            <StudioNumber
+              value={matchRate / 100}
+              format={{ style: 'percent', maximumFractionDigits: 0 }}
+              label={spoken.match}
+              unavailable="—"
+            />
+            <LevelBar ratio={matchRate / 100} />
+            <p className="ev-note">{t.spotifyVsLastfm.artistsAndTracksOverlap}</p>
           </div>
-
-          {/* Center overlap */}
-          <div className="flex flex-col items-center justify-center space-y-3">
-            <div className="relative w-36 h-36">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-28 h-28 rounded-full border-4 border-[#e8334a]/60 bg-[#e8334a]/5 absolute -left-3" />
-                <div className="w-28 h-28 rounded-full border-4 border-[#1DB954]/60 bg-[#1DB954]/5 absolute -right-3" />
-                <div className="z-10 text-center">
-                  <p className="text-xl font-black text-white font-mono">{matchRate}%</p>
-                  <p className="text-[10px] text-gray-400 font-mono">{t.spotifyVsLastfm.matchWord}</p>
-                </div>
-              </div>
-            </div>
-            <p className="text-xs text-gray-400 font-mono text-center">{t.spotifyVsLastfm.artistsAndTracksOverlap}</p>
-          </div>
-
-          {/* Spotify side */}
-          <div className="text-center md:text-right space-y-3">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#1DB954]/10 border border-[#1DB954]/30">
-              <BrandIcon name="spotify" size={15} />
-              <span className="text-[#1DB954] font-mono text-xs font-bold">SPOTIFY</span>
-            </div>
-            <p className="text-4xl font-black text-white font-mono">
-              {spotifyDirectTotal ? fmtNum(spotifyDirectTotal) : '—'}
-            </p>
-            <p className="text-xs text-gray-400 font-mono">
-              {spotifyDirectTotal
-                ? t.spotifyVsLastfm.measuredPlaysIncludesSkips
-                : pickLanguage(lang, { en: 'No direct Spotify export', es: 'Sin export directo de Spotify', he: 'אין ייצוא ישיר מ-Spotify' })}
-            </p>
-            <div className="space-y-1 text-xs text-gray-300 flex flex-col md:items-end">
-              <p className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-400" />{t.spotifyVsLastfm.spotifySkipDataIncluded}</p>
-              <p className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-400" />{t.spotifyVsLastfm.spotifyPlaylistContext}</p>
-              <p className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-400" />{t.spotifyVsLastfm.spotifyOfflineDevice}</p>
-              <p className="flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5 text-amber-400" />{t.spotifyVsLastfm.spotifyEmptyPre2015}</p>
-            </div>
-          </div>
+          {pairSide(pairSides[1])}
         </div>
-      </div>
+      </section>
 
       {isDeepDive ? (
         <>
-          {/* KPI Cards */}
-          <motion.div
-            variants={containerVariants}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-5"
-          >
-            {statCards.map(c => (
-              <motion.div
-                key={c.label}
-                variants={cardVariants}
-                className="glass-panel p-5 rounded-2xl relative overflow-hidden group"
-              >
-                <div
-                  className="absolute top-0 left-0 w-full h-1 rounded-t-2xl"
-                  style={{ backgroundColor: c.color }}
-                />
-                <p className="text-3xl font-black font-mono mt-2" style={{ color: c.color }}>
-                  {c.icon}
-                </p>
-                <p className="text-xl font-black text-white mt-2 font-mono">{c.value}</p>
-                <p className="text-xs font-bold text-gray-300 mt-1">{c.label}</p>
-                <p className="text-[10px] text-gray-500 mt-1 font-mono">{c.sub}</p>
-              </motion.div>
+          <dl className="ev-figures">
+            {figures.map(item => (
+              <div key={item.label}>
+                <dt>{item.label}</dt>
+                <dd className="ev-figures__value"><span className="nova-number-ltr">{item.value}</span></dd>
+                <dd className="ev-figures__note">{item.note}</dd>
+              </div>
             ))}
-          </motion.div>
+          </dl>
 
-          {/* Evidence-first reconciliation + qualitative capability matrix */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        <div className="glass-panel p-6 rounded-3xl">
-          <ChartFrame
-            title={copy.reconciliationTitle}
-            subtitle={copy.reconciliationSubtitle}
-            summary={copy.reconciliationSummary}
-            status={reconciliation.reconcilesExactly ? 'exact' : 'estimated'}
-            tableRows={waterfallRows.map(({ stage, delta, runningTotal }) => ({ stage, delta, runningTotal }))}
-            fileName="nova-source-reconciliation.csv"
-          >
-            <ChartCanvas className="space-y-3" data-testid="source-reconciliation-waterfall">
-              {waterfallRows.map((row) => {
-                const color = row.tone === 'final' ? '#10b981'
-                  : row.tone === 'remove' ? '#f59e0b'
-                    : row.tone === 'add' ? '#38bdf8' : '#64748b';
-                return (
-                  <div key={row.stage} className="grid grid-cols-[minmax(7.5rem,0.9fr)_minmax(8rem,1.5fr)_auto] items-center gap-3">
-                    <span className="text-[10px] font-mono font-bold leading-tight text-gray-400">{row.stage}</span>
-                    <div className="relative h-7 overflow-hidden rounded-lg bg-white/5" aria-hidden="true">
+          <div className="studio-panel">
+            <ChartFrame
+              title={copy.reconciliationTitle}
+              subtitle={copy.reconciliationSubtitle}
+              summary={copy.reconciliationSummary}
+              status={reconciliation.reconcilesExactly ? 'exact' : 'estimated'}
+              tableRows={waterfallRows.map(({ stage, delta, runningTotal }) => ({ stage, delta, runningTotal }))}
+              fileName="nova-source-reconciliation.csv"
+            >
+              <ChartCanvas className="ev-bridge" data-testid="source-reconciliation-waterfall">
+                {waterfallRows.map(row => (
+                  <div key={row.stage} className="ev-bridge__row">
+                    <span dir="auto">{row.stage}</span>
+                    <b>{row.tone === 'remove' ? '−' : row.tone === 'add' ? '+' : ''}{fmtNum(Math.abs(row.delta))}</b>
+                    <span className="ev-bridge__track" aria-hidden="true">
                       <span
-                        className="absolute inset-y-1 rounded-md border"
+                        className="ev-bridge__bar"
+                        data-tone={row.tone}
                         style={{
                           left: `${(Math.min(row.start, row.end) / waterfallMax) * 100}%`,
-                          width: `${Math.max(1.2, (Math.abs(row.end - row.start) / waterfallMax) * 100)}%`,
-                          backgroundColor: `${color}38`,
-                          borderColor: `${color}90`,
+                          width: `${Math.max(0.6, (Math.abs(row.end - row.start) / waterfallMax) * 100)}%`,
                         }}
                       />
-                    </div>
-                    <span className="min-w-[5.25rem] text-right text-xs font-mono font-black" style={{ color }}>
-                      {row.tone === 'remove' ? '−' : row.tone === 'add' ? '+' : ''}{fmtNum(Math.abs(row.delta))}
                     </span>
                   </div>
-                );
-              })}
-            </ChartCanvas>
-          </ChartFrame>
-        </div>
-
-        <div className="glass-panel p-6 rounded-3xl">
-          <div className="mb-4 flex items-center gap-2">
-            <TableProperties className="h-5 w-5 text-cyberPink" />
-            <div>
-              <h3 className="type-section type-strong">{copy.capabilitiesTitle}</h3>
-              <p className="type-caption type-muted mt-1">{copy.capabilitiesSubtitle}</p>
-            </div>
+                ))}
+              </ChartCanvas>
+            </ChartFrame>
           </div>
-          <div data-testid="source-capability-matrix" className="overflow-x-auto rounded-2xl border border-white/10">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="bg-white/5 font-mono uppercase tracking-wider text-gray-400">
-                <tr>
-                  <th className="px-4 py-3">{copy.metric}</th>
-                  {sourceProviders.map(provider => (
-                    <th key={provider.id} className="px-4 py-3" style={{ color: provider.color }}>
-                      <span className="inline-flex items-center gap-1.5">
-                        <BrandIcon name={provider.brand} size={13} />
-                        {provider.label}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {capabilityRows.map((row) => (
-                  <tr key={row.metric} className="border-t border-white/5">
-                    <th className="px-4 py-3 font-medium text-gray-300">{row.metric}</th>
+
+          <section className="ev-stack" aria-labelledby="sources-guide">
+            <h2 id="sources-guide" className="ev-title">{copy.capabilitiesTitle}</h2>
+            <p className="studio-body">{copy.capabilitiesSubtitle}</p>
+            <div data-testid="source-capability-matrix" className="ev-table" role="region" aria-label={spoken.table} tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{copy.metric}</th>
                     {sourceProviders.map(provider => (
-                      <td key={provider.id} className="px-4 py-3 font-mono text-gray-400">
-                        {row[provider.id]}
-                      </td>
+                      <th key={provider.id} scope="col">
+                        <span className="inline-flex items-center gap-2">
+                          <BrandIcon name={provider.brand} size={15} />
+                          {provider.label}
+                        </span>
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-gray-500">
-            <GitMerge className="mt-0.5 h-4 w-4 shrink-0 text-cyberCyan" />
-            {pickLanguage(lang, {
-              en: 'This is a parser/format guide, not a field-presence receipt or a platform quality ranking.',
-              es: 'Es una guía del parser y del formato, no un recibo de campos presentes ni un ranking de calidad entre plataformas.',
-              he: 'זהו מדריך לפורמט ולמנתח, לא אישור אילו שדות היו בקובץ ולא דירוג איכות של הפלטפורמות.',
-            })}
-          </p>
-        </div>
-          </div>
+                </thead>
+                <tbody>
+                  {capabilityRows.map(row => (
+                    <tr key={row.metric}>
+                      <th scope="row">{row.metric}</th>
+                      {sourceProviders.map(provider => <td key={provider.id}>{row[provider.id]}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="ev-note flex items-start gap-2">
+              <GitMerge className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {pickLanguage(lang, {
+                en: 'This is a parser/format guide, not a field-presence receipt or a platform quality ranking.',
+                es: 'Es una guía del parser y del formato, no un recibo de campos presentes ni un ranking de calidad entre plataformas.',
+                he: 'זהו מדריך לפורמט ולמנתח, לא אישור אילו שדות היו בקובץ ולא דירוג איכות של הפלטפורמות.',
+              })}
+            </p>
+          </section>
         </>
       ) : null}
 
-      {/* Hidden insights section */}
-      <div className="space-y-4">
-        <div className="flex items-center space-x-2">
-          <Eye className="w-5 h-5 text-cyberCyan" />
-          <h3 className="text-lg font-bold font-mono uppercase tracking-wider text-white">
-            {t.spotifyVsLastfm.hiddenInsightsTitle}
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          {insights.map((ins, idx) => (
+      <StudioSpread
+        className="ev-quiet"
+        headline={t.spotifyVsLastfm.hiddenInsightsTitle}
+        media={(
+          <div className="ev-stack" aria-live="polite">
+            <h3 className="studio-name">{insight.title}</h3>
+            {insight.records?.length ? (
+              <ul className="ev-findings__records">
+                {insight.records.map(item => (
+                  <li key={`${item.artist}-${item.note}`}>
+                    <StudioSleeve artist={item.artist} title={item.title} size={168} />
+                    <span>
+                      <button type="button" className="ev-link font-semibold" onClick={() => openArtist(item.artist)}>
+                        <bdi>{item.artist}</bdi>
+                      </button>
+                      <small><bdi>{item.title}</bdi></small>
+                      <small>{item.note}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {insight.ratio ? (
+              <>
+                <StudioNumber
+                  value={insight.ratio.value}
+                  format={{ style: 'percent', maximumFractionDigits: 0 }}
+                  label={insight.ratio.label}
+                  unavailable="—"
+                />
+                <LevelBar ratio={insight.ratio.value} />
+              </>
+            ) : null}
+            <p className="studio-body">{insight.body}</p>
+          </div>
+        )}
+      >
+        <div className="ev-findings__list" role="group" aria-label={spoken.findings}>
+          {insights.map((item, index) => (
             <button
-              key={idx}
-              onClick={() => setActiveInsight(idx)}
-              className={`p-3 rounded-xl font-mono text-xs font-bold text-center transition-all border ${
-                activeInsight === idx
-                  ? 'border-cyberCyan bg-cyberCyan/10 text-cyberCyan'
-                  : 'border-cyan-500/10 bg-cyan-950/10 text-gray-400 hover:text-white hover:border-cyan-500/30'
-              }`}
+              key={item.title}
+              type="button"
+              className="ev-findings__tab"
+              aria-pressed={activeInsight === index}
+              onClick={() => setActiveInsight(index)}
             >
-              <span className="block text-lg mb-1">{ins.icon}</span>
-              <span className="line-clamp-2 leading-tight">{ins.title.split(':')[0]}</span>
+              <span>{item.title.split(':')[0]}</span>
+              <ArrowRight className="nova-mirror-rtl h-5 w-5" aria-hidden="true" />
             </button>
           ))}
         </div>
+      </StudioSpread>
 
-        <motion.div
-          key={activeInsight}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="glass-panel p-7 rounded-3xl border-l-4"
-          style={{ borderLeftColor: insights[activeInsight].color }}
-        >
-          <div className="flex items-start space-x-4">
-            <span className="text-3xl shrink-0">{insights[activeInsight].icon}</span>
-            <div className="space-y-3">
-              <h4 className="font-bold text-white text-base leading-tight">
-                {insights[activeInsight].title}
-              </h4>
-              {insights[activeInsight].avatarNames && (
-                <div className="flex items-center -space-x-2">
-                  {insights[activeInsight].avatarNames!.map(name => (
-                    <span 
-                      key={name} 
-                      className="cursor-pointer transition-transform hover:scale-110 active:scale-95 z-10 hover:z-20"
-                      onClick={() => {
-                        setSelectedArtistName(name);
-                        setTopSubTab('artists');
-                        setActiveTab('top');
-                      }}
-                    >
-                      <ArtistAvatar name={name} size={32} className="ring-2 ring-black" />
-                    </span>
-                  ))}
-                </div>
-              )}
-              <p className="text-sm text-gray-300 font-sans leading-relaxed">
-                {insights[activeInsight].body}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Source quality notice */}
-      <div className="glass-panel p-5 rounded-2xl border border-amber-500/20 bg-amber-950/5">
-        <div className="flex items-start space-x-3">
-          <Music className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">
-              {t.spotifyVsLastfm.dataQualityNoteTitle}
-            </p>
-            <p className="text-xs text-gray-300 font-sans leading-relaxed">
-              {sourceNote}
-              {!spotifyDirectTotal && (
-                <span> {pickLanguage(lang, { en: 'No Spotify count has been estimated.', es: 'No se ha estimado ningún conteo de Spotify.', he: 'לא הוערך מספר השמעות עבור Spotify.' })}</span>
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      <aside className="ev-stack" aria-labelledby="sources-note">
+        <h2 id="sources-note" className="studio-name">{t.spotifyVsLastfm.dataQualityNoteTitle}</h2>
+        <p className="ev-note">
+          {sourceNote}
+          {!spotifyDirectTotal && (
+            <span> {pickLanguage(lang, { en: 'No Spotify count has been estimated.', es: 'No se ha estimado ningún conteo de Spotify.', he: 'לא הוערך מספר השמעות עבור Spotify.' })}</span>
+          )}
+        </p>
+      </aside>
+    </StudioRoom>
   );
 }
