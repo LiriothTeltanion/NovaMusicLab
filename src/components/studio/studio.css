@@ -58,6 +58,10 @@
   max-inline-size: 100%;
 }
 
+.studio-spread--media-first > .studio-spread__media {
+  order: -1;
+}
+
 @container nova-room (min-width: 56rem) {
   .studio-spread--split {
     grid-template-columns: repeat(12, minmax(0, 1fr));
