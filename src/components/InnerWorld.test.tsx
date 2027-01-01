@@ -25,7 +25,8 @@ describe('InnerWorld Hebrew and RTL surfaces', () => {
     expect(screen.getByText('⚔️ פנטזיה אפלה')).toBeInTheDocument();
     expect(screen.getByText('💔 אהבה שאבדה')).toBeInTheDocument();
     expect(screen.getByText('Love Who Loves You Back')).toBeInTheDocument();
-    expect(screen.getByText('Tokio Hotel', { exact: false })).toBeInTheDocument();
+    // The artist also has a tower of their own, so the name appears in the city and in the reading.
+    expect(screen.getAllByText('Tokio Hotel').length).toBeGreaterThan(0);
   });
 
   it('exposes a keyboard-focusable Hebrew constellation with LTR geometry', async () => {
@@ -57,9 +58,9 @@ describe('InnerWorld Hebrew and RTL surfaces', () => {
     );
 
     expect(screen.getByTestId('visitor-inner-world')).toHaveTextContent('Archive-derived constellation');
+    expect(screen.getByTestId('neopolis-stage')).toHaveAccessibleName(/100 towers/);
     expect(screen.getByRole('heading', { level: 3, name: 'The Genre Constellation' })).toBeInTheDocument();
     expect(screen.queryByText('Love Who Loves You Back')).not.toBeInTheDocument();
-    expect(screen.queryByText('Tokio Hotel', { exact: false })).not.toBeInTheDocument();
     expect(screen.queryByText('Own music production with metalcore and synthwave roots')).not.toBeInTheDocument();
   });
 });

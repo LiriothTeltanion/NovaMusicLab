@@ -157,7 +157,7 @@ function NeopolisStill({ model, plan, state, aspect }: NeopolisStillProps) {
           <stop offset="0.62" className="np-still__mid" />
           <stop offset="1" className="np-still__low" />
         </linearGradient>
-        <radialGradient id={`${id}dawn`} cx="0.5" cy="1" r="1">
+        <radialGradient id={`${id}dawn`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" className="np-still__sun" />
           <stop offset="0.38" className="np-still__glow" />
           <stop offset="1" className="np-still__glow" stopOpacity="0" />

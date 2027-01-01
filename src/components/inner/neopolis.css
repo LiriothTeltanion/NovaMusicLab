@@ -125,3 +125,34 @@
   .np-act { padding-block: 46svh 0; }
   .np-page { width: 100%; border-inline: 0; border-block-start: 1px solid var(--np-edge); }
 }
+
+/* The same city as vectors: shown until the live one is ready, and for good without a graphics engine. */
+.np-still { --np-night: color-mix(in srgb, var(--c4) 20%, var(--bg)); background: var(--bg); }
+.np-still__zenith { stop-color: color-mix(in srgb, var(--c4) 5%, var(--bg)); }
+.np-still__mid { stop-color: color-mix(in srgb, var(--c4) 17%, var(--bg)); }
+.np-still__low { stop-color: color-mix(in srgb, var(--c1) 34%, var(--bg)); }
+.np-still__sun { stop-color: color-mix(in srgb, var(--c1) 62%, var(--fg)); stop-opacity: 0.7; }
+.np-still__glow { stop-color: var(--c4); }
+.np-still__glow:not([stop-opacity]) { stop-opacity: 0.26; }
+.np-still__wet { stop-color: color-mix(in srgb, var(--c1) 22%, var(--bg)); }
+.np-still__road { stop-color: color-mix(in srgb, var(--c4) 5%, var(--bg)); }
+.np-still__months { fill: color-mix(in srgb, var(--c1) 46%, var(--np-night)); }
+.np-still__year { fill: var(--fg); }
+.np-still__wall { --fog: 0; fill: color-mix(in srgb, var(--c4) calc(7% + var(--fog) * 3%), var(--bg)); }
+.np-still__wall--side { fill: color-mix(in srgb, var(--c4) calc(13% + var(--fog) * 3%), var(--bg)); }
+.np-still__wall[data-fog='1'] { --fog: 1; }
+.np-still__wall[data-fog='2'] { --fog: 2; }
+.np-still__wall[data-fog='3'] { --fog: 3; }
+.np-still__wall[data-fog='4'] { --fog: 4; }
+.np-still__wall[data-fog='5'] { --fog: 5; }
+.np-still__wall[data-fog='6'] { --fog: 6; }
+.np-still__wall[data-fog='7'] { --fog: 7; }
+.np-still__wall[data-fog='8'] { --fog: 8; }
+.np-still__wall[data-fog='9'] { --fog: 9; }
+.np-still__mirror { opacity: 0.42; }
+.np-still__lamp { opacity: 0.92; }
+.np-still__warm { fill: color-mix(in srgb, var(--fg) 88%, var(--c1)); opacity: 0.9; }
+.np-still__crown { fill: none; stroke-width: 1.6; }
+.np-still__bloom { fill: none; stroke-width: 5; opacity: 0.55; }
+.np-still__kerb { fill: none; stroke: color-mix(in srgb, var(--c1) 70%, transparent); stroke-width: 2; }
+.np-still__lane { fill: none; stroke: color-mix(in srgb, var(--fg) 42%, transparent); stroke-width: 1.5; stroke-dasharray: 22 30; }

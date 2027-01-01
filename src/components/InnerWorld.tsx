@@ -3,7 +3,7 @@ import { Building2, Orbit } from 'lucide-react';
 import { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import { pickLanguage, type Lang } from '../utils/i18n';
-import { playMuseumSound } from '../utils/museumSound';
+import { playMuseumSound } from '../audio/sonicFeedback';
 import SectionNarrative from './SectionNarrative';
 import GenreConstellation from './GenreConstellation';
 import NeopolisCity from './inner/NeopolisCity';
