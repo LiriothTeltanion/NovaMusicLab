@@ -193,7 +193,7 @@ describe('ExpeditionConsole', () => {
     window.localStorage.setItem('nml_experience_depth', 'explore');
     renderConsole();
 
-    const trigger = screen.getByRole('button', { name: /open command palette/i });
+    const trigger = screen.getByRole('button', { name: /search museum ctrl k/i });
     await user.click(trigger);
     await user.click(screen.getByRole('button', { name: 'Use Guided' }));
     await waitFor(() => expect(window.localStorage.getItem('nml_experience_depth')).toBe('guided'));
@@ -207,7 +207,7 @@ describe('ExpeditionConsole', () => {
     const user = userEvent.setup();
     renderConsole();
 
-    const trigger = screen.getByRole('button', { name: /open command palette/i });
+    const trigger = screen.getByRole('button', { name: /search museum ctrl k/i });
     await user.click(trigger);
     await user.click(screen.getByRole('button', { name: /DashboardHomeCurrent room/i }));
 
