@@ -22,6 +22,7 @@ function Sample() {
     <StudioRoom>
       <StudioSpread
         headline={t(`${loudest.year} fue el año con más música`, `${loudest.year} was the loudest year`, `${loudest.year} הייתה השנה העמוסה ביותר`)}
+        mediaFirst
         media={<StudioPhoto artist={loudest.top_artist} ratio={phone ? '4 / 5' : '3 / 2'} size={900} priority />}
       >
         <StudioNumber value={loudest.plays} label={t('reproducciones ese año', 'plays that year', 'השמעות באותה שנה')} unavailable="" />
