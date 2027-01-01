@@ -295,6 +295,8 @@ export interface SourceTelemetrySegment {
   plays: number;
   /** Share of all raw inbound events, never of deduplicated listens. */
   sharePct: number;
+  /** CSS-safe normalized width; raw sharePct stays unrounded for analysis. */
+  barWidthPct: number;
 }
 
 function finiteNonNegative(value: unknown): number {
@@ -316,12 +318,27 @@ export function getSourceTelemetry(summary: SourceSummary): {
     .filter((segment) => segment.plays > 0);
   const rawEvents = sourceCounts.reduce((sum, segment) => sum + segment.plays, 0);
 
+  // Round cumulative boundaries, not each share independently. This preserves a
+  // 100% combined bar across CSSOM serializers that keep six significant digits,
+  // while leaving source shares and counts at their original precision.
+  const unitsPerPercent = 10_000;
+  let cumulativePlays = 0;
+  let previousBoundary = 0;
   return {
     rawEvents,
-    segments: sourceCounts.map((segment) => ({
-      ...segment,
-      sharePct: rawEvents ? Math.min(100, (segment.plays / rawEvents) * 100) : 0,
-    })),
+    segments: sourceCounts.map((segment) => {
+      cumulativePlays += segment.plays;
+      const boundary = rawEvents
+        ? Math.round((cumulativePlays / rawEvents) * 100 * unitsPerPercent)
+        : 0;
+      const barWidthPct = (boundary - previousBoundary) / unitsPerPercent;
+      previousBoundary = boundary;
+      return {
+        ...segment,
+        sharePct: rawEvents ? Math.min(100, (segment.plays / rawEvents) * 100) : 0,
+        barWidthPct,
+      };
+    }),
   };
 }
 
