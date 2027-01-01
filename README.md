@@ -96,8 +96,7 @@ documentation-only deployment receives its own commit SHA.
   </tr>
 </table>
 
-<details>
-<summary>Phone, visitor museum, animated tour and Hebrew captures</summary>
+**Phone, visitor museum, animated tour and Hebrew captures**
 
 <table>
   <tr>
@@ -129,8 +128,6 @@ documentation-only deployment receives its own commit SHA.
   <img src="./assets/releases/v1.6.0/share-he-mobile-daylight.jpg" width="390" alt="Nova Music Lab v1.6.0 Share and Feedback room in Hebrew RTL and daylight theme on mobile">
   <br><strong>One system across contexts</strong> — mobile, Hebrew RTL and a light theme use the same information architecture.
 </p>
-
-</details>
 
 ---
 
@@ -526,8 +523,7 @@ Only `https:` URLs are accepted; anything else is ignored and the link stays hid
 
 ## 🚀 Deployment and releases
 
-<details>
-<summary>Release evidence for 1.6.0 and what each version added</summary>
+**Release evidence for 1.6.0 and what each version added**
 
 **Current public version:** `1.6.0` — **deployed 2026-08-09**. **The Living Archive Finds Its Voice** refreshes the complete archive through 2026-08-06, clearly separates Kevin / Lirioth's exhibition from the local build-your-own path, opens the full artist catalog through A–Z/listening navigation and makes genres, obsessions and interpretive boundaries easier to understand.
 
@@ -541,8 +537,6 @@ Only `https:` URLs are accepted; anything else is ignored and the link stays hid
 - In `1.4.0` — deployed **2026-07-29** — a guest can add an optional local museum name, import compatible files and compare the resulting private museum directly with Kevin's public exhibition.
 - In `1.5.0` — deployed **2026-08-01** — portrait fallbacks, genre evidence, snapshot dates and bounded local imports become easier to trust.
 - In `1.6.0` — deployed **2026-08-09** — the archive grows through August 6, the first screen explains whose museum this is, **Create** opens the private visitor path, the full Atlas becomes navigable and genre/obsession stories become easier to read.
-
-</details>
 
 The production museum is deployed through GitHub Pages from the verified `main` artifact:
 
@@ -586,12 +580,9 @@ Album art, artist photographs and structured metadata are **linked, never redist
 
 </div>
 
-<details>
-<summary>Previous project artwork</summary>
+**Previous project artwork**
 
 <img src="./public/social-preview-v2.png" width="100%" alt="Nova Music Lab — a living atlas built from verified listening history">
-
-</details>
 
 <p align="center">
   <picture>
