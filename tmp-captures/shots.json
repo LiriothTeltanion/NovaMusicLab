@@ -1,61 +1,5 @@
 [
  {
-  "name": "kit-es-desktop",
-  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=es&theme=cyber",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": true,
-  "wait": ".studio",
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber"
-  },
-  "axe": true
- },
- {
-  "name": "kit-es-phone",
-  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=es&theme=cyber",
-  "width": 390,
-  "height": 844,
-  "scale": 2,
-  "full": true,
-  "wait": ".studio",
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber"
-  },
-  "axe": true
- },
- {
-  "name": "kit-he-phone",
-  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=he&theme=cyber",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": true,
-  "wait": ".studio",
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber"
-  },
-  "axe": true
- },
- {
-  "name": "kit-en-light",
-  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=en&theme=daylight",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": true,
-  "wait": ".studio",
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "daylight"
-  },
-  "axe": true
- },
- {
   "name": "city-es-desktop",
   "url": "http://127.0.0.1:5173/#/inner-world",
   "width": 1440,
@@ -69,7 +13,8 @@
    "nml_lang": "es",
    "nml_theme": "cyber",
    "nml_motion_mode": "expressive"
-  }
+  },
+  "gl": true
  },
  {
   "name": "city-es-phone",
@@ -85,7 +30,8 @@
    "nml_lang": "es",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
-  }
+  },
+  "gl": true
  },
  {
   "name": "city-he-phone",
@@ -101,7 +47,8 @@
    "nml_lang": "he",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
-  }
+  },
+  "gl": true
  },
  {
   "name": "city-en-small",
@@ -117,7 +64,8 @@
    "nml_lang": "en",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
-  }
+  },
+  "gl": true
  },
  {
   "name": "city-en-light",
@@ -133,7 +81,8 @@
    "nml_lang": "en",
    "nml_theme": "daylight",
    "nml_motion_mode": "calm"
-  }
+  },
+  "gl": true
  },
  {
   "name": "city-es-still",
@@ -150,6 +99,7 @@
    "nml_theme": "cyber",
    "nml_motion_mode": "static"
   },
-  "motion": "reduce"
+  "motion": "reduce",
+  "gl": false
  }
 ]

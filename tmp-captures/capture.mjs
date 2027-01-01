@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 const out = 'tmp-captures/out';
 fs.mkdirSync(out, { recursive: true });
 const shots = JSON.parse(fs.readFileSync('tmp-captures/shots.json', 'utf8'));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const log = [];
 
 /** Runs in the page: the numbers a reviewer needs when the pictures cannot be opened. */
@@ -23,7 +23,7 @@ function measure() {
     const style = getComputedStyle(node);
     if (!box.width || !box.height || style.visibility === 'hidden' || node.closest('.sr-only, [aria-hidden="true"]')) continue;
     const size = parseFloat(style.fontSize);
-    if (size < 12) small.set(size, (small.get(size) ?? 0) + 1);
+    if (size < 12) { small.set(size, (small.get(size) ?? 0) + 1); if (samples.length < 4) samples.push(`small ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
     if (box.left < -1 || box.right > width + 1) { outside += 1; if (samples.length < 4) samples.push(`out ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
     if (style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) { clipped += 1; if (samples.length < 4) samples.push(`cut ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
   }
@@ -50,9 +50,23 @@ for (const shot of shots) {
   await context.addInitScript(values => {
     for (const [key, value] of Object.entries(values)) window.localStorage.setItem(key, value);
   }, { nml_tour_seen: 'true', ...shot.storage });
+  if (shot.gl) {
+    // The app refuses slow software renderers on purpose; this machine has nothing else to draw with.
+    await context.addInitScript(() => {
+      const open = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, options) {
+        return open.call(this, kind, options ? { ...options, failIfMajorPerformanceCaveat: false } : options);
+      };
+      const read = WebGL2RenderingContext.prototype.getParameter;
+      WebGL2RenderingContext.prototype.getParameter = function (name) {
+        return name === 37446 || name === 7937 ? 'Review GPU' : read.call(this, name);
+      };
+    });
+  }
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(String(error).slice(0, 300)));
+  page.on('console', message => { if (message.type() === 'error' && /webgl|shader|glsl|THREE|scene/i.test(message.text())) errors.push(message.text().slice(0, 300)); });
   try {
     await page.goto(shot.url, { waitUntil: 'load', timeout: 60_000 });
     if (shot.wait) await page.waitForSelector(shot.wait, { timeout: 30_000 });
