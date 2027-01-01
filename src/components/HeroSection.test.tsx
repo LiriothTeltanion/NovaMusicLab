@@ -248,7 +248,7 @@ describe('HeroSection intro rebalance', () => {
     );
 
     expect(screen.getByText('✨ 1 Year in Your Archive')).toBeInTheDocument();
-    expect(screen.getByText('✧ Your Musical Universe ✧')).toBeInTheDocument();
+    expect(screen.getByText('Your Musical Universe')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: /YOUR ARCHIVE/i })).toBeInTheDocument();
     expect(screen.getByText('Private · active in this tab only')).toBeInTheDocument();
     expect(screen.getByLabelText('Personal archive: Private · active in this tab only')).toBeInTheDocument();

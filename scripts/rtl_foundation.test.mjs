@@ -9,12 +9,13 @@ const css = readFileSync(resolve(root, 'src', 'index.css'), 'utf8');
 const prepaint = html.match(/<script id="nova-language-prepaint">([\s\S]*?)<\/script>/)?.[1] ?? '';
 
 describe('Hebrew prepaint and RTL foundation', () => {
-  it('restores the saved Hebrew direction before remote styles are requested', () => {
+  it('restores the saved Hebrew direction before the fonts are requested', () => {
     const prepaintIndex = html.indexOf('id="nova-language-prepaint"');
-    const fontIndex = html.indexOf('fonts.googleapis.com/css2');
+    const fontIndex = html.indexOf('fonts/space-grotesk-latin.woff2');
 
     expect(prepaintIndex).toBeGreaterThan(0);
     expect(prepaintIndex).toBeLessThan(fontIndex);
+    expect(html).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
     expect(html).toContain("localStorage.getItem('nml_lang')");
     expect(html).toContain("language === 'he' ? 'rtl' : 'ltr'");
     expect(html).toContain('root.dataset.language = language');
@@ -41,7 +42,8 @@ describe('Hebrew prepaint and RTL foundation', () => {
   });
 
   it('loads a Hebrew-native typeface and removes Latin display conventions', () => {
-    expect(html).toContain('Noto+Sans+Hebrew');
+    const fonts = readFileSync(resolve(root, 'src', 'fonts.css'), 'utf8');
+    expect(fonts).toMatch(/font-family: 'Noto Sans Hebrew';[\s\S]*?url\('\/fonts\/noto-sans-hebrew-hebrew\.woff2'\)[\s\S]*?unicode-range: [^;]*U\+05(?:90|D0)/i);
     expect(css).toContain(":root[lang='he']");
     expect(css).toContain('--font-display: var(--font-hebrew)');
     expect(css).toContain('text-transform: none');
