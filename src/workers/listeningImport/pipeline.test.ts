@@ -167,6 +167,46 @@ describe('listening import', () => {
     expectBalanced(outcome.receipt);
   });
 
+  it('joins the monthly files of a ListenBrainz export', async () => {
+    const listens = syntheticListens(360, 11);
+    const lines = (from: number, to: number) => (
+      listens.slice(from, to).map(listen => JSON.stringify(listenBrainzItem(listen))).join('\n')
+    );
+    const archive = zipSync({
+      'listens/2024/1.jsonl': strToU8(lines(0, 120)),
+      // Same month number in another year: flattening the folders would lose one.
+      'listens/2025/1.jsonl': strToU8(`${lines(120, 240)}\n{"listened_at": 17`),
+      'listens/2025/11.jsonl': strToU8(lines(240, 360)),
+      'user.json': strToU8('{"username":"someone"}'),
+      'feedback.jsonl': strToU8('{"score":1}'),
+    });
+    const outcome = await runListeningImport({
+      files: [new File([archive as BlobPart], 'listenbrainz_export.zip')],
+      readTexts: readTextsInChunks,
+      timeZone: 'UTC',
+    });
+    expect(outcome.data).toEqual(parseMusicSources({
+      spotifyJsonTexts: [JSON.stringify(listens.map(listenBrainzItem))],
+    }));
+    expect(outcome.receipt.acceptedBySource.listenbrainz).toBe(360);
+    expect(outcome.receipt.rowsRead).toBe(361);
+    expect(outcome.receipt.skipped).toEqual({ 'not-a-listen': 1 });
+    expect(outcome.receipt.unopened.sort()).toEqual(['feedback.jsonl', 'user.json']);
+    expect(outcome.archives).toMatchObject({ opened: 1, recovered: 3 });
+    expectBalanced(outcome.receipt);
+  });
+
+  it('reads a loose JSON Lines file', async () => {
+    const listens = syntheticListens(40, 12);
+    const { receipt } = await runListeningImport({
+      files: [textFile('3.jsonl', listens.map(listen => JSON.stringify(listenBrainzItem(listen))).join('\r\n'))],
+      readTexts: readTextsInChunks,
+      timeZone: 'UTC',
+    });
+    expect(receipt.acceptedBySource.listenbrainz).toBe(40);
+    expectBalanced(receipt);
+  });
+
   it('stops with an AbortError as soon as it is cancelled', async () => {
     const controller = new AbortController();
     const stages: string[] = [];

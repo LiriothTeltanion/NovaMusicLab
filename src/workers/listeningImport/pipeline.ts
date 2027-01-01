@@ -19,7 +19,8 @@ import { MAX_MUSICBEE_XML_BYTES } from '../../utils/musicBeeSnapshot';
 import { getOfflineArtistKnowledge } from '../../utils/offlineArtistKnowledge';
 import { ParseError, parseMusicSources } from '../../utils/parser';
 import { expandZipArchives, ZipArchiveError } from '../../utils/zipArchive';
-import { listArchiveEntries } from './archiveEntries';
+import { baseName, listArchiveEntries } from './archiveEntries';
+import { isListenBrainzMonth, joinListenBrainzMonths, readJsonLines } from './listenBrainzExport';
 import type { TextReader } from './readTexts';
 import {
   auditCsv,
@@ -166,21 +167,36 @@ export async function runListeningImport(options: ListeningImportOptions): Promi
     if (archives.length) {
       progress.bytesTotal = archives.reduce((sum, file) => sum + file.size, 0);
       await enter('opening');
+      const listenBrainz = new Set<File>();
+      for (const [position, file] of files.entries()) {
+        if (extensionOf(file) !== 'zip') continue;
+        const joined = await joinListenBrainzMonths(file, signal);
+        if (!joined) continue;
+        listenBrainz.add(file);
+        recovered += joined.months;
+        files[position] = joined.file;
+      }
+      const loose = new Set(files);
       const expansion = await expandZipArchives(files, { signal });
-      recovered = expansion.files.length - (files.length - archives.length);
+      const opened = new Set(expansion.files.filter(file => !loose.has(file)).map(file => file.name));
+      recovered += opened.size;
       receipt.emptyArchives = expansion.emptyArchives;
       receipt.unreadableArchives = expansion.unreadableArchives;
-      const loose = new Set(files);
-      const opened = expansion.files.filter(file => !loose.has(file)).map(file => file.name);
-      const readable = archives.filter(file => !expansion.unreadableArchives.includes(file.name));
-      const unopened = await listArchiveEntries(readable, opened, signal);
+      const unopened = [
+        ...await listArchiveEntries([...listenBrainz], isListenBrainzMonth, signal),
+        ...await listArchiveEntries(
+          archives.filter(file => !listenBrainz.has(file) && !expansion.unreadableArchives.includes(file.name)),
+          path => opened.has(baseName(path)),
+          signal,
+        ),
+      ];
       receipt.unopened = unopened.slice(0, MAX_LISTED_NAMES);
       receipt.unopenedCount = unopened.length;
       files = expansion.files;
     }
 
     const csvFiles = files.filter(file => extensionOf(file) === 'csv');
-    const jsonFiles = files.filter(file => extensionOf(file) === 'json');
+    const jsonFiles = files.filter(file => ['json', 'jsonl'].includes(extensionOf(file)));
     const htmlFiles = files.filter(file => ['html', 'htm'].includes(extensionOf(file)));
     const xmlFiles = files.filter(file => extensionOf(file) === 'xml');
     const textFiles = [...csvFiles, ...jsonFiles, ...htmlFiles];
@@ -268,10 +284,11 @@ export async function runListeningImport(options: ListeningImportOptions): Promi
         csvTexts.push(text);
         account(file, auditCsv(text, observer));
       } else if (index < csvFiles.length + jsonFiles.length) {
+        const isLines = extensionOf(file) === 'jsonl';
         let parsed: unknown;
         let readable = true;
         try {
-          parsed = JSON.parse(text);
+          parsed = isLines ? readJsonLines(text) : JSON.parse(text);
         } catch {
           readable = false;
         }
@@ -287,7 +304,7 @@ export async function runListeningImport(options: ListeningImportOptions): Promi
           if (!backup) outcome.invalidBackupCount += 1;
           note(file, backup ? 'backup' : 'invalid-backup');
         } else if (readable) {
-          jsonTexts.push(text);
+          jsonTexts.push(isLines ? JSON.stringify(parsed) : text);
           account(file, auditJson(parsed, observer));
         } else {
           // One damaged download must not cost the visitor the other files.

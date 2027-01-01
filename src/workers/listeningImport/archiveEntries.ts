@@ -1,6 +1,6 @@
 import { unzip } from 'fflate';
 
-function baseName(path: string): string {
+export function baseName(path: string): string {
   return path.replaceAll('\\', '/').split('/').pop() ?? path;
 }
 
@@ -26,10 +26,9 @@ function directoryOf(bytes: Uint8Array): Promise<string[]> {
 
 export async function listArchiveEntries(
   archives: readonly File[],
-  openedNames: readonly string[],
+  wasOpened: (path: string) => boolean,
   signal?: AbortSignal,
 ): Promise<string[]> {
-  const opened = new Set(openedNames);
   const closed: string[] = [];
   for (const archive of archives) {
     if (signal?.aborted) return closed;
@@ -37,7 +36,7 @@ export async function listArchiveEntries(
     for (const path of names) {
       const name = baseName(path);
       const isNoise = path.endsWith('/') || path.startsWith('__MACOSX/') || name.startsWith('._');
-      if (!isNoise && name && !opened.has(name)) closed.push(name);
+      if (!isNoise && name && !wasOpened(path)) closed.push(name);
     }
   }
   return closed;

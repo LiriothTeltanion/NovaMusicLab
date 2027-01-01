@@ -18,3 +18,6 @@ export {
   type DiscoveryArchiveV1,
   type FingerprintSource,
 } from './archive';
+export { createSessionSource } from './session';
+export { readQuestion, type DiscoveryQuestion } from './questions';
+export type * from './model';
