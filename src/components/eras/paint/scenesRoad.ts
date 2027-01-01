@@ -30,7 +30,6 @@ import {
   water,
   type Pixel,
   type Point,
-  type Rgb,
   type Stage,
 } from './toolkit';
 
