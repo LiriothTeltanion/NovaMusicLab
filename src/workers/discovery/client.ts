@@ -21,7 +21,8 @@ export interface DiscoveryClient {
 export interface DiscoveryWorkerLike {
   onmessage: ((event: MessageEvent<DiscoveryResponse>) => void) | null;
   onerror: ((event: ErrorEvent) => void) | null;
-  postMessage: (request: DiscoveryRequest, transfer?: Transferable[]) => void;
+  postMessage(request: DiscoveryRequest): void;
+  postMessage(request: DiscoveryRequest, transfer: Transferable[]): void;
   terminate: () => void;
 }
 
