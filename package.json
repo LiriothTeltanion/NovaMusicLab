@@ -70,12 +70,12 @@
   "dependencies": {
     "canvas-confetti": "^1.9.4",
     "dexie": "^4.4.7",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "framer-motion": "^14.14.0",
-    "lucide-react": "^1.78.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.1"
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
