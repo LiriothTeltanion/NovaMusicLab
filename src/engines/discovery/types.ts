@@ -147,6 +147,13 @@ export interface BuildListeningGraphOptions {
 
 export interface ListeningGraphBuildReport extends ListeningIngestReport {
   sessions: number;
+  /**
+   * Accepted rows that repeat another one exactly: same instant, artist and
+   * track. One person cannot hear that twice, so they come from a file added
+   * twice or from exports that overlap, and the graph counts them once.
+   * `accepted` is always `totals.events + duplicateRows`.
+   */
+  duplicateRows: number;
   /** Sessions whose artist list was capped before pair counting. */
   sessionsCappedForPairs: number;
   /** Artists and tracks left out by `maxArtists` and `maxTracks`. */
@@ -206,7 +213,9 @@ export interface RecommendOptions {
   diversity?: number;
   /**
    * Local date (YYYY-MM-DD) that "today" means for recency and dormancy.
-   * Defaults to the last date of the archive, never to the system clock.
+   * Defaults to the last date of the archive, never to the system clock. A
+   * date before the end of the archive is moved to its last day, because
+   * "today" cannot be earlier than something already played.
    */
   referenceDate?: string;
   /** Artist keys that must not be returned. */
@@ -326,7 +335,10 @@ export interface RecommendationResult {
   status: 'ok' | 'unavailable';
   unavailableReason?: DiscoveryUnavailableReason;
   mode: DiscoveryMode;
+  /** The date recency was really measured from, after any adjustment. */
   referenceDate: string | null;
+  /** True when the requested date was older than the archive and was moved. */
+  referenceDateAdjusted: boolean;
   seed: {
     kind: DiscoverySeed['kind'];
     artists: ArtistRef[];

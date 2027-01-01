@@ -180,6 +180,7 @@ export function buildListeningGraph(
       report: {
         ...ingest,
         sessions: 0,
+        duplicateRows: 0,
         sessionsCappedForPairs: 0,
         artistsDropped: 0,
         tracksDropped: 0,
@@ -189,6 +190,8 @@ export function buildListeningGraph(
   }
 
   // ── Canonical order: time, then artist name, then track title ────────────
+  // Between exact repeats the copy with more signals goes first, so the one
+  // that is kept never depends on the order of the files.
   const compareEvents = (a: number, b: number): number => {
     const difference = tsCol[a] - tsCol[b];
     if (difference !== 0) return difference;
@@ -197,7 +200,7 @@ export function buildListeningGraph(
     if (artistA !== artistB) return compareText(artistNames[artistA], artistNames[artistB]);
     const trackA = trackCol[a];
     const trackB = trackCol[b];
-    if (trackA === trackB) return 0;
+    if (trackA === trackB) return flagCol[b] - flagCol[a];
     if (trackA < 0) return -1;
     if (trackB < 0) return 1;
     return compareText(trackTitle[trackA], trackTitle[trackB]);
@@ -217,6 +220,26 @@ export function buildListeningGraph(
     order.sort(compareEvents);
   }
   const at = (position: number): number => (order ? order[position] : position);
+
+  // ── Exact repeats: one listen, however many times it was exported ────────
+  const isRepeatOf = (a: number, b: number): boolean =>
+    tsCol[a] === tsCol[b] && artistCol[a] === artistCol[b] && trackCol[a] === trackCol[b];
+  let duplicateRows = 0;
+  for (let position = 1; position < eventCount; position += 1) {
+    if (isRepeatOf(at(position - 1), at(position))) duplicateRows += 1;
+  }
+  if (duplicateRows > 0) {
+    const unique = new Uint32Array(eventCount - duplicateRows);
+    let kept = 0;
+    for (let position = 0; position < eventCount; position += 1) {
+      const event = at(position);
+      if (position > 0 && isRepeatOf(at(position - 1), event)) continue;
+      unique[kept] = event;
+      kept += 1;
+    }
+    order = unique;
+    eventCount = kept;
+  }
 
   // ── Pass 2: local day and daypart in the analysis zone ───────────────────
   const clock = createZoneClock(settings.analysisTimeZone, tsCol[at(0)], tsCol[at(eventCount - 1)]);
@@ -497,6 +520,7 @@ export function buildListeningGraph(
     report: {
       ...ingest,
       sessions: sessionCount,
+      duplicateRows,
       sessionsCappedForPairs,
       artistsDropped: artistTotal - keptArtists,
       tracksDropped: trackTotal - keptTracks,

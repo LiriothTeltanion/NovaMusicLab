@@ -189,10 +189,13 @@ describe('recommend: named modes', () => {
   });
 
   it('rediscover is unavailable when nothing has been dormant long enough', () => {
+    // Only the scene that is still playing. This used to pass a date older than
+    // the archive, which made everyone look current for the wrong reason.
+    const current = threeScenes().filter(event => sceneOf(event.artist) === 'synthwave');
     const result = recommend(
-      scenesGraph(),
+      buildListeningGraph(current, { analysisTimeZone: ZONE }).graph,
       { kind: 'favorites' },
-      { mode: 'rediscover', referenceDate: '2021-06-01', thresholds },
+      { mode: 'rediscover', thresholds },
     );
     expect(result.status).toBe('unavailable');
     expect(result.unavailableReason).toBe('no-candidates');
@@ -265,6 +268,52 @@ describe('recommend: named modes', () => {
     const stranger = loose.items.find(item => item.key === 'Lone Stranger');
     expect(stranger?.reasons.some(reason => reason.kind === 'co-listened')).toBe(false);
     for (const item of loose.items) expect(item.plays).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('recommend: a reference date older than the archive', () => {
+  const thresholds = { heavyPlays: 20 };
+
+  // Regression: "today" before the last play used to turn every later listen
+  // into "0 days ago", so the evidence contradicted itself and artists that
+  // had been silent for years were no longer offered as rediscoveries.
+  it('never measures from a day before the end of the archive', () => {
+    const graph = scenesGraph();
+    const lastDay = graph.range?.lastPlayed;
+    const current = recommend(graph, { kind: 'favorites' }, { mode: 'rediscover', thresholds });
+    const stale = recommend(graph, { kind: 'favorites' }, { mode: 'rediscover', thresholds, referenceDate: '2020-02-01' });
+
+    expect(current.items.length).toBeGreaterThan(0);
+    expect(stale.items).toEqual(current.items);
+    expect(stale.referenceDate).toBe(lastDay);
+    expect(stale.referenceDateAdjusted).toBe(true);
+    expect(current.referenceDateAdjusted).toBe(false);
+  });
+
+  it('keeps the evidence consistent: nobody was last played after "today"', () => {
+    const graph = scenesGraph();
+    for (const mode of DISCOVERY_MODES) {
+      const result = recommend(graph, { kind: 'favorites' }, { mode, thresholds, referenceDate: '2019-06-01', limit: 50 });
+      for (const item of result.items) {
+        expect(item.lastPlayed <= (result.referenceDate ?? '')).toBe(true);
+        for (const reason of item.reasons) {
+          if (reason.kind !== 'dormant-favorite' && reason.kind !== 'recent-favorite') continue;
+          expect(reason.evidence.lastPlayed <= reason.evidence.referenceDate).toBe(true);
+          expect(reason.evidence.referenceDate).toBe(result.referenceDate);
+        }
+      }
+    }
+  });
+
+  it('still honours a later date and the exact last day', () => {
+    const graph = scenesGraph();
+    const lastDay = graph.range?.lastPlayed as string;
+    const exact = recommend(graph, { kind: 'favorites' }, { mode: 'rediscover', thresholds, referenceDate: lastDay });
+    const later = recommend(graph, { kind: 'favorites' }, { mode: 'rediscover', thresholds, referenceDate: '2026-11-27' });
+    expect(exact.referenceDateAdjusted).toBe(false);
+    expect(exact.referenceDate).toBe(lastDay);
+    expect(later.referenceDateAdjusted).toBe(false);
+    expect(later.referenceDate).toBe('2026-11-27');
   });
 });
 

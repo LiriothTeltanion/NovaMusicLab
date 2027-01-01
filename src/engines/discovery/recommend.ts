@@ -579,11 +579,16 @@ export function recommend(
   const { graph } = index;
 
   let referenceDay = index.lastArchiveDay;
+  let referenceDateAdjusted = false;
   if (options.referenceDate !== undefined) {
-    referenceDay = parseLocalDate(options.referenceDate);
-    if (referenceDay === null) {
+    const requestedDay = parseLocalDate(options.referenceDate);
+    if (requestedDay === null) {
       throw new DiscoveryInputError('invalid-reference-date', 'referenceDate must be a YYYY-MM-DD date.');
     }
+    // A stale "today" would count every later play as "0 days ago": silent
+    // favourites would look current and the evidence would contradict itself.
+    referenceDateAdjusted = index.lastArchiveDay !== null && requestedDay < index.lastArchiveDay;
+    referenceDay = referenceDateAdjusted ? index.lastArchiveDay : requestedDay;
   }
 
   const resolvedSeed = resolveSeed(index, seed);
@@ -592,6 +597,7 @@ export function recommend(
     status: 'unavailable',
     mode,
     referenceDate: referenceDay === null ? null : formatDayNumber(referenceDay),
+    referenceDateAdjusted,
     seed: {
       kind: seed.kind,
       artists: resolvedSeed.artists.map(artist => ({ key: graph.artists[artist].key, name: graph.artists[artist].name })),

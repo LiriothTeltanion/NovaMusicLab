@@ -329,6 +329,59 @@ describe('buildListeningGraph: determinism', () => {
   });
 });
 
+describe('buildListeningGraph: repeated rows', () => {
+  // Regression: an export dropped twice, or two exports that overlap, used to
+  // double every count and to invent sessions nobody had.
+  it('reads an archive exported twice as the same archive', () => {
+    const events = threeScenes();
+    const once = buildListeningGraph(events, { analysisTimeZone: ZONE });
+    const twice = buildListeningGraph([...events, ...events], { analysisTimeZone: ZONE });
+    expect(twice.graph).toEqual(once.graph);
+    expect(once.report.duplicateRows).toBe(0);
+    expect(twice.report.duplicateRows).toBe(events.length);
+    expect(twice.report.accepted).toBe(events.length * 2);
+    expect(twice.graph.totals.events + twice.report.duplicateRows).toBe(twice.report.accepted);
+  });
+
+  it('merges only the overlap of two partial exports, in any order', () => {
+    const events = threeScenes();
+    const overlap = 40;
+    const middle = Math.floor(events.length / 2);
+    const rows = [...events.slice(middle - overlap), ...events.slice(0, middle)];
+    const reference = buildListeningGraph(events, { analysisTimeZone: ZONE }).graph;
+    for (const input of [rows, shuffled(rows, 11), shuffled(rows, 12)]) {
+      const result = buildListeningGraph(input, { analysisTimeZone: ZONE });
+      expect(result.report.duplicateRows).toBe(overlap);
+      expect(result.graph).toEqual(reference);
+    }
+  });
+
+  it('keeps real repeats: another instant, another track or another artist', () => {
+    const ts = Date.UTC(2024, 0, 1, 10);
+    const { graph, report } = buildListeningGraph([
+      { ts, artist: 'Loop', track: 'Again' },
+      { ts: ts + 180_000, artist: 'Loop', track: 'Again' },
+      { ts, artist: 'Loop', track: 'Other' },
+      { ts, artist: 'Echo', track: 'Again' },
+      { ts, artist: 'Loop' },
+    ], { analysisTimeZone: 'UTC' });
+    expect(report.duplicateRows).toBe(0);
+    expect(graph.totals.events).toBe(5);
+    expect(artistOf(graph, 'Loop').plays).toBe(4);
+  });
+
+  it('keeps the copy that says more, whichever arrives first', () => {
+    const ts = Date.UTC(2024, 0, 1, 10);
+    const bare: ListeningEventInput = { ts, artist: 'Loop', track: 'Again' };
+    const rich: ListeningEventInput = { ...bare, album: 'Circles', ms_played: 200_000, skipped: false };
+    const forward = buildListeningGraph([bare, rich, bare], { analysisTimeZone: 'UTC' });
+    const backward = buildListeningGraph([rich, bare, bare], { analysisTimeZone: 'UTC' });
+    expect(forward.graph).toEqual(backward.graph);
+    expect(forward.graph.capabilities).toEqual({ skips: 'available', duration: 'available', album: 'available' });
+    expect(forward.report.duplicateRows).toBe(2);
+  });
+});
+
 describe('buildListeningGraph: hostile and malformed rows', () => {
   const good = Date.UTC(2024, 0, 1, 10);
 
