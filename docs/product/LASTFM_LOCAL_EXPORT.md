@@ -43,6 +43,8 @@ The output contains raw timestamped listening activity and must remain private.
 - Refuses to overwrite an earlier valid export.
 - Prints a private local receipt with count, date range, pages, size and SHA-256.
 - Never writes the API key, account name, API response JSON or full request URL to disk.
+- Explains a refused request with the HTTP status, Last.fm's numeric error code and
+  our own short reason. It never repeats the key, the request URL or the response body.
 
 The CSV contract is:
 
@@ -83,9 +85,18 @@ reduction, privacy auditing and explicit publication approval.
 |---|---|---|
 | `API error 10` | The API key is invalid | Copy the API key again in the hidden prompt |
 | `API error 6` | The account name was not found | Check spelling and renamed-account history |
+| `API error 17` | The profile hides its recent listening | Make recent listening visible in the Last.fm privacy settings, export, then hide it again |
+| `API error 26` | Last.fm suspended the API key | Review the key in the Last.fm API account page; do not retry in a loop |
+| `HTTP 403 and no API error code` | Last.fm refused the key without saying why | Check whether the account needs an active subscription to use API keys |
 | Retry budget expired | Network or Last.fm stayed unavailable | Retry later; no final CSV was promoted |
 | Pagination changed | The snapshot contract became unstable | Run again; do not use a partial result |
 | Malformed dated row | Last.fm returned an unsafe row | Keep the failure and review before importing |
+
+On 2027-01-01 Last.fm's own API account page stated that creating and using keys
+needs an active Last.fm subscription. That rule belongs to Last.fm and can change,
+so read the page before assuming it. Without API access there is no supported
+export here: this project does not scrape the site, and the museum keeps stating
+the last date its Last.fm history really reaches.
 
 The endpoint contract is documented by
 [Last.fm `user.getRecentTracks`](https://www.last.fm/api/show/user.getRecentTracks).
