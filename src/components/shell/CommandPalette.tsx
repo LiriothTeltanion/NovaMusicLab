@@ -282,7 +282,7 @@ export function CommandPaletteButton({
       type="button"
       className="nova-command-trigger"
       onClick={onOpen}
-      aria-label={`${copy.open}, Ctrl+K`}
+      aria-label={`${copy.search} Ctrl K`}
       aria-expanded={isOpen}
       aria-haspopup="dialog"
       title={`${copy.open} · Ctrl+K ${copy.shortcut}`}
