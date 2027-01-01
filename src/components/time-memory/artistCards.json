@@ -1,0 +1,742 @@
+{
+ "44phantom": {
+  "kind": "person"
+ },
+ "alcest": {
+  "kind": "group",
+  "begin": 2000,
+  "city": "Bagnols-sur-Cèze",
+  "members": [
+   "Neige",
+   "Winterhalter"
+  ]
+ },
+ "anathema": {
+  "kind": "group",
+  "begin": 1990,
+  "end": 2020,
+  "city": "Liverpool"
+ },
+ "annihilator": {
+  "kind": "group",
+  "begin": 1984,
+  "city": "Ottawa",
+  "members": [
+   "Jeff Waters"
+  ]
+ },
+ "arrows in action": {
+  "kind": "group",
+  "begin": 2013,
+  "city": "Gainesville"
+ },
+ "asking alexandria": {
+  "kind": "group",
+  "begin": 2006,
+  "city": "Dubai",
+  "members": [
+   "Danny Worsnop",
+   "James Cassells",
+   "Cameron Liddell",
+   "Sam Bettley"
+  ]
+ },
+ "bad omens": {
+  "kind": "group",
+  "begin": 2015,
+  "city": "Richmond",
+  "members": [
+   "Nick Folio",
+   "Joakim “Jolly” Karlsson",
+   "Nicholas Ruffilo",
+   "Noah Sebastian"
+  ]
+ },
+ "being as an ocean": {
+  "kind": "group",
+  "begin": 2011,
+  "city": "Alpine",
+  "members": [
+   "Michael McGough",
+   "Joel Quartuccio"
+  ]
+ },
+ "bilmuri": {
+  "kind": "person"
+ },
+ "blackfield": {
+  "kind": "group",
+  "begin": 2001,
+  "city": "England",
+  "members": [
+   "אביב גפן",
+   "Steven Wilson",
+   "תומר צדקיהו"
+  ]
+ },
+ "blessthefall": {
+  "kind": "group",
+  "begin": 2004,
+  "city": "Scottsdale",
+  "members": [
+   "Jared Warth",
+   "Eric Lambert",
+   "Beau Bokan"
+  ]
+ },
+ "blut aus nord": {
+  "kind": "group",
+  "begin": 1994,
+  "city": "Mondeville",
+  "members": [
+   "Vindsval",
+   "GhÖst",
+   "W.D. Feld"
+  ]
+ },
+ "boy pablo": {
+  "kind": "group",
+  "begin": 2015,
+  "city": "Bergen",
+  "members": [
+   "Eric Tryland",
+   "Gabriel Muñoz",
+   "Henrik Åmdal",
+   "Nicolas Pablo Muñoz",
+   "Sigmund Vestrheim"
+  ]
+ },
+ "bring me the horizon": {
+  "kind": "group",
+  "begin": 2004,
+  "city": "Sheffield",
+  "members": [
+   "Matt Kean",
+   "Lee Malia",
+   "Matt Nicholls",
+   "Oliver Sykes"
+  ]
+ },
+ "carpenter brut": {
+  "kind": "person"
+ },
+ "crazy lixx": {
+  "kind": "group",
+  "begin": 2002,
+  "city": "Malmö"
+ },
+ "crown the empire": {
+  "kind": "group",
+  "begin": 2010,
+  "city": "Dallas",
+  "members": [
+   "Andy Leo"
+  ]
+ },
+ "dance with the dead": {
+  "kind": "group",
+  "begin": 2012,
+  "city": "Orange County",
+  "members": [
+   "Tony Kim",
+   "Justin Pointer"
+  ]
+ },
+ "dayseeker": {
+  "kind": "group",
+  "begin": 2012,
+  "city": "Anaheim",
+  "members": [
+   "Rory Rodriguez",
+   "Ramone Valerio",
+   "Zac Mayfield"
+  ]
+ },
+ "deafheaven": {
+  "kind": "group",
+  "begin": 2010,
+  "city": "San Francisco",
+  "members": [
+   "Daniel Tracy",
+   "Shiv Mehra",
+   "Chris Johnson",
+   "George Clarke",
+   "Kerry McCoy"
+  ]
+ },
+ "def leppard": {
+  "kind": "group",
+  "begin": 1977,
+  "city": "Sheffield",
+  "members": [
+   "Joe Elliott",
+   "Rick Savage",
+   "Rick Allen",
+   "Phil Collen",
+   "Vivian Campbell"
+  ]
+ },
+ "diversify": {
+  "kind": "person"
+ },
+ "don vedda": {
+  "kind": "person"
+ },
+ "drake": {
+  "kind": "person"
+ },
+ "emarosa": {
+  "kind": "group",
+  "begin": 2006,
+  "city": "Lexington",
+  "members": [
+   "Bradley Walden"
+  ]
+ },
+ "enforcer": {
+  "kind": "group",
+  "begin": 2004,
+  "city": "Arvika"
+ },
+ "entwine": {
+  "kind": "group",
+  "begin": 1995,
+  "city": "Lahti",
+  "members": [
+   "Aksu Hanttu",
+   "Tom Mikkola",
+   "Riitta Heikkonen",
+   "Joni Miettinen",
+   "Mika Tauriainen",
+   "Jaani Kähkönen"
+  ]
+ },
+ "erra": {
+  "kind": "group",
+  "begin": 2009,
+  "city": "Birmingham",
+  "members": [
+   "Alex Ballew",
+   "Jesse Cash",
+   "Conor Hesse",
+   "JT Cavey",
+   "Clint Tustin"
+  ]
+ },
+ "firehouse": {
+  "kind": "group",
+  "begin": 1988,
+  "city": "Richmond",
+  "members": [
+   "Michael Foster",
+   "Bill Leverty"
+  ]
+ },
+ "fm 84": {
+  "kind": "person"
+ },
+ "ghost": {
+  "kind": "group",
+  "begin": 2008,
+  "city": "Linköping",
+  "members": [
+   "Tobias Forge",
+   "A Ghoul Writer",
+   "Nameless Ghoul",
+   "Megan X Thomas"
+  ]
+ },
+ "girafot": {
+  "kind": "group",
+  "begin": 1992,
+  "members": [
+   "לוי בן ברוך",
+   "גלעד כהנא",
+   "יאיר קז",
+   "ארז רוסו",
+   "אסי ששון"
+  ]
+ },
+ "h e a t": {
+  "kind": "group",
+  "begin": 2007,
+  "city": "Upplands Väsby",
+  "members": [
+   "Kenny Leckremo",
+   "Dave Dalone",
+   "Crash",
+   "Jimmy Jay",
+   "Jona Tee"
+  ]
+ },
+ "hammock": {
+  "kind": "group",
+  "begin": 2004,
+  "city": "Nashville",
+  "members": [
+   "Marc Byrd",
+   "Andrew Thompson"
+  ]
+ },
+ "hayehudim": {
+  "kind": "group",
+  "begin": 1992,
+  "members": [
+   "תום פטרובר",
+   "אורית שחף",
+   "עמרי אגמון",
+   "Yahav Lipinski",
+   "רועי זוארץ"
+  ]
+ },
+ "helloween": {
+  "kind": "group",
+  "begin": 1984,
+  "city": "Hamburg",
+  "members": [
+   "Kai Hansen",
+   "Markus Grosskopf",
+   "Michael Weikath",
+   "Andi Deris",
+   "Sascha Gerstner",
+   "Daniel Löble"
+  ]
+ },
+ "holding absence": {
+  "kind": "group",
+  "begin": 2016,
+  "city": "Cardiff",
+  "members": [
+   "Lucas Woodland"
+  ]
+ },
+ "insomnium": {
+  "kind": "group",
+  "begin": 1997,
+  "city": "Joensuu",
+  "members": [
+   "Markus Vanhala",
+   "Tomy Laisto",
+   "Ville Friman",
+   "Markus Hirvonen",
+   "Niilo Sevänen"
+  ]
+ },
+ "issues": {
+  "kind": "group",
+  "begin": 2012,
+  "end": 2024,
+  "city": "Atlanta"
+ },
+ "jonny craig": {
+  "kind": "person"
+ },
+ "jordyne": {
+  "kind": "person"
+ },
+ "juice wrld": {
+  "kind": "person"
+ },
+ "katatonia": {
+  "kind": "group",
+  "begin": 1991,
+  "city": "Stockholm",
+  "members": [
+   "Jonas Renkse",
+   "Niklas Sandin",
+   "Daniel Moilanen",
+   "Nico Elgstrand",
+   "Sebastian Svalland"
+  ]
+ },
+ "landon tewers": {
+  "kind": "person"
+ },
+ "lost society": {
+  "kind": "group",
+  "begin": 2010,
+  "city": "Jyväskylä",
+  "members": [
+   "Samy Elbanna"
+  ]
+ },
+ "magnolia park": {
+  "kind": "group",
+  "city": "Orlando",
+  "members": [
+   "Freddie Criales",
+   "Joe Horsham",
+   "Tristan Torres"
+  ]
+ },
+ "marty friedman": {
+  "kind": "person"
+ },
+ "mgk": {
+  "kind": "person"
+ },
+ "mooki": {
+  "kind": "person"
+ },
+ "my vitriol": {
+  "kind": "group",
+  "begin": 1999,
+  "city": "London",
+  "members": [
+   "Ravi Kesavaram",
+   "Seth Taylor",
+   "Som Wardner",
+   "Tatia Starkey"
+  ]
+ },
+ "myrath": {
+  "kind": "group",
+  "begin": 2006,
+  "city": "Ben Arous",
+  "members": [
+   "Zaher Zorgati",
+   "Malek Benarbia"
+  ]
+ },
+ "naits": {
+  "kind": "person"
+ },
+ "neck deep": {
+  "kind": "group",
+  "begin": 2012,
+  "members": [
+   "Ben Barlow"
+  ]
+ },
+ "nevertel": {
+  "kind": "group",
+  "begin": 2013,
+  "city": "Tampa"
+ },
+ "nightbreakers": {
+  "kind": "group",
+  "begin": 2019
+ },
+ "nine inch nails": {
+  "kind": "group",
+  "begin": 1988,
+  "city": "Cleveland",
+  "members": [
+   "Trent Reznor",
+   "Robin Finck",
+   "Atticus Ross",
+   "Josh Freese",
+   "Stu Brooks"
+  ]
+ },
+ "normandie": {
+  "kind": "group",
+  "begin": 2013,
+  "members": [
+   "Anton Franzon",
+   "Philip Strand"
+  ]
+ },
+ "nothing nowhere": {
+  "kind": "person"
+ },
+ "oliver tree": {
+  "kind": "person"
+ },
+ "omnium gatherum": {
+  "kind": "group",
+  "begin": 1996,
+  "city": "Kotka",
+  "members": [
+   "Jukka Pelkonen"
+  ]
+ },
+ "paloma": {
+  "kind": "group"
+ },
+ "perturbator": {
+  "kind": "person"
+ },
+ "polyphia": {
+  "kind": "group",
+  "begin": 2010,
+  "city": "Plano",
+  "members": [
+   "Tim Henson",
+   "Scott LePage",
+   "Clay Gober",
+   "Clay Aeschliman"
+  ]
+ },
+ "post malone": {
+  "kind": "person"
+ },
+ "primal fear": {
+  "kind": "group",
+  "begin": 1997,
+  "city": "Esslingen am Neckar",
+  "members": [
+   "Tom Naumann",
+   "Ralf Scheepers",
+   "Mat Sinner",
+   "Magnus Karlsson",
+   "Francesco Jovino"
+  ]
+ },
+ "rain city drive": {
+  "kind": "group",
+  "begin": 2014,
+  "city": "Sacramento",
+  "members": [
+   "Colin Vieira",
+   "Weston Richmond",
+   "Felipe Sanchez",
+   "Zack Baker",
+   "Matt McAndrew"
+  ]
+ },
+ "rami kleinstein": {
+  "kind": "person"
+ },
+ "roosevelt": {
+  "kind": "person"
+ },
+ "ryan caraveo": {
+  "kind": "person"
+ },
+ "santa cruz": {
+  "kind": "group",
+  "begin": 2007,
+  "city": "Helsinki",
+  "members": [
+   "Ero Cruz",
+   "Archie Cruz",
+   "Toxy Cruz",
+   "Arttu Kuosmanen",
+   "Antti Parkkonen",
+   "Mitja Toivonen"
+  ]
+ },
+ "saurom": {
+  "kind": "group",
+  "begin": 1996,
+  "city": "San Fernando",
+  "members": [
+   "Narci Lara"
+  ]
+ },
+ "scar symmetry": {
+  "kind": "group",
+  "begin": 2004,
+  "city": "Avesta",
+  "members": [
+   "Henrik Ohlsson",
+   "Per Nilsson",
+   "Roberth Karlsson",
+   "Lars Palmqvist",
+   "Ben Ellis"
+  ]
+ },
+ "sebastian gampl": {
+  "kind": "person"
+ },
+ "silverstein": {
+  "kind": "group",
+  "begin": 2000,
+  "city": "Burlington",
+  "members": [
+   "Josh Bradford",
+   "Billy Hamilton",
+   "Paul Koehler",
+   "Shane Told",
+   "Paul‐Marc Rousseau"
+  ]
+ },
+ "skid row": {
+  "kind": "group",
+  "begin": 1986,
+  "city": "Toms River",
+  "members": [
+   "Rachel Bolan",
+   "Dave “The Snake” Sabo",
+   "Scotti Hill",
+   "Rob Hammersmith",
+   "ZP Theart",
+   "Taime Downe",
+   "Alex Grossi",
+   "Rob Halford",
+   "Keri Kelli",
+   "Ryan Spencer Cook"
+  ]
+ },
+ "skyharbor": {
+  "kind": "group",
+  "begin": 2010,
+  "city": "New Delhi",
+  "members": [
+   "Eric Emery",
+   "Devesh Dayal"
+  ]
+ },
+ "slaves": {
+  "kind": "group",
+  "begin": 2014,
+  "city": "Sacramento",
+  "members": [
+   "Colin Vieira",
+   "Weston Richmond",
+   "Felipe Sanchez",
+   "Zack Baker",
+   "Matt McAndrew"
+  ]
+ },
+ "smbdy else": {
+  "kind": "person"
+ },
+ "som": {
+  "kind": "group",
+  "members": [
+   "Will Benoit",
+   "Justin Forrest",
+   "Duncan Rich"
+  ]
+ },
+ "teenage wrist": {
+  "kind": "group",
+  "begin": 2014
+ },
+ "tesseract": {
+  "kind": "group",
+  "begin": 2003,
+  "city": "Milton Keynes",
+  "members": [
+   "Acle Kahney",
+   "Jamie Postones",
+   "James Monteith",
+   "Amos Williams",
+   "Daniel Tompkins"
+  ]
+ },
+ "the 1975": {
+  "kind": "group",
+  "begin": 2002,
+  "city": "Wilmslow",
+  "members": [
+   "George Daniel",
+   "Adam Hann",
+   "Matthew Healy",
+   "Ross MacDonald"
+  ]
+ },
+ "the kid laroi": {
+  "kind": "person"
+ },
+ "the killers": {
+  "kind": "group",
+  "begin": 2001,
+  "city": "Las Vegas",
+  "members": [
+   "Brandon Flowers",
+   "Dave Keuning",
+   "Mark Stoermer",
+   "Ronnie Vannucci Jr."
+  ]
+ },
+ "the midnight": {
+  "kind": "group",
+  "begin": 2012,
+  "city": "Los Angeles",
+  "members": [
+   "Tyler Lyle",
+   "Tim McEwan"
+  ]
+ },
+ "the story so far": {
+  "kind": "group",
+  "begin": 2007,
+  "city": "Walnut Creek",
+  "members": [
+   "Ryan Torf",
+   "Parker Cannon",
+   "Kevin Geyer",
+   "William Levy"
+  ]
+ },
+ "the word alive": {
+  "kind": "group",
+  "begin": 2008,
+  "city": "Phoenix",
+  "members": [
+   "Zack Hansen",
+   "Tyler Smith"
+  ]
+ },
+ "thirty seconds to mars": {
+  "kind": "group",
+  "begin": 1998,
+  "city": "Los Angeles",
+  "members": [
+   "Jared Leto",
+   "Shannon Leto"
+  ]
+ },
+ "tokio hotel": {
+  "kind": "group",
+  "begin": 2001,
+  "city": "Magdeburg",
+  "members": [
+   "Bill Kaulitz",
+   "Tom Kaulitz",
+   "Georg Listing",
+   "Gustav Schäfer"
+  ]
+ },
+ "treat": {
+  "kind": "group",
+  "begin": 1983,
+  "city": "Kitee",
+  "members": [
+   "Robert Ernlund",
+   "Anders Wikström",
+   "Jamie Borger",
+   "Patrick Appelgren",
+   "Nalle Påhlsson",
+   "Pontus Egberg"
+  ]
+ },
+ "trevor something": {
+  "kind": "person"
+ },
+ "twin shadow": {
+  "kind": "person"
+ },
+ "type o negative": {
+  "kind": "group",
+  "begin": 1989,
+  "end": 2010,
+  "city": "Brooklyn"
+ },
+ "unprocessed": {
+  "kind": "group",
+  "begin": 2013,
+  "city": "Wiesbaden",
+  "members": [
+   "Manuel Gardner Fernandes",
+   "Marvin Jüchtern",
+   "LEVY",
+   "Leon Pfeifer",
+   "Christoph Schultz"
+  ]
+ },
+ "גירפות": {
+  "kind": "group",
+  "begin": 1992,
+  "members": [
+   "לוי בן ברוך",
+   "גלעד כהנא",
+   "יאיר קז",
+   "ארז רוסו",
+   "אסי ששון"
+  ]
+ }
+}

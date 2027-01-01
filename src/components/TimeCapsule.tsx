@@ -1,14 +1,27 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Hourglass, Music, Disc3, BarChart2, Sun, ExternalLink, Ghost, Crown } from 'lucide-react';
-import { MusicDnaData, YearlyEra } from '../types';
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowUpRight, Crown, Disc3, ExternalLink, Ghost, Hourglass } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import ArtistAvatar from './ArtistAvatar';
-import CoverArt from './CoverArt';
+import type { MusicDnaData, YearlyEra } from '../types';
+import { directionFor } from '../utils/i18n';
+import { localizeDaypart, localizeEraLabel } from '../utils/localeText';
 import MethodologyPanel from './MethodologyPanel';
 import SectionNarrative from './SectionNarrative';
-import { localizeDaypart, localizeEraLabel } from '../utils/localeText';
-import { localeFor, pickLanguage } from '../utils/i18n';
+import { StudioMeter, StudioNumber, StudioPhoto, StudioRoom, StudioSpread } from './studio';
+import ArtistFactSheet from './time-memory/ArtistFactSheet';
+import RecordCover from './time-memory/RecordCover';
+import YearRecord from './time-memory/YearRecord';
+import {
+  artistFacts,
+  eraAnthem,
+  loudestMonth,
+  monthsOfYear,
+  nameKey,
+  trackKey,
+  type EraAnthem,
+} from './time-memory/roomFacts';
+import { formatCount } from './time-memory/roomText';
+import { timeCapsuleCopy } from './time-memory/timeCapsuleCopy';
+import './time-memory/timeCapsule.css';
 
 interface TimeCapsuleProps {
   data: MusicDnaData;
@@ -16,268 +29,337 @@ interface TimeCapsuleProps {
 
 interface Capsule {
   era: YearlyEra;
+  anthem: EraAnthem;
   faded: boolean;
   yearsAgo: number;
+  /** Place of the artist of that year in the whole archive today. */
+  rank: number | null;
+}
+
+/** The artist who has fallen furthest opens the room: that is what a capsule is for. */
+function furthestFall(capsules: readonly Capsule[]): Capsule | undefined {
+  return [...capsules].sort((a, b) => (
+    (b.rank ?? Number.MAX_SAFE_INTEGER) - (a.rank ?? Number.MAX_SAFE_INTEGER)
+    || a.era.year - b.era.year
+  ))[0];
 }
 
 export default function TimeCapsule({ data }: TimeCapsuleProps) {
-  const { tc, t, lang, setActiveTab, setSelectedArtistName, setSelectedTrackKey, setTopSubTab } = useApp();
-  const fmtNum = (n: number) => Math.round(n).toLocaleString(localeFor(lang));
+  const {
+    t, lang, setActiveTab, setSelectedArtistName, setSelectedTrackKey, setTopSubTab,
+  } = useApp();
+  const copy = timeCapsuleCopy(lang);
+  const baseId = useId();
+  const tabRefs = useRef(new Map<number, HTMLButtonElement>());
+  const [openYear, setOpenYear] = useState<number | null>(null);
 
   const eras = data.yearly_eras;
-  const currentMaxYear = eras.length > 0 ? Math.max(...eras.map(e => e.year)) : 0;
+  const currentMaxYear = eras.length > 0 ? Math.max(...eras.map(era => era.year)) : 0;
 
   // The 2 highest years are "now" - too recent to be nostalgia. Everything older is capsule material.
-  const recentYears = [...eras]
-    .sort((a, b) => b.year - a.year)
-    .slice(0, 2)
-    .map(e => e.year);
+  const recentYears = useMemo(
+    () => [...eras].sort((a, b) => b.year - a.year).slice(0, 2).map(era => era.year),
+    [eras],
+  );
 
-  const currentTopTen = data.top_artists.slice(0, 10);
+  const capsules = useMemo<Capsule[]>(() => {
+    const topTen = new Set(data.top_artists.slice(0, 10).map(artist => nameKey(artist.name)));
+    return eras
+      .filter(era => !recentYears.includes(era.year))
+      .sort((a, b) => a.year - b.year)
+      .map(era => ({
+        era,
+        anthem: eraAnthem(data, era),
+        faded: !topTen.has(nameKey(era.top_artist)),
+        yearsAgo: currentMaxYear - era.year,
+        rank: artistFacts(data, era.top_artist).rank,
+      }));
+  }, [currentMaxYear, data, eras, recentYears]);
 
-  const capsules: Capsule[] = eras
-    .filter(era => !recentYears.includes(era.year))
-    .sort((a, b) => a.year - b.year)
-    .map(era => ({
-      era,
-      faded: currentTopTen.every(a => a.name.toLowerCase() !== era.top_artist.toLowerCase()),
-      yearsAgo: currentMaxYear - era.year,
-    }));
-
-  const fadedCount = capsules.filter(c => c.faded).length;
+  const fadedCount = capsules.filter(capsule => capsule.faded).length;
   const stillCount = capsules.length - fadedCount;
+  const loudestCapsule = Math.max(0, ...capsules.map(capsule => capsule.era.plays));
   const recentStart = recentYears.length > 0 ? Math.min(...recentYears) : currentMaxYear;
   const recentEnd = recentYears.length > 0 ? Math.max(...recentYears) : currentMaxYear;
+  const open = capsules.find(capsule => capsule.era.year === openYear) ?? furthestFall(capsules);
 
-  const openCapsuleDossier = (capsule: Capsule) => {
-    setSelectedArtistName(capsule.era.top_artist);
-    setSelectedTrackKey(`${capsule.era.top_artist.toLowerCase()}|||${capsule.era.top_track.toLowerCase()}`);
+  const openDossier = (capsule: Capsule) => {
+    const artist = capsule.anthem.artist ?? capsule.era.top_artist;
+    setSelectedArtistName(artist);
+    setSelectedTrackKey(trackKey(artist, capsule.anthem.title));
     setTopSubTab('tracks');
     setActiveTab('top');
   };
 
+  const openAtlas = (artist: string) => {
+    setSelectedArtistName(artist);
+    setActiveTab('artist');
+  };
+
+  const moveAlongRack = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const forward = directionFor(lang) === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    const back = directionFor(lang) === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const last = capsules.length - 1;
+    const target = {
+      [forward]: index === last ? 0 : index + 1,
+      [back]: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    const { year } = capsules[target].era;
+    setOpenYear(year);
+    tabRefs.current.get(year)?.focus();
+  };
+
+  if (!open) {
+    return (
+      <StudioRoom className="tc">
+        <SectionNarrative content={t.deepNarratives.timeCapsule} accent="c2" />
+        <div className="studio-panel tc-empty">
+          <Hourglass aria-hidden="true" />
+          <p className="studio-body">{t.timeCapsule.emptyState}</p>
+        </div>
+      </StudioRoom>
+    );
+  }
+
+  const facts = artistFacts(data, open.era.top_artist);
+  const sleeve = facts.records[0];
+  const months = monthsOfYear(data, open.era.year);
+  const peak = loudestMonth(months);
+  const missing = months.flatMap((plays, month) => (plays === null ? [month] : []));
+  const panelId = `${baseId}-capsule`;
+  const tabId = (year: number) => `${baseId}-year-${year}`;
+
   return (
-    <div className="space-y-8 animate-fade-in">
-      <p className="max-w-3xl text-sm leading-relaxed text-gray-400 font-sans">
-        {t.timeCapsule.subtitle}
-      </p>
+    <StudioRoom className="tc">
+      <div className="tc-open">
+        <p className="studio-body">{t.timeCapsule.subtitle}</p>
+
+        <div className="tc-rack" role="tablist" aria-label={copy.rackLabel}>
+          {capsules.map((capsule, index) => {
+            const { year, top_artist: artist } = capsule.era;
+            const record = data.top_albums.find(album => nameKey(album.artist) === nameKey(artist));
+            const isOpen = capsule === open;
+            return (
+              <button
+                key={year}
+                ref={node => {
+                  if (node) tabRefs.current.set(year, node);
+                  else tabRefs.current.delete(year);
+                }}
+                type="button"
+                role="tab"
+                id={tabId(year)}
+                aria-selected={isOpen}
+                aria-controls={panelId}
+                aria-label={copy.capsuleName(year, artist)}
+                tabIndex={isOpen ? 0 : -1}
+                className="tc-rack__sleeve tm-focus"
+                onClick={() => setOpenYear(year)}
+                onKeyDown={event => moveAlongRack(event, index)}
+              >
+                <RecordCover
+                  artist={artist}
+                  title={record?.title ?? artist}
+                  kind="album"
+                  size={120}
+                  decorative
+                />
+                <span className="tc-rack__year">{year}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div role="tabpanel" id={panelId} aria-labelledby={tabId(open.era.year)} className="tc-panel">
+          <StudioSpread
+            headline={copy.headline({
+              artist: open.era.top_artist,
+              year: open.era.year,
+              rank: open.rank,
+              rankingSize: data.top_artists.length,
+              faded: open.faded,
+            })}
+            media={(
+              <figure className="tc-stage" key={open.era.year}>
+                <div className="tc-stage__art">
+                  <div className="tc-stage__sleeve">
+                    <RecordCover
+                      artist={open.era.top_artist}
+                      title={sleeve?.title ?? open.era.top_artist}
+                      kind="album"
+                      size={400}
+                    />
+                  </div>
+                  <div className="tc-stage__record">
+                    <YearRecord
+                      year={open.era.year}
+                      months={months}
+                      label={copy.recordChart(open.era.year, months)}
+                    />
+                  </div>
+                </div>
+                <figcaption>
+                  {copy.recordCaption(
+                    open.era.year,
+                    peak,
+                    peak === null ? 0 : months[peak] ?? 0,
+                    missing,
+                  )}
+                  {sleeve ? ` ${copy.sleeveIs(sleeve.title)}` : null}
+                </figcaption>
+              </figure>
+            )}
+          >
+            <StudioNumber
+              value={open.era.plays}
+              label={copy.playsThatYear(open.era.year)}
+              unavailable=""
+            />
+            <p className="studio-body">
+              {copy.yearMeaning(open.era.unique_artists, open.era.unique_tracks)}
+            </p>
+          </StudioSpread>
+
+          <StudioSpread
+            headline={copy.artistHeadline(facts.name, facts.oneIn)}
+            mediaSide="start"
+            media={<StudioPhoto key={facts.name} artist={facts.name} ratio="4 / 3" size={900} />}
+          >
+            <ArtistFactSheet facts={facts} />
+            {facts.songs.length > 0 ? (
+              <div className="tc-songs">
+                <h3>{copy.songsTitle(facts.name)}</h3>
+                <ul>
+                  {facts.songs.slice(0, 3).map(song => (
+                    <li key={song.title}>
+                      <RecordCover artist={song.artist} title={song.title} kind="track" size={56} decorative />
+                      <span>
+                        <bdi>{song.title}</bdi>
+                        <small>{copy.songPlays(song.plays)}</small>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <button type="button" className="tm-action" onClick={() => openAtlas(facts.name)}>
+              {copy.openAtlas(facts.name)}
+              <ArrowUpRight aria-hidden="true" className="nova-mirror-rtl" />
+            </button>
+          </StudioSpread>
+        </div>
+      </div>
+
+      <StudioSpread headline={copy.listHeadline(stillCount, capsules.length)}>
+        <p className="studio-body">
+          {t.timeCapsule.statusLine(fadedCount, stillCount, capsules.length)}
+        </p>
+        <ol className="tc-list">
+          {capsules.map(capsule => {
+            const { era, anthem } = capsule;
+            const singer = anthem.artist ?? era.top_artist;
+            const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(`${singer} ${anthem.title}`)}`;
+            const StatusIcon = capsule.faded ? Ghost : Crown;
+
+            return (
+              <li key={era.year} className="tc-row" data-faded={capsule.faded}>
+                <p className="tc-row__year">
+                  {era.year}
+                  <small>{t.timeCapsule.yearsAgo(capsule.yearsAgo)}</small>
+                </p>
+                <div className="tc-row__cover">
+                  <RecordCover artist={singer} title={anthem.title} kind="track" size={96} decorative />
+                </div>
+                <div className="tc-row__names">
+                  <h3 className="studio-name">{era.top_artist}</h3>
+                  <p>
+                    <bdi className="tc-row__song">{anthem.title}</bdi>{' '}
+                    {copy.songBy(anthem.artist)}
+                  </p>
+                  <p className="tc-row__status">
+                    <StatusIcon aria-hidden="true" />
+                    {capsule.faded ? t.timeCapsule.fadedAway : t.timeCapsule.stillInTop}
+                  </p>
+                  <p className="tc-row__era">{localizeEraLabel(era.era_label, lang)}</p>
+                </div>
+                <div className="tc-row__figures">
+                  <StudioMeter
+                    label={t.timeCapsule.playsLabel}
+                    value={era.plays}
+                    max={loudestCapsule}
+                    valueText={formatCount(era.plays, lang)}
+                  />
+                  <dl>
+                    <div>
+                      <dt>{t.timeCapsule.diversityLabel}</dt>
+                      <dd>{era.diversity_index}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.timeCapsule.daypartLabel}</dt>
+                      <dd>{localizeDaypart(era.dominant_daypart, lang)}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div className="tc-row__actions">
+                  <button
+                    type="button"
+                    className="tm-action"
+                    onClick={() => openDossier(capsule)}
+                    aria-label={copy.openDossier(singer, anthem.title)}
+                  >
+                    <Disc3 aria-hidden="true" />
+                    {copy.openDossierShort}
+                  </button>
+                  <a
+                    className="tm-action"
+                    href={spotifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${t.timeCapsule.listenAgain}: ${singer} — ${anthem.title} (${copy.newTab})`}
+                  >
+                    <ExternalLink aria-hidden="true" className="nova-mirror-rtl" />
+                    {t.timeCapsule.listenAgain}
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </StudioSpread>
 
       <SectionNarrative content={t.deepNarratives.timeCapsule} accent="c2" />
 
-      {capsules.length === 0 ? (
-        <div className="glass-panel p-10 rounded-3xl text-center">
-          <Hourglass className="w-8 h-8 mx-auto mb-4 opacity-50" style={{ color: tc.c2 }} />
-          <p className="text-sm text-gray-400 font-mono">{t.timeCapsule.emptyState}</p>
-        </div>
-      ) : (
-        <>
-          {/* Summary strip */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4"
-          >
-            <span className="text-xs font-mono text-gray-400 uppercase tracking-wider">
-              {t.timeCapsule.capsuleCount(fadedCount, capsules.length)}
-            </span>
-            <div className="flex items-center gap-3">
-              <div
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full border font-mono text-xs font-bold"
-                style={{ color: tc.c2, borderColor: `${tc.c2}40`, backgroundColor: `${tc.c2}12` }}
-              >
-                <Ghost className="w-3.5 h-3.5" />
-                <span>{fadedCount}</span>
-                <span className="font-normal opacity-80">{t.timeCapsule.fadedAway}</span>
-              </div>
-              <div
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full border font-mono text-xs font-bold"
-                style={{ color: tc.c1, borderColor: `${tc.c1}40`, backgroundColor: `${tc.c1}12` }}
-              >
-                <Crown className="w-3.5 h-3.5" />
-                <span>{stillCount}</span>
-                <span className="font-normal opacity-80">{t.timeCapsule.stillInTop}</span>
-              </div>
-            </div>
-          </motion.div>
-
-          <div className="text-sm text-gray-300 leading-relaxed">
-            {t.timeCapsule.statusLine(fadedCount, stillCount, capsules.length)}
-          </div>
-
-          {/* Vertical timeline */}
-          <div className="relative pl-8 md:pl-10">
-            {/* Timeline spine */}
-            <div
-              className="absolute left-3 md:left-4 top-2 bottom-2 w-px"
-              style={{ background: `linear-gradient(to bottom, ${tc.c2}60, ${tc.c1}60)` }}
-            />
-
-            <div className="space-y-6">
-              {capsules.map((cap, idx) => {
-                const accent = cap.faded ? tc.c2 : tc.c1;
-                const spotifyUrl =
-                  'https://open.spotify.com/search/' +
-                  encodeURIComponent(cap.era.top_artist + ' ' + cap.era.top_track);
-
-                return (
-                  <motion.div
-                    key={cap.era.year}
-                    initial={{ opacity: 0, x: -24 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.5, delay: idx * 0.08, ease: 'easeOut' }}
-                    className="relative"
-                  >
-                    {/* Timeline node */}
-                    <div
-                      className="absolute -left-8 md:-left-10 top-7 w-3 h-3 rounded-full border-2 -translate-x-1/2 ml-3 md:ml-4"
-                      style={{ borderColor: accent, backgroundColor: `${accent}30`, boxShadow: `0 0 10px ${accent}80` }}
-                    />
-
-                    <article
-                      className="glass-panel p-6 rounded-3xl transition-all hover:scale-[1.01] hover:border-white/20"
-                      style={{ borderColor: `${accent}25` }}
-                    >
-                      <div className="flex flex-col md:flex-row md:items-center gap-5">
-                        {/* Year badge + avatar */}
-                        <div className="flex items-center gap-4 shrink-0">
-                          <div
-                            className="px-3 py-2 rounded-xl border font-mono font-black text-lg leading-none"
-                            style={{ color: accent, borderColor: `${accent}40`, backgroundColor: `${accent}10` }}
-                          >
-                            {cap.era.year}
-                          </div>
-                          <ArtistAvatar name={cap.era.top_artist} size={44} />
-                        </div>
-
-                        {/* Era identity */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <h3 className="text-base font-bold font-mono uppercase tracking-wider text-white truncate">
-                              {localizeEraLabel(cap.era.era_label, lang)}
-                            </h3>
-                            <span
-                              className="px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase tracking-wider shrink-0"
-                              style={{ color: accent, borderColor: `${accent}40`, backgroundColor: `${accent}12` }}
-                            >
-                              {cap.faded ? t.timeCapsule.fadedAway : t.timeCapsule.stillInTop}
-                            </span>
-                          </div>
-                          <p className="text-[10px] font-mono text-gray-500 uppercase tracking-wider mb-2">
-                            {t.timeCapsule.yearsAgo(cap.yearsAgo)}
-                          </p>
-                          <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs">
-                            <span className="text-gray-400">
-                              <span className="font-mono text-gray-500 uppercase text-[10px] mr-1.5">{t.timeCapsule.flagshipLabel}</span>
-                              <span className="font-bold text-white">{cap.era.top_artist}</span>
-                            </span>
-                            <span className="text-gray-400 truncate max-w-full inline-flex items-center gap-1.5">
-                              <span className="font-mono text-gray-500 uppercase text-[10px] mr-0.5">{t.timeCapsule.anthemLabel}</span>
-                              <CoverArt artist={cap.era.top_artist} title={cap.era.top_track} kind="track" size={20} />
-                              <span className="font-bold" style={{ color: accent }}>{cap.era.top_track}</span>
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex shrink-0 flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openCapsuleDossier(cap)}
-                            aria-label={pickLanguage(lang, {
-                              en: `Open ${cap.era.top_artist} — ${cap.era.top_track} in All-Time Top`,
-                              es: `Abrir ${cap.era.top_artist} — ${cap.era.top_track} en Top Histórico`,
-                              he: `פתיחת ${cap.era.top_artist} — ${cap.era.top_track} בדירוג של כל הזמנים`,
-                            })}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-all hover:scale-105"
-                            style={{ color: accent, borderColor: `${accent}50`, backgroundColor: `${accent}10` }}
-                          >
-                            <Crown className="w-3.5 h-3.5" />
-                            {pickLanguage(lang, { en: 'Open dossier', es: 'Abrir expediente', he: 'פתיחת התיק' })}
-                          </button>
-                          <a
-                            href={spotifyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${t.timeCapsule.listenAgain}: ${cap.era.top_artist} — ${cap.era.top_track} (${pickLanguage(lang, { en: 'opens in a new tab', es: 'abre en una pestaña nueva', he: 'נפתח בכרטיסייה חדשה' })})`}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-all hover:scale-105"
-                            style={{ color: accent, borderColor: `${accent}50`, backgroundColor: `${accent}10` }}
-                          >
-                            <Music className="w-3.5 h-3.5" />
-                            {t.timeCapsule.listenAgain}
-                            <ExternalLink className="nova-mirror-rtl w-3 h-3 opacity-70" />
-                          </a>
-                        </div>
-                      </div>
-
-                      {/* Stats row */}
-                      <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Disc3 className="w-4 h-4 shrink-0" style={{ color: tc.c1 }} />
-                          <div className="min-w-0">
-                            <span className="block text-[9px] font-mono text-gray-500 uppercase tracking-wider truncate">
-                              {t.timeCapsule.playsLabel}
-                            </span>
-                            <span className="text-sm font-mono font-bold text-white">{fmtNum(cap.era.plays)}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <BarChart2 className="w-4 h-4 shrink-0" style={{ color: tc.c2 }} />
-                          <div className="min-w-0">
-                            <span className="block text-[9px] font-mono text-gray-500 uppercase tracking-wider truncate">
-                              {t.timeCapsule.diversityLabel}
-                            </span>
-                            <span className="text-sm font-mono font-bold text-white">{cap.era.diversity_index}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Sun className="w-4 h-4 shrink-0" style={{ color: tc.c3 }} />
-                          <div className="min-w-0">
-                            <span className="block text-[9px] font-mono text-gray-500 uppercase tracking-wider truncate">
-                              {t.timeCapsule.daypartLabel}
-                            </span>
-                            <span className="text-sm font-mono font-bold text-white truncate block">
-                              {localizeDaypart(cap.era.dominant_daypart, lang)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-
-          <MethodologyPanel
-            eyebrow={t.timeCapsule.methodEyebrow}
-            title={t.timeCapsule.methodTitle}
-            subtitle={t.timeCapsule.methodSubtitle}
-            accent="c2"
-            stats={[
-              {
-                label: t.timeCapsule.methodStats.closedEras,
-                value: fmtNum(capsules.length),
-                note: t.timeCapsule.methodStats.closedErasNote,
-              },
-              {
-                label: t.timeCapsule.methodStats.recentWindow,
-                value: t.timeCapsule.methodStats.recentWindowValue(recentStart, recentEnd),
-                note: t.timeCapsule.methodStats.recentWindowNote,
-              },
-              {
-                label: t.timeCapsule.methodStats.matchRule,
-                value: t.timeCapsule.methodStats.matchRuleValue,
-              },
-              {
-                label: t.timeCapsule.methodStats.confidence,
-                value: t.timeCapsule.methodStats.confidenceValue,
-              },
-            ]}
-            points={t.timeCapsule.methodPoints}
-          />
-        </>
-      )}
-    </div>
+      <MethodologyPanel
+        eyebrow={t.timeCapsule.methodEyebrow}
+        title={t.timeCapsule.methodTitle}
+        subtitle={t.timeCapsule.methodSubtitle}
+        accent="c2"
+        stats={[
+          {
+            label: t.timeCapsule.methodStats.closedEras,
+            value: formatCount(capsules.length, lang),
+            note: t.timeCapsule.methodStats.closedErasNote,
+          },
+          {
+            label: t.timeCapsule.methodStats.recentWindow,
+            value: t.timeCapsule.methodStats.recentWindowValue(recentStart, recentEnd),
+            note: t.timeCapsule.methodStats.recentWindowNote,
+          },
+          {
+            label: t.timeCapsule.methodStats.matchRule,
+            value: t.timeCapsule.methodStats.matchRuleValue,
+          },
+          {
+            label: t.timeCapsule.methodStats.confidence,
+            value: t.timeCapsule.methodStats.confidenceValue,
+          },
+        ]}
+        points={t.timeCapsule.methodPoints}
+      />
+    </StudioRoom>
   );
 }
