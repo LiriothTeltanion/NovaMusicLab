@@ -254,7 +254,13 @@ export default function DynamicMuseumBackground({
           </filter>
         </defs>
 
-        <g className="dynamic-museum-waves" filter={`url(#${glowId})`}>
+        {/* The Gaussian glow repaints the whole group every frame while the
+            waves move; expressive mode keeps it, calm/static keep the same
+            artwork without that per-frame filter cost. */}
+        <g
+          className="dynamic-museum-waves"
+          filter={motionMode === 'expressive' ? `url(#${glowId})` : undefined}
+        >
           {visibleWaves.map((path, index) => (
             <path
               key={path}
@@ -285,7 +291,10 @@ export default function DynamicMuseumBackground({
           ))}
         </g>
 
-        <g className="dynamic-museum-rings" filter={`url(#${glowId})`}>
+        <g
+          className="dynamic-museum-rings"
+          filter={motionMode === 'expressive' ? `url(#${glowId})` : undefined}
+        >
           {visibleRings.map(ring => (
             <circle
               key={ring.id}
