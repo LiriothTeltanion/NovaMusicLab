@@ -51,7 +51,7 @@
   font-size: clamp(2.3rem, 4.6vw, 4.4rem); text-wrap: balance; color: var(--type-ink-strong, var(--fg)); text-shadow: 0 0 1.2em var(--bg);
 }
 .np-opening__words p { max-width: 30rem; margin-block-start: 0.9rem; font-size: 1.0625rem; line-height: 1.55; color: color-mix(in srgb, var(--fg) 88%, transparent); text-shadow: 0 0 0.8em var(--bg), 0 0 0.3em var(--bg); }
-.np-opening__controls { margin-block-start: auto; display: grid; gap: 1rem; }
+.np-opening__controls { margin-block-start: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 
 .np-hour { display: flex; align-items: center; gap: 1rem; }
 .np-hour p { max-width: 22rem; font-size: 1rem; line-height: 1.5; text-shadow: 0 0 0.8em var(--bg), 0 0 0.3em var(--bg); }
@@ -124,6 +124,11 @@
 @media (max-width: 1123px) {
   .np-act { padding-block: 46svh 0; }
   .np-page { width: 100%; border-inline: 0; border-block-start: 1px solid var(--np-edge); }
+}
+/* Twelve years side by side need more room than a phone has. */
+@media (max-width: 639px) {
+  .np-years { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .np-years button { min-width: 0; min-height: 2.75rem; padding-block-end: 0; place-items: center; }
 }
 
 /* The same city as vectors: shown until the live one is ready, and for good without a graphics engine. */
