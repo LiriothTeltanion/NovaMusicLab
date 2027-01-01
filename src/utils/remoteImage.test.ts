@@ -16,6 +16,26 @@ describe('optimizeRemoteImageUrl', () => {
     )).toContain('/330px-photo.jpg');
   });
 
+  it('right-sizes a Wikimedia original instead of downloading it for an avatar', () => {
+    // Regression: this portrait is 7.59 MiB at full resolution and was
+    // requested unchanged for a 32px avatar; the 330px sibling is ~19 KiB.
+    expect(optimizeRemoteImageUrl(
+      'https://upload.wikimedia.org/wikipedia/commons/4/44/Primal_Fear_Rockharz_2018_33_%28cropped%29.jpg',
+      32,
+    )).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Primal_Fear_Rockharz_2018_33_%28cropped%29.jpg/330px-Primal_Fear_Rockharz_2018_33_%28cropped%29.jpg',
+    );
+    expect(optimizeRemoteImageUrl(
+      'https://upload.wikimedia.org/wikipedia/commons/4/44/Primal_Fear_Rockharz_2018_33_%28cropped%29.jpg',
+      640,
+    )).toContain('/960px-');
+  });
+
+  it('leaves Wikimedia formats with different thumbnail naming untouched', () => {
+    const svg = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Example.svg';
+    expect(optimizeRemoteImageUrl(svg, 32)).toBe(svg);
+  });
+
   it('uses the compact Cover Art Archive sibling for museum cards', () => {
     expect(optimizeRemoteImageUrl(
       'https://coverartarchive.org/release/example/front-500',
