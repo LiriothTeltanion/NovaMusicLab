@@ -36,13 +36,17 @@ describe('analog studio kit', () => {
 
   it('names a spread after its headline and places the picture on the chosen side', () => {
     renderInRoom(
-      <StudioSpread headline="2021 was the loudest year" media={<p>Picture</p>} mediaSide="start">
+      <StudioSpread headline="2021 was the loudest year" media={<p>Picture</p>} mediaSide="start" mediaFirst>
         <p>Why</p>
       </StudioSpread>,
     );
 
     const spread = screen.getByRole('region', { name: '2021 was the loudest year' });
-    expect(spread).toHaveClass('studio-spread--split', 'studio-spread--media-start');
+    expect(spread).toHaveClass(
+      'studio-spread--split',
+      'studio-spread--media-start',
+      'studio-spread--media-first',
+    );
     expect(spread).not.toHaveClass('studio-panel');
     expect(screen.getByTestId('room')).toHaveClass('studio');
   });

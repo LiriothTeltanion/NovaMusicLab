@@ -10,6 +10,8 @@ interface StudioSpreadProps {
   media?: ReactNode;
   /** Side of the picture on wide rooms. Alternate it between spreads. */
   mediaSide?: 'start' | 'end';
+  /** Shows the picture above the text on a phone. For the first spread of a room. */
+  mediaFirst?: boolean;
   /** Puts the whole spread behind blue glass. Keep it under half of a room. */
   panel?: boolean;
   headingLevel?: 2 | 3;
@@ -22,6 +24,7 @@ export default function StudioSpread({
   children,
   media,
   mediaSide = 'end',
+  mediaFirst = false,
   panel = false,
   headingLevel = 2,
   className = '',
@@ -32,6 +35,7 @@ export default function StudioSpread({
     'studio-spread',
     media ? 'studio-spread--split' : '',
     media && mediaSide === 'start' ? 'studio-spread--media-start' : '',
+    media && mediaFirst ? 'studio-spread--media-first' : '',
     panel ? 'studio-panel' : '',
     className,
   ].filter(Boolean).join(' ');
