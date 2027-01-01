@@ -44,6 +44,23 @@ export function optimizeRemoteImageUrl(url: string, renderedSize: number): strin
     return url.replace(/\/\d+px-([^/?]+)(\?.*)?$/, `/${wikimediaWidth}px-$1$2`);
   }
 
+  // A bundled Wikimedia original (no /thumb/ segment) is the full-resolution
+  // file: one 7.59 MiB portrait was being downloaded for a 32px avatar.
+  // Wikimedia serves a right-sized sibling under /thumb/ for raster files;
+  // other formats keep the original because their thumbnail naming differs,
+  // and components already fall back to the original if a sibling fails.
+  if (
+    host === 'upload.wikimedia.org'
+    && /^\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(?:jpe?g|png|gif|webp)$/i.test(parsed.pathname)
+  ) {
+    const wikimediaWidth = imageWidthFor(renderedSize, WIKIMEDIA_WIDTH_BUCKETS);
+    const fileName = parsed.pathname.split('/').pop() ?? '';
+    return `${parsed.origin}${parsed.pathname.replace(
+      '/wikipedia/commons/',
+      '/wikipedia/commons/thumb/',
+    )}/${wikimediaWidth}px-${fileName}`;
+  }
+
   if (
     host === 'commons.wikimedia.org'
     && parsed.pathname.startsWith('/wiki/Special:FilePath/')
