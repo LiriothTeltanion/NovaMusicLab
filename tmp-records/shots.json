@@ -1,0 +1,6 @@
+[
+ {"name": "before_artist_en", "path": "/artist-identity", "lang": "en", "full": true},
+ {"name": "before_artist_phone_es", "path": "/artist-identity", "lang": "es", "w": 390, "h": 844, "mobile": true, "scale": 1, "full": true},
+ {"name": "before_obsessions_en", "path": "/obsessions", "lang": "en", "full": true},
+ {"name": "before_obsessions_phone_es", "path": "/obsessions", "lang": "es", "w": 390, "h": 844, "mobile": true, "scale": 1, "full": true}
+]

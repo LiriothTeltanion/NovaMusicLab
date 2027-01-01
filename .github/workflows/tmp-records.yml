@@ -1,0 +1,63 @@
+# Temporary: fast checks and pictures for reviewing the records rooms.
+# Removed before this branch is handed over.
+name: Temporary records checks
+
+on:
+  push:
+    branches: [feat/records-and-bands]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tmp-records
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: npx tsc -b
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx oxlint
+      - name: Targeted tests
+        if: ${{ !cancelled() }}
+        run: npx vitest run $(cat tmp-records/tests.txt)
+
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - run: npx playwright install --with-deps chromium
+      - name: Take the pictures
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          for i in {1..40}; do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          node tmp-records/pictures.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: tmp-records/out
+          retention-days: 3
