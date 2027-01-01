@@ -1,0 +1,80 @@
+[
+ {
+  "name": "kit-es-desktop",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=es&theme=cyber",
+  "width": 1440,
+  "height": 900,
+  "scale": 1,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "es",
+   "nml_theme": "cyber"
+  }
+ },
+ {
+  "name": "kit-es-phone",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=es&theme=cyber",
+  "width": 390,
+  "height": 844,
+  "scale": 2,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "es",
+   "nml_theme": "cyber"
+  }
+ },
+ {
+  "name": "kit-he-desktop",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=he&theme=cyber",
+  "width": 1440,
+  "height": 900,
+  "scale": 1,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "he",
+   "nml_theme": "cyber"
+  }
+ },
+ {
+  "name": "kit-he-phone",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=he&theme=cyber",
+  "width": 390,
+  "height": 844,
+  "scale": 1,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "he",
+   "nml_theme": "cyber"
+  }
+ },
+ {
+  "name": "kit-en-light",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=en&theme=daylight",
+  "width": 1440,
+  "height": 900,
+  "scale": 1,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "en",
+   "nml_theme": "daylight"
+  }
+ },
+ {
+  "name": "kit-es-light-phone",
+  "url": "http://127.0.0.1:5173/tmp-captures/kit.html?lang=es&theme=daylight",
+  "width": 390,
+  "height": 844,
+  "scale": 1,
+  "full": true,
+  "wait": ".studio",
+  "storage": {
+   "nml_lang": "es",
+   "nml_theme": "daylight"
+  }
+ }
+]
