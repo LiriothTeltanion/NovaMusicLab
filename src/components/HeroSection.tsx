@@ -944,7 +944,7 @@ export default function HeroSection({
                       data-testid={'source-segment-' + segment.id}
                       aria-hidden="true"
                       style={{
-                        width: segment.sharePct + '%',
+                        width: segment.barWidthPct + '%',
                         background: 'linear-gradient(to right, ' + visual.from + ', ' + visual.to + ')',
                         boxShadow: '0 0 8px ' + visual.from,
                       }}
