@@ -1,12 +1,45 @@
 /* Temporary: takes the pictures used to review the rooms side by side. */
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const out = 'tmp-captures/out';
 fs.mkdirSync(out, { recursive: true });
 const shots = JSON.parse(fs.readFileSync('tmp-captures/shots.json', 'utf8'));
 const browser = await chromium.launch();
 const log = [];
+
+/** Runs in the page: the numbers a reviewer needs when the pictures cannot be opened. */
+function measure() {
+  const width = window.innerWidth;
+  const root = document.querySelector('main') ?? document.body;
+  const shown = [...root.querySelectorAll('*')].filter(node => node.childNodes.length && [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim()));
+  const small = new Map();
+  let outside = 0;
+  let clipped = 0;
+  const samples = [];
+  for (const node of shown) {
+    const box = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    if (!box.width || !box.height || style.visibility === 'hidden' || node.closest('.sr-only, [aria-hidden="true"]')) continue;
+    const size = parseFloat(style.fontSize);
+    if (size < 12) small.set(size, (small.get(size) ?? 0) + 1);
+    if (box.left < -1 || box.right > width + 1) { outside += 1; if (samples.length < 4) samples.push(`out ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
+    if (style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) { clipped += 1; if (samples.length < 4) samples.push(`cut ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
+  }
+  const stage = document.querySelector('[data-testid="neopolis-stage"]');
+  const heading = root.querySelector('h3')?.getBoundingClientRect();
+  return {
+    page: [document.documentElement.scrollWidth, width, document.documentElement.scrollHeight],
+    overflow: document.documentElement.scrollWidth > width + 1,
+    small: [...small], outside, clipped, samples,
+    live: stage?.dataset.live ?? null,
+    names: stage ? [...stage.querySelectorAll('.np-name')].filter(node => node.style.visibility !== 'hidden').length : null,
+    heading: heading ? [Math.round(heading.left), Math.round(heading.top), Math.round(heading.width), Math.round(heading.height)] : null,
+    photos: [...document.images].filter(image => image.complete && image.naturalWidth === 0).length,
+  };
+}
+
 for (const shot of shots) {
   const context = await browser.newContext({
     viewport: { width: shot.width, height: shot.height },
@@ -34,8 +67,30 @@ for (const shot of shots) {
       await page.waitForTimeout(1200);
     }
     await page.screenshot({ path: `${out}/${shot.name}.jpg`, type: 'jpeg', quality: 82, fullPage: Boolean(shot.full) });
-    const size = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth, document.documentElement.scrollHeight]);
-    log.push({ name: shot.name, size, overflow: size[0] > size[1] + 1, errors });
+    const facts = await page.evaluate(measure);
+    const stage = page.locator('[data-testid="neopolis-stage"]');
+    if (await stage.count()) {
+      const shotOfStage = (await page.screenshot({ type: 'jpeg', quality: 80 })).toString('base64');
+      facts.tones = await page.evaluate(async source => {
+        const image = new Image();
+        image.src = `data:image/jpeg;base64,${source}`;
+        await image.decode();
+        const copy = document.createElement('canvas');
+        copy.width = 96; copy.height = 60;
+        const ink = copy.getContext('2d');
+        ink.drawImage(image, 0, 0, 96, 60);
+        const { data } = ink.getImageData(0, 0, 96, 60);
+        const tones = new Set();
+        const bands = [0, 0, 0];
+        for (let i = 0; i < data.length; i += 4) {
+          tones.add((data[i] >> 4) * 256 + (data[i + 1] >> 4) * 16 + (data[i + 2] >> 4));
+          bands[Math.floor(i / data.length * 3)] += (data[i] + data[i + 1] + data[i + 2]) / 3;
+        }
+        return { different: tones.size, brightness: bands.map(value => Math.round(value / (data.length / 12))) };
+      }, shotOfStage);
+    }
+    const axe = shot.axe ? await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze() : { violations: [] };
+    log.push({ name: shot.name, ...facts, axe: axe.violations.map(item => `${item.id} x${item.nodes.length} ${item.nodes[0].target.join(' ').slice(0, 80)}`), errors });
   } catch (error) {
     log.push({ name: shot.name, failed: String(error).slice(0, 300), errors });
   }
@@ -43,4 +98,4 @@ for (const shot of shots) {
 }
 await browser.close();
 fs.writeFileSync(`${out}/log.json`, JSON.stringify(log, null, 1));
-console.log(JSON.stringify(log, null, 1));
+for (const entry of log) console.log(`::notice title=${entry.name}::${JSON.stringify(entry).replace(/%/g, '%25').slice(0, 3500)}`);
