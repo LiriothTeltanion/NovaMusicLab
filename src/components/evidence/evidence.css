@@ -1,0 +1,396 @@
+/* ── Evidence rooms ───────────────────────────────────────────────────────────
+ * Sources, museums, platforms, quality, statistics and share. Materials come
+ * from the shared studio kit; this sheet only names the few extra ones these
+ * rooms need, in the block below, so a change of look stays in one place. */
+.ev-room {
+  --ev-lead: var(--studio-lead);
+  --ev-accent: var(--studio-accent);
+  --ev-ink: var(--type-ink-strong);
+  --ev-ink-muted: var(--type-ink-muted);
+  --ev-rule: color-mix(in srgb, var(--fg) 14%, transparent);
+  --ev-rule-strong: color-mix(in srgb, var(--fg) 26%, transparent);
+  --ev-steel-hi: var(--studio-steel-hi);
+  --ev-steel: var(--studio-steel);
+  --ev-steel-lo: var(--studio-steel-lo);
+  --ev-vinyl: var(--studio-vinyl);
+  --ev-ease: var(--motion-ease);
+  color: var(--ev-ink);
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+/* Supporting spreads speak a step lower than the one that opens the room. */
+.ev-room .ev-quiet .studio-headline,
+.ev-room .ev-title {
+  font-size: clamp(1.4rem, 1.1rem + 1.35vw, 2.35rem);
+  line-height: 1.12;
+}
+
+.ev-title {
+  margin: 0;
+  color: var(--ev-ink);
+  font-family: var(--font-feature, var(--font-display));
+  font-weight: 700;
+  letter-spacing: var(--type-tracking-title);
+  text-wrap: balance;
+}
+
+.ev-note {
+  max-inline-size: 72ch;
+  margin: 0;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+:root[lang='he'] .ev-room :where(.studio-headline, .studio-name, .studio-number__value, .ev-title) {
+  letter-spacing: normal;
+}
+
+:root[lang='he'] .ev-room :where(.studio-headline, .ev-title) {
+  line-height: 1.2;
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+.ev-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(1rem, 0.8rem + 0.8vw, 1.75rem);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────────── */
+.ev-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--ev-rule-strong);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color var(--motion-feedback) ease, background-color var(--motion-feedback) ease;
+}
+
+.ev-button:hover {
+  border-color: var(--ev-lead);
+  background: color-mix(in srgb, var(--ev-lead) 12%, transparent);
+}
+
+.ev-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.ev-button--lead {
+  border-color: var(--ev-lead);
+  background: color-mix(in srgb, var(--ev-lead) 18%, transparent);
+}
+
+.ev-room :where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ev-lead);
+  outline-offset: 3px;
+}
+
+.ev-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ev-lead) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.ev-link:hover {
+  text-decoration-color: var(--ev-lead);
+  text-decoration-thickness: 2px;
+}
+
+/* ── Level bar ────────────────────────────────────────────────────────────── */
+.ev-level {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+.ev-level__fill {
+  display: block;
+}
+
+/* The lights come on because a dark cover slides off them: only a transform
+   moves, and the segments never stretch. */
+.ev-level::after {
+  position: absolute;
+  inset: 0;
+  background: var(--studio-well);
+  content: '';
+  transform: translateX(101%);
+  transition: transform 1100ms var(--ev-ease);
+}
+
+:root[dir='rtl'] .ev-level::after {
+  transform: translateX(-101%);
+}
+
+:root[dir] [data-arrived='false'] .ev-level::after,
+:root [data-arrived='false'] .ev-level::after {
+  transform: none;
+}
+
+/* ── Vinyl ────────────────────────────────────────────────────────────────── */
+.ev-disc {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 24deg, transparent 0 8%, rgb(205 232 255 / 0.2) 12%, transparent 18% 56%, rgb(205 232 255 / 0.13) 61%, transparent 68%),
+    repeating-radial-gradient(circle, var(--studio-vinyl) 0 2px, var(--studio-vinyl-ridge) 2px 2.75px);
+  box-shadow: inset 0 0 0 1px rgb(170 220 255 / 0.22), 0 18px 44px rgb(2 6 23 / 0.46);
+}
+
+/* ── Cover that fills its box ─────────────────────────────────────────────── */
+.ev-tile {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 0.3rem;
+  background: linear-gradient(150deg, hsl(var(--ev-hue) 72% 30%), hsl(calc(var(--ev-hue) + 18) 78% 15%));
+  box-shadow: 0 10px 26px rgb(2 6 23 / 0.38);
+}
+
+/* The thin light on a cardboard edge. */
+.ev-tile::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(214 236 255 / 0.2), inset 0 1px 0 rgb(214 236 255 / 0.34);
+  content: '';
+  pointer-events: none;
+}
+
+.ev-tile__type {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 0.25rem;
+  padding: 8%;
+  overflow: hidden;
+  color: #f2f8ff;
+  font-family: var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.ev-tile__type::before {
+  font-size: clamp(0.75rem, 15cqi, 2.5rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  content: attr(data-title);
+  unicode-bidi: plaintext;
+}
+
+.ev-tile__type::after {
+  font-size: clamp(0.75rem, 7cqi, 1.1rem);
+  font-weight: 500;
+  line-height: 1.2;
+  content: attr(data-artist);
+  unicode-bidi: plaintext;
+}
+
+.ev-tile__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.ev-tile__image.is-loaded {
+  opacity: 1;
+}
+
+/* ── Artist without a credited photo ──────────────────────────────────────── */
+.ev-stand-in {
+  position: relative;
+  inline-size: min(100%, 30rem);
+  margin-block-end: 1rem;
+}
+
+.ev-stand-in__face {
+  position: absolute;
+  inset-block-end: -1rem;
+  inset-inline-start: 1.25rem;
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--bg), 0 10px 26px rgb(2 6 23 / 0.5);
+}
+
+/* ── Liner notes ──────────────────────────────────────────────────────────── */
+.ev-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.ev-notes__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.42fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--ev-rule);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.ev-notes__row dt {
+  color: var(--ev-ink-muted);
+}
+
+.ev-notes__row dd {
+  margin: 0;
+  color: var(--ev-ink);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.ev-notes__count {
+  color: var(--ev-ink-muted);
+  font-weight: 450;
+}
+
+/* ── Wall of records ──────────────────────────────────────────────────────── */
+.ev-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.6rem, 0.4rem + 0.8vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-wall > :first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+@container nova-room (min-width: 56rem) {
+  .ev-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ── Exact figures ────────────────────────────────────────────────────────── */
+.ev-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(1rem, 2vw, 2rem);
+  margin: 0;
+}
+
+.ev-figures > div {
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.ev-figures dt {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ev-figures dd {
+  margin: 0;
+}
+
+.ev-figures__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.ev-figures__note {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@container nova-room (min-width: 56rem) {
+  .ev-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ev-table {
+  overflow-x: auto;
+  border-block: 1px solid var(--ev-rule-strong);
+}
+
+.ev-table table {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.ev-table :where(th, td) {
+  padding: 0.8rem 0.9rem;
+  border-block-end: 1px solid var(--ev-rule);
+  text-align: start;
+}
+
+.ev-table tbody tr:last-child :where(th, td) {
+  border-block-end: 0;
+}
+
+.ev-table thead th {
+  color: var(--ev-ink);
+  font-weight: 650;
+}
+
+.ev-table tbody th {
+  font-weight: 600;
+}
+
+.ev-table td {
+  color: var(--ev-ink-muted);
+}
+
+/* ── Nothing here outlives a still museum ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ev-room *,
+  .ev-room *::before,
+  .ev-room *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+[data-motion='static'] .ev-room *,
+[data-motion='static'] .ev-room *::before,
+[data-motion='static'] .ev-room *::after {
+  animation: none !important;
+  transition: none !important;
+}
