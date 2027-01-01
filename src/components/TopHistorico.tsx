@@ -33,7 +33,9 @@ import { localizeGenreName } from '../utils/localizedDatasetText';
 import { externalUrlProvider, isBandcampSearchUrl, toSafeExternalUrl } from '../utils/externalUrl';
 import { buildArtistMediaProfile, getCuratedArtistMedia } from '../utils/mediaLinks';
 import { getArtistBandMembers, getOfflineArtistKnowledge } from '../utils/offlineArtistKnowledge';
+import { resolveArchiveStanding } from '../utils/artistBiography';
 import ArtistBiography from './ArtistBiography';
+import { profileForVisitors } from './top-room/publicProfile';
 import memberEnrichment from '../data/member_enrichment.json';
 
 const MEMBER_ENRICHMENT = memberEnrichment as Record<string, { name: string; photo?: string; birthDate?: string; age?: number | null; links?: Record<string, string> }>;
@@ -654,6 +656,13 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     return () => { active = false; };
   }, []);
   const { tc, t, lang } = useApp();
+  // The curated profiles tell the flagship archive's story. Any other archive
+  // gets what is public about the artist and none of those sentences.
+  const isFlagshipNarrative = data.narrative_scope === 'flagship';
+  const profileOf = useCallback((artistName: string) => {
+    const profile = enrichment?.getArtistEnrichment(artistName);
+    return profile && !isFlagshipNarrative ? profileForVisitors(profile) : profile;
+  }, [enrichment, isFlagshipNarrative]);
   const chartAnimation = useChartAnimation();
   const {
     selectedArtistName: globalArtist, setSelectedArtistName,
@@ -850,13 +859,13 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
 
   const albumRowMoods = useMemo(() =>
     new Map(data.top_albums.map((album, index) => {
-      const profile = enrichment?.getArtistEnrichment(album.artist);
+      const profile = profileOf(album.artist);
       return [
         albumKey(album.artist, album.title),
         buildAlbumRowMood(album, index, profile, getAlbumEnrichment(profile, album.title)),
       ];
     })),
-    [buildAlbumRowMood, data.top_albums, enrichment]);
+    [buildAlbumRowMood, data.top_albums, profileOf]);
 
   const albumRanks = useMemo(() =>
     new Map(data.top_albums.map((album, index) => [albumKey(album.artist, album.title), index + 1])),
@@ -903,8 +912,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [artistLookup, selectedTrack]);
 
   const selectedTrackProfile = useMemo(() =>
-    selectedTrack ? enrichment?.getArtistEnrichment(selectedTrack.artist) : undefined,
-    [selectedTrack, enrichment]);
+    selectedTrack ? profileOf(selectedTrack.artist) : undefined,
+    [selectedTrack, profileOf]);
 
   const selectedTrackArtistTracks = useMemo(() =>
     selectedTrack ? getArtistArchiveTracks(data, selectedTrack.artist, selectedTrackProfile) : [],
@@ -992,8 +1001,8 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [filteredAlbums, selectedAlbumKey]);
 
   const selectedAlbumProfile = useMemo(() =>
-    selectedAlbum ? enrichment?.getArtistEnrichment(selectedAlbum.artist) : undefined,
-    [selectedAlbum, enrichment]);
+    selectedAlbum ? profileOf(selectedAlbum.artist) : undefined,
+    [selectedAlbum, profileOf]);
 
   const selectedAlbumMeta = useMemo(() =>
     selectedAlbum ? getAlbumEnrichment(selectedAlbumProfile, selectedAlbum.title) : undefined,
@@ -1066,8 +1075,14 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     [filteredArtists, selectedArtistName]);
 
   const selectedProfile = useMemo(() =>
-    selectedArtist ? enrichment?.getArtistEnrichment(selectedArtist.name) : undefined,
-    [selectedArtist, enrichment]);
+    selectedArtist ? profileOf(selectedArtist.name) : undefined,
+    [selectedArtist, profileOf]);
+
+  // Rank and plays come from the archive on screen, never from the knowledge
+  // base, which only knows the flagship's.
+  const selectedArchiveStanding = useMemo(() =>
+    selectedArtist ? resolveArchiveStanding(data.top_artists, selectedArtist.name) : null,
+    [data.top_artists, selectedArtist]);
 
   const selectedKnowledge = useMemo(() =>
     selectedArtist ? getOfflineArtistKnowledge(selectedArtist.name) : undefined,
@@ -1129,13 +1144,14 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
 
     const wd = selectedKnowledge.wikidata;
     const curated = selectedKnowledge.curated;
+    const curatedStory = isFlagshipNarrative ? curated : undefined;
     const mb = selectedKnowledge.musicbrainz;
-    const description = curated
+    const description = curatedStory
       ? artistCopy.curatedKnowledgeSummary(
-        curated.sourceName,
-        curated.origin,
-        curated.description,
-        curated.background,
+        curatedStory.sourceName,
+        curatedStory.origin,
+        curatedStory.description,
+        curatedStory.background,
       )
       : wd?.description
         ? artistCopy.wikidataKnowledgeSummary(wd.id, wd.description)
@@ -1144,7 +1160,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
           : artistCopy.noProfileBody;
     const facts = [
       curated?.origin ?? wd?.formationPlaces?.[0] ?? mb?.beginArea,
-      curated?.country ?? wd?.countries?.[0] ?? mb?.area ?? selectedKnowledge.archive.country,
+      curated?.country ?? wd?.countries?.[0] ?? mb?.area ?? selectedArtist?.country,
       wd?.genres?.length ? fmtList(wd.genres, 5) : '',
       wd?.recordLabels?.length ? fmtList(wd.recordLabels, 3) : '',
       wd?.occupations?.length ? fmtList(wd.occupations, 3) : '',
@@ -1177,7 +1193,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
     const links = uniqueSafeLinks.filter(url => !isBandcampSearchUrl(url) || !hasDirectBandcampLink);
 
     return { description, facts, members, links };
-  }, [artistCopy, fmtList, selectedKnowledge]);
+  }, [artistCopy, fmtList, isFlagshipNarrative, selectedArtist, selectedKnowledge]);
 
   const selectedListeningPath = (() => {
     if (!selectedArtist) return [];
@@ -1721,7 +1737,9 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed mt-2">{album.description[lang]}</p>
+          {album.description[lang] && (
+            <p className="text-xs text-gray-400 leading-relaxed mt-2">{album.description[lang]}</p>
+          )}
           {archivedAlbum && (
             <p className="mt-3 text-[10px] font-mono font-black uppercase tracking-widest" style={{ color }}>
               {artistCopy.openAlbumDossier}
@@ -1830,7 +1848,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
         </div>
 
         <p className="text-sm md:text-[15px] text-gray-300 leading-relaxed">
-          {selectedTrackProfile?.why_it_matters[lang] ?? artistCopy.trackContextBody}
+          {selectedTrackProfile?.why_it_matters[lang] || artistCopy.trackContextBody}
         </p>
 
         <MoodInsightCard
@@ -1884,7 +1902,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
                 </h3>
               </div>
               <p className="text-xs text-gray-500 mt-2 leading-relaxed max-w-3xl">
-                {selectedTrackProfile?.archive_role[lang] ?? artistCopy.noProfileBody}
+                {selectedTrackProfile?.archive_role[lang] || artistCopy.noProfileBody}
               </p>
             </div>
             <button
@@ -2255,6 +2273,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
             editorial={selectedProfile?.bio[lang]}
             displayName={selectedArtist.name}
             country={selectedProfile?.country[lang]}
+            archive={selectedArchiveStanding}
             fallback={artistCopy.noProfileBody}
           />
 
@@ -2284,7 +2303,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
                 <Sparkles className="w-4 h-4" style={{ color: tc.c4 }} />
                 <p className="text-[10px] font-mono uppercase tracking-widest text-gray-500">{artistCopy.statusLabel}</p>
               </div>
-              <p className="text-xs text-gray-300 leading-relaxed">{selectedProfile?.status[lang] ?? artistCopy.noProfileTitle}</p>
+              <p className="text-xs text-gray-300 leading-relaxed">{selectedProfile?.status[lang] || artistCopy.noProfileTitle}</p>
             </div>
           </div>
 
@@ -2433,9 +2452,9 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-            <InfoBlock title={artistCopy.archiveRole} body={selectedProfile?.archive_role[lang] ?? artistCopy.noProfileBody} icon={BookOpen} color={tc.c1} />
-            <InfoBlock title={artistCopy.soundEvolution} body={selectedProfile?.sound_evolution[lang] ?? artistCopy.noProfileBody} icon={Clock} color={tc.c2} />
-            <InfoBlock title={artistCopy.whyMatters} body={selectedProfile?.why_it_matters[lang] ?? artistCopy.noProfileBody} icon={Sparkles} color={tc.c3} />
+            <InfoBlock title={artistCopy.archiveRole} body={selectedProfile?.archive_role[lang] || artistCopy.noProfileBody} icon={BookOpen} color={tc.c1} />
+            <InfoBlock title={artistCopy.soundEvolution} body={selectedProfile?.sound_evolution[lang] || artistCopy.noProfileBody} icon={Clock} color={tc.c2} />
+            <InfoBlock title={artistCopy.whyMatters} body={selectedProfile?.why_it_matters[lang] || artistCopy.noProfileBody} icon={Sparkles} color={tc.c3} />
           </div>
 
           {selectedListeningPath.length > 0 && (
@@ -2752,7 +2771,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
         </div>
 
         <p className="text-sm md:text-[15px] text-gray-300 leading-relaxed">
-          {selectedAlbumMeta?.description[lang] ?? artistCopy.noAlbumContext}
+          {selectedAlbumMeta?.description[lang] || artistCopy.noAlbumContext}
         </p>
 
         <MoodInsightCard
@@ -2778,7 +2797,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <InfoBlock
             title={artistCopy.albumContext}
-            body={selectedAlbumMeta?.description[lang] ?? artistCopy.noAlbumContext}
+            body={selectedAlbumMeta?.description[lang] || artistCopy.noAlbumContext}
             icon={BookOpen}
             color={tc.c1}
           />
@@ -2806,7 +2825,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
                 </h3>
               </div>
               <p className="text-xs text-gray-500 mt-2 leading-relaxed max-w-3xl">
-                {selectedAlbumProfile?.why_it_matters[lang] ?? artistCopy.noProfileBody}
+                {selectedAlbumProfile?.why_it_matters[lang] || artistCopy.noProfileBody}
               </p>
             </div>
             <button
