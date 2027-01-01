@@ -36,7 +36,7 @@ function defaultWorkerFactory(): ListeningImportWorkerLike {
 
 /** Without a history file or a ZIP there is nothing heavy to move off the page. */
 function hasTextToParse(files: readonly File[]): boolean {
-  return files.some(file => /\.(csv|json|html?|zip)$/i.test(file.name));
+  return files.some(file => /\.(csv|jsonl?|html?|zip)$/i.test(file.name));
 }
 
 /** Resolves to null when the worker never started, so the page can take over. */

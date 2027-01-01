@@ -36,12 +36,15 @@ export function answerCall<Call extends DiscoveryCall>(
   call: Call,
   value: DiscoveryCalls[Call]['ask'],
 ): DiscoveryCalls[Call]['reply'] {
-  const answers: { [Name in DiscoveryCall]: (ask: DiscoveryCalls[Name]['ask']) => DiscoveryCalls[Name]['reply'] } = {
-    overview: () => source.overview(),
-    map: frame => source.map(frame),
-    focus: artist => source.focus(artist),
-    setList: ({ kind, from }) => source.setList(kind, from),
-    ask: text => answerQuestion(source, text),
-  };
-  return answers[call](value);
+  // Named calls only: the worker boundary never dispatches by a computed name.
+  switch (call) {
+    case 'overview': return source.overview() as DiscoveryCalls[Call]['reply'];
+    case 'map': return source.map(value as DiscoveryCalls['map']['ask']) as DiscoveryCalls[Call]['reply'];
+    case 'focus': return source.focus(value as DiscoveryCalls['focus']['ask']) as DiscoveryCalls[Call]['reply'];
+    case 'setList': {
+      const { kind, from } = value as DiscoveryCalls['setList']['ask'];
+      return source.setList(kind, from) as DiscoveryCalls[Call]['reply'];
+    }
+    case 'ask': return answerQuestion(source, value as DiscoveryCalls['ask']['ask']) as DiscoveryCalls[Call]['reply'];
+  }
 }

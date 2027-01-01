@@ -44,9 +44,12 @@ export {
 export { identifyContainer, type AudioContainer, type AudioContainerKind } from './container';
 export { foldToStereo, listenToTrack, listeningBuffers, type ListeningStage, type TrackListening } from './listening';
 export {
+  cutGroove,
   drawTrackPicture,
-  fullestPassage,
+  stereoScope,
   waveformOutline,
+  type GrooveTrace,
+  type StereoScope,
   type TrackPicture,
   type WaveformOutline,
 } from './picture';

@@ -6,7 +6,16 @@
 import { analyzeAudio, transferableBuffers, type AudioAnalysisFrames, type AudioAnalysisStage } from './analyze';
 import { spectralShares, type SpectralRegionShare } from './compare';
 import { shortTermCurve, type LoudnessCurve } from './loudness';
-import { drawTrackPicture, waveformOutline, type TrackPicture, type WaveformOutline } from './picture';
+import {
+  cutGroove,
+  drawTrackPicture,
+  stereoScope,
+  waveformOutline,
+  type GrooveTrace,
+  type StereoScope,
+  type TrackPicture,
+  type WaveformOutline,
+} from './picture';
 import type { AudioAnalysisEvidenceV1 } from './types';
 
 export type ListeningStage = AudioAnalysisStage | 'picture';
@@ -15,7 +24,10 @@ export interface TrackListening {
   evidence: AudioAnalysisEvidenceV1;
   frames: AudioAnalysisFrames;
   picture: TrackPicture;
+  groove: GrooveTrace;
   outline: WaveformOutline;
+  /** `null` for a single channel. */
+  scope: StereoScope | null;
   /** Short-term loudness over time; `null` under three seconds. */
   loudnessCurve: LoudnessCurve | null;
   balance: SpectralRegionShare[] | null;
@@ -63,13 +75,15 @@ export function listenToTrack(
   if (!frames) throw new Error('the analysis kept no frames');
   onProgress?.('picture', STAGE_START.picture);
   const picture = drawTrackPicture(channels, sampleRate, (share) =>
-    onProgress?.('picture', STAGE_START.picture + share * (1 - STAGE_START.picture)),
+    onProgress?.('picture', STAGE_START.picture + 0.85 * share * (1 - STAGE_START.picture)),
   );
   return {
     evidence,
     frames,
     picture,
+    groove: cutGroove(channels, sampleRate),
     outline: waveformOutline(channels),
+    scope: stereoScope(channels),
     loudnessCurve: shortTermCurve(frames.loudnessSteps[0], sampleRate),
     balance: spectralShares(frames),
   };
@@ -77,10 +91,10 @@ export function listenToTrack(
 
 /** Buffers to move, not copy, when a listening leaves its worker. */
 export function listeningBuffers(listening: TrackListening): ArrayBufferLike[] {
+  const { picture, groove, outline, scope, loudnessCurve } = listening;
   const buffers = new Set(transferableBuffers(listening));
-  buffers.add(listening.picture.levels.buffer);
-  buffers.add(listening.outline.left.buffer);
-  buffers.add(listening.outline.right.buffer);
-  if (listening.loudnessCurve) buffers.add(listening.loudnessCurve.values.buffer);
+  for (const bytes of [picture.levels, groove.low, groove.mid, groove.high, outline.left, outline.right]) buffers.add(bytes.buffer);
+  if (scope) buffers.add(scope.density.buffer);
+  if (loudnessCurve) buffers.add(loudnessCurve.values.buffer);
   return [...buffers];
 }

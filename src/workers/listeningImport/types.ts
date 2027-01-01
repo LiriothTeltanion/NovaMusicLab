@@ -39,6 +39,14 @@ export interface ImportProgress {
   rowsTotal: number;
   /** The history found so far, so the page can draw it while it is read. */
   ridges: YearRidge[];
+  /** What the drop turned out to hold. Null until the archives are open. */
+  sorted: SortedFiles | null;
+}
+
+/** The files of one drop, by kind, once every archive has been opened. */
+export interface SortedFiles {
+  archives: { opened: number; recovered: number; empty: string[]; unreadable: string[] };
+  counts: { csv: number; json: number; html: number; xml: number };
 }
 
 /** Why a row of an export did not become a listen. */
@@ -115,10 +123,7 @@ export interface ImportReceipt {
   exact: boolean;
 }
 
-export interface ListeningImportOutcome {
-  /** Archive files recovered from ZIPs, and the ones that gave nothing. */
-  archives: { opened: number; recovered: number; empty: string[]; unreadable: string[] };
-  counts: { csv: number; json: number; html: number; xml: number };
+export interface ListeningImportOutcome extends SortedFiles {
   /** XML libraries found on the way. The MusicBee worker reads them. */
   xmlFiles: File[];
   backup: NovaMusicExport | null;

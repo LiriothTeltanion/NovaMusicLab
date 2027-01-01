@@ -2,45 +2,61 @@
  * Data to draw a track, not to measure it.
  *
  * The evidence record holds medians and totals; a picture needs to know what
- * happened when. This pass keeps two small things: how loud each of 48
- * constant-width pitch bands was in each channel about twenty times a second,
- * and the peak outline of the waveform. Both are bytes or a few thousand
- * floats, so a ten-minute stereo file draws from less than two megabytes.
+ * happened when. This file keeps four small things:
  *
- * Bands are equally wide in pitch (constant Q), so every octave gets the same
- * room, and levels are relative to the loudest band of the same track: a quiet
- * master draws as tall as a loud one. That makes the picture comparable within
- * a track, and not between tracks; `loudness` is the value for that.
+ * - the spectrum over time, one row per moment and one band per semitone;
+ * - the groove: how loud bass, middle and treble were a hundred times a second;
+ * - the peak outline of the waveform;
+ * - the stereo figure an oscilloscope draws with one channel on each axis.
+ *
+ * Levels are relative to the loudest moment of the same track, so a quiet
+ * master draws as bright as a loud one. That makes a picture comparable within
+ * a track and not between tracks; `loudness` is the value for that. A
+ * ten-minute stereo file draws from less than one megabyte.
  */
 import { powerToDecibels } from './signal';
 import { defaultFrameSize, forEachStftFrame } from './stft';
 
-export const PICTURE_BANDS = 48;
-export const PICTURE_LOW_HZ = 40;
-export const PICTURE_HIGH_HZ = 16_000;
+/** Nine octaves of semitones, from C1. Band `k` is the note MIDI `24 + k`. */
+export const PICTURE_BANDS = 108;
+export const PICTURE_LOWEST_MIDI = 24;
 /** Level range drawn, in dB below the loudest band of the track. */
 export const PICTURE_RANGE_DB = 60;
-/** Lift applied per octave, so cymbals and air are not lost next to the bass. */
-export const PICTURE_TILT_DB_PER_OCTAVE = 1.5;
-/** A band falls no faster than this, which turns separate hits into slopes. */
-export const PICTURE_DECAY_DB_PER_SECOND = 90;
-/** Rows are merged until the picture has at most this many (a safe texture height). */
-export const PICTURE_MAX_ROWS = 8192;
-export const PICTURE_ROWS_PER_SECOND = 21;
+/** Lift per octave. Music loses about this much, so cymbals stay visible next to the bass. */
+export const PICTURE_TILT_DB_PER_OCTAVE = 3;
+export const PICTURE_MAX_ROWS = 4096;
+
+export const GROOVE_STEPS_PER_SECOND = 100;
+/** Borders of the three bands of the groove. */
+export const GROOVE_LOW_HZ = 200;
+export const GROOVE_HIGH_HZ = 2500;
+export const GROOVE_RANGE_DB = 42;
+/** A band that is quieter than the others is lifted by at most this much. */
+const GROOVE_MAX_LIFT_DB = 14;
+
 export const OUTLINE_COLUMNS = 1600;
+
+export const SCOPE_SIZE = 121;
+const SCOPE_POINTS = 400_000;
+/** The edge of the scope, in standard deviations of the louder axis. */
+const SCOPE_REACH = 3;
 
 export interface TrackPicture {
   bands: number;
+  lowestMidi: number;
   rows: number;
   rowSeconds: number;
-  lowHz: number;
-  highHz: number;
-  /**
-   * `rows` rows of `2 * bands` bytes: the left channel from low to high, then
-   * the right channel. 0 is `PICTURE_RANGE_DB` below the loudest band, 255 the
-   * loudest. A mono track holds the same values on both sides.
-   */
+  /** `rows` rows of `bands` bytes, low to high. 0 is `PICTURE_RANGE_DB` below the loudest band, 255 the loudest. */
   levels: Uint8Array;
+}
+
+export interface GrooveTrace {
+  stepSeconds: number;
+  steps: number;
+  /** One byte a step and band: 0 is `GROOVE_RANGE_DB` or more below the loudest step, 255 the loudest. */
+  low: Uint8Array;
+  mid: Uint8Array;
+  high: Uint8Array;
 }
 
 export interface WaveformOutline {
@@ -48,6 +64,16 @@ export interface WaveformOutline {
   /** Largest absolute sample of each column, 0..1 and above for clipped floats. */
   left: Float32Array;
   right: Float32Array;
+}
+
+export interface StereoScope {
+  size: number;
+  /**
+   * `size * size` bytes, top row first. Up is both channels together, sideways
+   * is the difference between them, so mono draws a vertical line. 0 is never
+   * visited, 255 the most visited point, on a logarithmic scale.
+   */
+  density: Uint8Array;
 }
 
 interface BandReader {
@@ -58,20 +84,15 @@ interface BandReader {
 }
 
 function bandReaders(binHz: number, binCount: number): BandReader[] {
-  const readers: BandReader[] = [];
-  const octaves = Math.log2(PICTURE_HIGH_HZ / PICTURE_LOW_HZ);
-  for (let band = 0; band < PICTURE_BANDS; band += 1) {
-    const from = PICTURE_LOW_HZ * 2 ** ((octaves * band) / PICTURE_BANDS);
-    const to = PICTURE_LOW_HZ * 2 ** ((octaves * (band + 1)) / PICTURE_BANDS);
-    const center = Math.sqrt(from * to);
-    readers.push({
+  return Array.from({ length: PICTURE_BANDS }, (_unused, band) => {
+    const center = 440 * 2 ** ((PICTURE_LOWEST_MIDI + band - 69) / 12);
+    return {
       centerBin: center / binHz,
-      fromBin: Math.ceil(from / binHz),
-      toBin: Math.min(binCount - 1, Math.floor(to / binHz)),
+      fromBin: Math.ceil((center * 2 ** (-1 / 24)) / binHz),
+      toBin: Math.min(binCount - 1, Math.floor((center * 2 ** (1 / 24)) / binHz)),
       liftDb: PICTURE_TILT_DB_PER_OCTAVE * Math.log2(center / 1000),
-    });
-  }
-  return readers;
+    };
+  });
 }
 
 /** Power of one band: the sum of its bins, or the spectrum read between two bins when it is narrower than one. */
@@ -90,64 +111,111 @@ function bandPower(magnitude: Float64Array, reader: BandReader): number {
   return power;
 }
 
-/** Reads the picture of one decoded track. `onProgress` is called with 0..1. */
+/** Spectrum over time of one decoded track, adding the energy of its channels. `onProgress` is called with 0..1. */
 export function drawTrackPicture(
   channels: Float32Array[],
   sampleRate: number,
   onProgress?: (share: number) => void,
 ): TrackPicture {
   const length = channels[0].length;
-  const seconds = length / sampleRate;
-  const frameSize = defaultFrameSize(sampleRate);
+  const frameSize = 2 * defaultFrameSize(sampleRate);
   const hopSize = frameSize >> 1;
-  const wanted = Math.min(PICTURE_ROWS_PER_SECOND, PICTURE_MAX_ROWS / Math.max(seconds, 1e-9));
-  const framesPerRow = Math.max(1, Math.ceil(sampleRate / hopSize / wanted - 1e-9));
-  const rowSeconds = (framesPerRow * hopSize) / sampleRate;
   const frameCount = 1 + Math.floor(length / hopSize);
+  const framesPerRow = Math.ceil(frameCount / PICTURE_MAX_ROWS);
   const rows = Math.ceil(frameCount / framesPerRow);
-  const width = 2 * PICTURE_BANDS;
-  const power = new Float32Array(rows * width);
+  const readers = bandReaders(sampleRate / frameSize, frameSize / 2 + 1);
+  const values = new Float32Array(rows * PICTURE_BANDS);
+  const sides = channels.slice(0, 2);
 
-  channels.slice(0, 2).forEach((samples, side) => {
-    let readers: BandReader[] | null = null;
+  sides.forEach((samples, side) => {
     forEachStftFrame(samples, sampleRate, { frameSize, hopSize, center: true }, (magnitude, frame) => {
-      readers ??= bandReaders(sampleRate / frameSize, magnitude.length);
-      const offset = Math.floor(frame / framesPerRow) * width + side * PICTURE_BANDS;
-      for (let band = 0; band < PICTURE_BANDS; band += 1) {
-        const value = bandPower(magnitude, readers[band]);
-        if (value > power[offset + band]) power[offset + band] = value;
-      }
-      if (onProgress && frame % 512 === 0) onProgress((side + frame / frameCount) / Math.min(2, channels.length));
+      const offset = Math.floor(frame / framesPerRow) * PICTURE_BANDS;
+      for (let band = 0; band < PICTURE_BANDS; band += 1) values[offset + band] += bandPower(magnitude, readers[band]);
+      if (onProgress && frame % 256 === 0) onProgress((side + frame / frameCount) / sides.length);
     });
   });
-  if (channels.length === 1) {
-    for (let row = 0; row < rows; row += 1) {
-      power.copyWithin(row * width + PICTURE_BANDS, row * width, row * width + PICTURE_BANDS);
-    }
-  }
 
-  const readers = bandReaders(sampleRate / frameSize, frameSize / 2 + 1);
   let loudest = Number.NEGATIVE_INFINITY;
-  for (let index = 0; index < power.length; index += 1) {
-    const db = powerToDecibels(power[index]) + readers[index % PICTURE_BANDS].liftDb;
-    power[index] = db;
+  for (let index = 0; index < values.length; index += 1) {
+    const db = powerToDecibels(values[index]) + readers[index % PICTURE_BANDS].liftDb;
+    values[index] = db;
     if (db > loudest) loudest = db;
   }
-
-  const levels = new Uint8Array(rows * width);
+  const levels = new Uint8Array(values.length);
   if (Number.isFinite(loudest)) {
-    const decay = PICTURE_DECAY_DB_PER_SECOND * rowSeconds;
     const floor = loudest - PICTURE_RANGE_DB;
-    for (let column = 0; column < width; column += 1) {
-      let held = floor;
-      for (let row = 0; row < rows; row += 1) {
-        held = Math.max(floor, power[row * width + column], held - decay);
-        levels[row * width + column] = Math.round((255 * (held - floor)) / PICTURE_RANGE_DB);
-      }
+    for (let index = 0; index < values.length; index += 1) {
+      levels[index] = Math.round((255 * Math.max(0, values[index] - floor)) / PICTURE_RANGE_DB);
     }
   }
   onProgress?.(1);
-  return { bands: PICTURE_BANDS, rows, rowSeconds, lowHz: PICTURE_LOW_HZ, highHz: PICTURE_HIGH_HZ, levels };
+  return {
+    bands: PICTURE_BANDS,
+    lowestMidi: PICTURE_LOWEST_MIDI,
+    rows,
+    rowSeconds: (framesPerRow * hopSize) / sampleRate,
+    levels,
+  };
+}
+
+/**
+ * Level of bass, middle and treble every hundredth of a second, the way a
+ * cutting lathe would see the track. Two gentle filters a channel split the
+ * sound; the three parts add up to the original.
+ */
+export function cutGroove(channels: Float32Array[], sampleRate: number): GrooveTrace {
+  const length = channels[0].length;
+  const perStep = sampleRate / GROOVE_STEPS_PER_SECOND;
+  const steps = Math.max(1, Math.ceil(length / perStep));
+  const energy = [new Float64Array(steps), new Float64Array(steps), new Float64Array(steps)];
+  const keepLow = 1 - Math.exp((-2 * Math.PI * GROOVE_LOW_HZ) / sampleRate);
+  const keepHigh = 1 - Math.exp((-2 * Math.PI * GROOVE_HIGH_HZ) / sampleRate);
+
+  for (const samples of channels.slice(0, 2)) {
+    let lowFirst = 0;
+    let low = 0;
+    let bodyFirst = 0;
+    let body = 0;
+    for (let step = 0; step < steps; step += 1) {
+      const to = Math.min(length, Math.floor((step + 1) * perStep));
+      let lowSum = 0;
+      let midSum = 0;
+      let highSum = 0;
+      for (let index = Math.floor(step * perStep); index < to; index += 1) {
+        const sample = samples[index];
+        lowFirst += keepLow * (sample - lowFirst);
+        low += keepLow * (lowFirst - low);
+        bodyFirst += keepHigh * (sample - bodyFirst);
+        body += keepHigh * (bodyFirst - body);
+        const mid = body - low;
+        const high = sample - body;
+        lowSum += low * low;
+        midSum += mid * mid;
+        highSum += high * high;
+      }
+      energy[0][step] += lowSum;
+      energy[1][step] += midSum;
+      energy[2][step] += highSum;
+    }
+  }
+
+  const peaks = energy.map((values) => {
+    let peak = 0;
+    for (const value of values) if (value > peak) peak = value;
+    return powerToDecibels(peak);
+  });
+  const loudest = Math.max(...peaks);
+  const [low, mid, high] = energy.map((values, band) => {
+    const bytes = new Uint8Array(steps);
+    if (!Number.isFinite(peaks[band])) return bytes;
+    const lift = Math.min(GROOVE_MAX_LIFT_DB, loudest - peaks[band]);
+    for (let step = 0; step < steps; step += 1) {
+      const below = loudest - lift - powerToDecibels(values[step]);
+      bytes[step] = Math.round(255 * Math.min(1, Math.max(0, 1 - below / GROOVE_RANGE_DB)));
+    }
+    return bytes;
+  });
+  return { stepSeconds: 1 / GROOVE_STEPS_PER_SECOND, steps, low, mid, high };
 }
 
 /** Peak outline of both channels in at most `columns` columns. */
@@ -172,27 +240,36 @@ export function waveformOutline(channels: Float32Array[], columns = OUTLINE_COLU
   return { columns: count, left, right: channels.length > 1 ? read(channels[1]) : left };
 }
 
-/** Start of the `seconds`-long passage whose picture holds the most, to pose a still. */
-export function fullestPassage(picture: TrackPicture, seconds: number): number {
-  const { rows, rowSeconds, levels, bands } = picture;
-  const width = 2 * bands;
-  const span = Math.min(rows, Math.max(1, Math.round(seconds / rowSeconds)));
-  const totals = new Float64Array(rows);
-  for (let row = 0; row < rows; row += 1) {
-    let sum = 0;
-    for (let column = 0; column < width; column += 1) sum += levels[row * width + column];
-    totals[row] = sum;
+/** The figure an oscilloscope draws with one channel on each axis. `null` for a single channel or silence. */
+export function stereoScope(channels: Float32Array[], size = SCOPE_SIZE): StereoScope | null {
+  if (channels.length < 2) return null;
+  const [left, right] = channels;
+  const step = Math.max(1, Math.floor(left.length / SCOPE_POINTS));
+  let mid = 0;
+  let side = 0;
+  let points = 0;
+  for (let index = 0; index < left.length; index += step) {
+    mid += (left[index] + right[index]) ** 2;
+    side += (right[index] - left[index]) ** 2;
+    points += 1;
   }
-  let sum = 0;
-  for (let row = 0; row < span; row += 1) sum += totals[row];
-  let best = sum;
-  let start = 0;
-  for (let row = span; row < rows; row += 1) {
-    sum += totals[row] - totals[row - span];
-    if (sum > best) {
-      best = sum;
-      start = row - span + 1;
-    }
+  const spread = Math.sqrt(Math.max(mid, side) / points);
+  if (!(spread > 0)) return null;
+
+  const counts = new Uint32Array(size * size);
+  const center = (size - 1) / 2;
+  const scale = center / (SCOPE_REACH * spread);
+  let most = 0;
+  for (let index = 0; index < left.length; index += step) {
+    const x = Math.round(center + scale * (right[index] - left[index]));
+    const y = Math.round(center - scale * (left[index] + right[index]));
+    if (x < 0 || y < 0 || x >= size || y >= size) continue;
+    const cell = y * size + x;
+    counts[cell] += 1;
+    if (counts[cell] > most) most = counts[cell];
   }
-  return start * rowSeconds;
+  const density = new Uint8Array(size * size);
+  const full = Math.log1p(most);
+  for (let cell = 0; cell < counts.length; cell += 1) density[cell] = Math.round((255 * Math.log1p(counts[cell])) / full);
+  return { size, density };
 }
