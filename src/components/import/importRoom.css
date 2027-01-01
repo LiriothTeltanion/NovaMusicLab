@@ -1,0 +1,725 @@
+/* Import room: blue glass, steel hairlines and one cyan light.
+ *
+ * Every material is derived from the active theme, so the fourteen palettes,
+ * light ones included, need no rules of their own beyond the tokens below. */
+.import-room {
+  --import-glass: color-mix(in srgb, color-mix(in srgb, var(--bg) 66%, #10396f) 82%, transparent);
+  --import-glass-edge: color-mix(in srgb, var(--c1) 26%, transparent);
+  --import-glass-shine: rgb(255 255 255 / 0.12);
+  --import-hairline: color-mix(in srgb, var(--fg) 16%, transparent);
+  --import-well: color-mix(in srgb, var(--bg) 84%, #000);
+  --import-shadow: 0 28px 56px -36px rgb(0 4 14 / 0.9);
+  min-inline-size: 0;
+  color: var(--type-ink-strong);
+  font-family: var(--font-body);
+}
+
+[data-mode='light'] .import-room {
+  --import-glass: color-mix(in srgb, #fff 82%, transparent);
+  --import-glass-edge: color-mix(in srgb, var(--c1) 30%, transparent);
+  --import-glass-shine: #fff;
+  --import-hairline: color-mix(in srgb, var(--type-ink-strong) 20%, transparent);
+  --import-well: color-mix(in srgb, var(--bg) 88%, #5a7395);
+  --import-shadow: 0 24px 48px -32px rgb(23 50 90 / 0.4);
+}
+
+.import-headline {
+  margin: 0;
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: var(--type-tracking-title);
+  text-wrap: balance;
+}
+
+.import-body {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--type-ink-muted);
+  font-size: 1rem;
+  line-height: var(--type-leading-body);
+}
+
+.import-note {
+  margin: 0;
+  color: var(--type-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.import-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid var(--import-glass-edge);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c1) 10%, transparent);
+  box-shadow: inset 0 1px 0 var(--import-glass-shine);
+  color: var(--type-ink-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.import-action:hover {
+  border-color: color-mix(in srgb, var(--c1) 70%, transparent);
+  background: color-mix(in srgb, var(--c1) 20%, transparent);
+}
+
+.import-action svg {
+  flex: none;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
+
+.import-action--lead {
+  border-color: color-mix(in srgb, var(--c1) 62%, transparent);
+  background: color-mix(in srgb, var(--c1) 24%, transparent);
+}
+
+[dir='rtl'] .import-action__onward {
+  transform: scaleX(-1);
+}
+
+/* ── Where the music lives ──────────────────────────────────────────────── */
+.import-sources {
+  display: grid;
+  gap: 1.75rem 3rem;
+}
+
+.import-sources__intro {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.import-sources__list {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--import-hairline);
+}
+
+.import-source {
+  border-block-end: 1px solid var(--import-hairline);
+}
+
+.import-source > summary {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 1.25rem;
+  grid-template-areas:
+    'icon name chevron'
+    '. wait wait';
+  align-items: center;
+  column-gap: 0.9rem;
+  padding-block: 0.95rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.import-source > summary::-webkit-details-marker {
+  display: none;
+}
+
+.import-source__icon {
+  grid-area: icon;
+}
+
+.import-source__name {
+  grid-area: name;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-title);
+}
+
+.import-source > summary:hover .import-source__name {
+  color: color-mix(in srgb, var(--c1) 62%, var(--type-ink-strong));
+}
+
+.import-source__wait {
+  grid-area: wait;
+  display: grid;
+  gap: 0.1rem;
+  color: var(--type-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.import-source__wait strong {
+  color: var(--type-ink-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.import-source__chevron {
+  grid-area: chevron;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--type-ink-muted);
+  transition: transform var(--motion-navigation) var(--motion-ease);
+}
+
+.import-source[open] .import-source__chevron {
+  transform: rotate(180deg);
+}
+
+.import-source__steps {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+  padding-block: 0.15rem 1.4rem;
+  padding-inline-start: 2.65rem;
+}
+
+.import-source__steps ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  max-inline-size: 58ch;
+  list-style: none;
+  counter-reset: step;
+}
+
+.import-source__steps li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  counter-increment: step;
+}
+
+.import-source__steps li::before {
+  content: counter(step);
+  color: color-mix(in srgb, var(--c1) 70%, var(--type-ink-strong));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+@container nova-room (min-width: 56rem) {
+  .import-sources {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+
+  .import-sources__intro {
+    position: sticky;
+    inset-block-start: 6rem;
+  }
+
+  .import-source > summary {
+    grid-template-columns: 1.75rem minmax(0, 1fr) minmax(0, 15rem) 1.25rem;
+    grid-template-areas: 'icon name wait chevron';
+  }
+}
+
+/* ── While it reads ─────────────────────────────────────────────────────── */
+.import-progress,
+.import-receipt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1.1rem, 0.7rem + 1.8vw, 2rem);
+  border: 1px solid var(--import-glass-edge);
+  border-radius: 1.25rem;
+  background: var(--import-glass);
+  box-shadow: inset 0 1px 0 var(--import-glass-shine), var(--import-shadow);
+  backdrop-filter: blur(var(--surface-blur));
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .import-progress,
+  .import-receipt {
+    background: color-mix(in srgb, var(--bg) 88%, #10396f);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .import-progress,
+  .import-receipt {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+.import-progress {
+  gap: 1.35rem;
+}
+
+.import-progress__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+}
+
+.import-progress__head > [role='status'] {
+  display: flex;
+  flex-direction: column-reverse;
+  min-inline-size: 0;
+}
+
+.import-progress__status {
+  margin: 0;
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.import-progress__stage {
+  margin: 0;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.35rem, 1.15rem + 0.9vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-title);
+}
+
+.import-meter {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+
+.import-meter > span {
+  position: relative;
+  overflow: hidden;
+  block-size: 0.6rem;
+  border-radius: 999px;
+  background: var(--import-well);
+  box-shadow: inset 0 0 0 1px var(--import-hairline);
+}
+
+.import-meter > [data-state='done'],
+.import-meter i {
+  background: var(--c1);
+}
+
+.import-meter i {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transition: transform 160ms linear;
+}
+
+[dir='rtl'] .import-meter i {
+  transform-origin: 100% 50%;
+}
+
+/* A step that cannot be measured shows tape moving, never an invented figure. */
+.import-meter > [data-state='working'] {
+  background: repeating-linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--c1) 78%, transparent) 0 0.5rem,
+    color-mix(in srgb, var(--c1) 26%, transparent) 0.5rem 1rem
+  );
+  background-size: 2.2rem 100%;
+  animation: import-tape 900ms linear infinite;
+}
+
+@keyframes import-tape {
+  to { background-position-x: 2.2rem; }
+}
+
+[data-motion='static'] .import-meter > [data-state='working'] {
+  animation: none;
+}
+
+[data-motion='static'] .import-meter i {
+  transition: none;
+}
+
+.import-progress__reading {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+
+.import-progress__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 2.25rem;
+  margin: 0;
+}
+
+.import-progress__figures > div {
+  display: grid;
+  min-inline-size: 8rem;
+}
+
+.import-progress__figures dt {
+  order: 1;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.import-progress__figures dd {
+  margin: 0;
+  order: 2;
+}
+
+.import-progress__figures dd:first-of-type {
+  order: 0;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--type-tracking-title);
+}
+
+.import-progress__years,
+.import-cover__years {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+@container nova-room (min-width: 48rem) {
+  .import-progress__reading {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .import-progress__figures {
+    flex-direction: column;
+  }
+}
+
+.import-log {
+  overflow-y: auto;
+  max-block-size: 9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--import-well);
+  color: var(--type-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.import-log p {
+  margin: 0;
+}
+
+/* ── The years ──────────────────────────────────────────────────────────── */
+.import-ridges {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.import-ridges__years {
+  display: flex;
+  flex-direction: column;
+  color: var(--type-ink-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-ridges__years span {
+  display: flex;
+  align-items: end;
+  line-height: 1;
+}
+
+.import-ridges svg {
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.import-ridges__ground {
+  fill: color-mix(in srgb, color-mix(in srgb, var(--bg) 72%, #10396f) 88%, transparent);
+}
+
+[data-mode='light'] .import-ridges__ground {
+  fill: color-mix(in srgb, color-mix(in srgb, #fff 86%, var(--c1)) 88%, transparent);
+}
+
+.import-ridges__line {
+  fill: none;
+  stroke: var(--c1);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ── The visitor's own cover ────────────────────────────────────────────── */
+.import-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(1.5rem, 1rem + 2vw, 3.5rem);
+  align-items: end;
+}
+
+.import-cover__copy {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+}
+
+.import-cover__artist {
+  margin: 0;
+  max-inline-size: 100%;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(2.75rem, 1.4rem + 7.4vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: var(--type-tracking-title);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.import-cover__lead {
+  margin: 0;
+  max-inline-size: 38ch;
+  font-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.5rem);
+  line-height: 1.45;
+}
+
+.import-cover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.import-cover__photo {
+  --portrait-ratio: 4 / 3;
+}
+
+@container nova-room (min-width: 56rem) {
+  .import-cover:has(.import-cover__photo) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+
+  .import-cover__years {
+    grid-column: 1 / -1;
+  }
+
+  .import-cover__photo {
+    --portrait-ratio: 4 / 5;
+  }
+}
+
+/* ── The receipt ────────────────────────────────────────────────────────── */
+.import-receipt {
+  gap: 2rem;
+}
+
+.import-receipt > header {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.import-receipt h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.import-receipt__imprint {
+  display: grid;
+  gap: 0.25rem;
+  max-inline-size: 68ch;
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.import-receipt__imprint p {
+  margin: 0;
+}
+
+.import-receipt__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 2rem clamp(1.5rem, 1rem + 2vw, 3.5rem);
+}
+
+.import-sums dl {
+  margin: 0 0 0.75rem;
+}
+
+.import-sums dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--import-hairline);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.import-sums dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.import-sums [data-kind='minus'] {
+  color: var(--type-ink-muted);
+}
+
+.import-sums [data-kind='minus'] dt {
+  padding-inline-start: 1rem;
+}
+
+.import-sums [data-kind='minus'] dd::before {
+  content: '\2212\2009';
+}
+
+.import-sums [data-kind='result'] {
+  border-block-start: 2px solid var(--c1);
+  font-weight: 700;
+}
+
+.import-sums [data-kind='result'] dd {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.import-reasons ul,
+.import-tally ul,
+.import-files__names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-reasons li {
+  display: grid;
+  grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: baseline;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--import-hairline);
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.import-reasons strong {
+  color: var(--type-ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-tally li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 1rem;
+  padding-block: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.import-tally li > span {
+  font-variant-numeric: tabular-nums;
+}
+
+.import-tally i {
+  grid-column: 1 / -1;
+  block-size: 2px;
+  min-inline-size: 2px;
+  border-radius: 2px;
+  background: var(--c1);
+}
+
+.import-files {
+  border-block-start: 1px solid var(--import-hairline);
+}
+
+.import-files > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.import-files > summary::before {
+  content: '';
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline: 0.2rem 0.5rem;
+  border: solid var(--c1);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+[dir='rtl'] .import-files > summary::before {
+  transform: rotate(135deg);
+}
+
+.import-files[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.import-files > summary::-webkit-details-marker {
+  display: none;
+}
+
+.import-files table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.import-files tr {
+  border-block-start: 1px solid var(--import-hairline);
+}
+
+.import-files th,
+.import-files td {
+  padding-block: 0.6rem;
+  vertical-align: top;
+  text-align: start;
+}
+
+.import-files th {
+  padding-inline-end: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.import-files th .import-note {
+  display: block;
+  font-weight: 400;
+}
+
+.import-files td {
+  color: var(--type-ink-muted);
+}
+
+.import-files tr[data-good='true'] td {
+  color: var(--type-ink-strong);
+}
+
+.import-files__names {
+  columns: 16rem;
+  column-gap: 2rem;
+  padding-block: 0.6rem 0.9rem;
+  color: var(--type-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

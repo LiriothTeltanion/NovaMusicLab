@@ -143,6 +143,7 @@ export async function runListeningImport(options: ListeningImportOptions): Promi
     rowsRead: 0,
     rowsTotal: 0,
     ridges: [],
+    sorted: null,
   };
   const ridges = new RidgeCounter();
   let lastReport = Number.NEGATIVE_INFINITY;
@@ -225,6 +226,7 @@ export async function runListeningImport(options: ListeningImportOptions): Promi
     if (!textFiles.length) return outcome;
 
     // ── Bytes ──────────────────────────────────────────────────────────────
+    progress.sorted = { archives: outcome.archives, counts: outcome.counts };
     progress.filesTotal = textFiles.length;
     progress.bytesTotal = textFiles.reduce((sum, file) => sum + file.size, 0);
     await enter('reading');
