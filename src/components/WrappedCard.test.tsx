@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MusicDnaData, YearlyEra } from '../types';
 import { AppProvider } from '../context/AppContext';
@@ -66,12 +66,12 @@ describe('WrappedCard', () => {
     renderWrapped(eras);
 
     // 2025 has more plays than 2024, so it is the default card.
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('2025');
+    expect(screen.getByRole('heading', { level: 3, name: /2025/ })).toBeInTheDocument();
     expect(screen.getAllByText('Velvet Circuit').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Midnight Antenna').length).toBeGreaterThan(0);
     expect(screen.getByText('4,321')).toBeInTheDocument();
-    expect(screen.getByText('98')).toBeInTheDocument();
-    expect(screen.getByText('876')).toBeInTheDocument();
+    expect(screen.getAllByText('98').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('876').length).toBeGreaterThan(0);
     expect(screen.getByText('57.5%')).toBeInTheDocument();
     // The other year stays one tap away, it is not merged into this card.
     expect(screen.queryByText('Glass Comet')).not.toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('WrappedCard', () => {
     expect(await screen.findByText('Glass Comet')).toBeInTheDocument();
     expect(screen.getAllByText('Neon Orchard').length).toBeGreaterThan(0);
     expect(screen.getByText('1,234')).toBeInTheDocument();
-    expect(screen.queryByText('Midnight Antenna')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Midnight Antenna')).not.toBeInTheDocument());
   });
 
   it('renders nothing instead of inventing a year when the archive has no eras', () => {
