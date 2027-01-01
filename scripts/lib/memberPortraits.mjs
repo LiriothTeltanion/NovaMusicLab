@@ -9,6 +9,8 @@
  * The functions here are pure and offline. The data test and the portrait
  * scripts share them, so a photo that was rejected once stays rejected.
  */
+import { createHash } from 'node:crypto';
+
 import { mediaKey, wikimediaFileKey } from './commonsPortraits.mjs';
 
 /** Where the source itself names the person. A face is never evidence. */
@@ -66,6 +68,18 @@ export function findRejectedEntity(credits, member, wikidataId) {
   return credits.rejectedEntities.find((entry) => (
     entry.member === key && entry.wikidata === wikidataId
   )) ?? null;
+}
+
+/**
+ * Wikimedia keeps each file in a folder named after the MD5 of its file name.
+ * An address with any other folder answers 404, so it is caught here, offline.
+ */
+function hasBrokenFolder(url) {
+  const path = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f]\/[0-9a-f]{2})\/([^/?]+)/
+    .exec(url);
+  if (!path) return false;
+  const hash = createHash('md5').update(decodeURIComponent(path[2])).digest('hex');
+  return path[1] !== `${hash[0]}/${hash.slice(0, 2)}`;
 }
 
 /**
@@ -144,6 +158,7 @@ export function auditMemberPortraits({ memberImages, enrichment, credits }) {
       report(`no identity record for ${url}`);
       continue;
     }
+    if (hasBrokenFolder(url)) report(`the address cannot load, its folder is wrong: ${url}`);
     identityProblems(member, photo, portrait.alsoKnownAs).forEach(report);
     creditProblems(photo.file, creditByFile.get(fileKey(photo.file))).forEach(report);
   }

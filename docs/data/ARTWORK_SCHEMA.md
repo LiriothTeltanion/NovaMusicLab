@@ -87,6 +87,8 @@ the app does not import, so it adds nothing to the bundle.
 - `evidence` quotes what names the person. `alsoKnownAs` holds a stage name or
   another spelling when the source uses that one.
 - `width` is the width of the original in pixels, for choosing large crops.
+- An `upload.wikimedia.org` address is accepted only when its folder matches the
+  MD5 of the file name, because any other folder answers 404.
 - `rejectedPhotos` and `rejectedEntities` record each wrong match and what it
   really shows. The portrait scripts read both lists, so a later run cannot
   bring one back.

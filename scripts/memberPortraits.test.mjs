@@ -102,6 +102,25 @@ describe('the portrait gate', () => {
     ]);
   });
 
+  it('stops a Wikimedia address whose folder does not match its file name', () => {
+    const shippedAs = (url) => auditMemberPortraits({
+      memberImages: { 'ada drummer': url },
+      enrichment: {},
+      credits: {
+        portraits: { 'ada drummer': { photos: [photo] } },
+        files: { [file]: credit },
+        rejectedPhotos: [],
+        rejectedEntities: [],
+      },
+    });
+    const base = 'https://upload.wikimedia.org/wikipedia/commons';
+    const name = 'Ada_Drummer_2020.jpg';
+
+    expect(shippedAs(`${base}/thumb/d/dd/${name}/330px-${name}`)).toEqual([]);
+    expect(shippedAs(`${base}/d/dd/${name}`)).toEqual([]);
+    expect(shippedAs(`${base}/thumb/5/51/${name}/330px-${name}`).join('\n')).toContain('cannot load');
+  });
+
   it('recognises a rejected file behind either Wikimedia address shape', () => {
     const thumb = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/James_Jay_1905.jpg/330px-James_Jay_1905.jpg';
     expect(findRejectedPhoto(credits, 'Jimmy Jay', thumb)?.shows).toContain('footballer');
