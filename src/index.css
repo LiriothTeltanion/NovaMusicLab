@@ -1466,12 +1466,21 @@ a:focus-visible,
   animation: none;
 }
 
-.dynamic-museum-background[data-motion='calm'] .dynamic-museum-grid {
-  animation-duration: calc(var(--museum-tempo) * 2.2);
+/* Calm keeps the entrance and the artwork, but nothing endless at rest:
+   the grid drift animates background-position (a full-screen repaint every
+   frame) and the wave dash keeps the SVG group repainting, so both stop
+   here and remain available in expressive mode. */
+.dynamic-museum-background[data-motion='calm'] .dynamic-museum-grid,
+.dynamic-museum-background[data-motion='calm'] .dynamic-museum-wave {
+  animation: none;
 }
 
-.dynamic-museum-background[data-motion='calm'] .dynamic-museum-wave {
-  animation-duration: calc(var(--museum-tempo) * 1.45) !important;
+/* Decorative loops also rest in calm mode; loading spinners are status,
+   not decoration, and keep turning. */
+[data-motion='calm'] .animate-pulse,
+[data-motion='calm'] .animate-pulse-slow,
+[data-motion='calm'] .animate-bounce {
+  animation: none;
 }
 
 .dynamic-museum-background[data-motion='static'] *,
