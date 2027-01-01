@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import type { MusicDnaData } from '../types';
 import { getArtistOriginGeography } from '../utils/analytics';
@@ -10,6 +10,8 @@ import {
   type MuseumChapterMotif,
   type MuseumChapterTab,
 } from './museumVisualIdentity';
+import { ROOM_EMBLEM_PIXELS, roomArtFocus, roomArtFor, roomEmblemFor } from './roomArt';
+import { MUSEUM_HUB_IDS, MUSEUM_HUB_ROOMS } from './shell/museumNavigation';
 import './MuseumChapterHeader.css';
 
 export type { MuseumChapterTab } from './museumVisualIdentity';
@@ -42,8 +44,7 @@ type MetricKind =
 type LocalizedText = Record<Lang, string>;
 
 interface ChapterDefinition {
-  number: string;
-  emoji: string;
+  /** Spoken with the chapter number; the page itself shows no label above the title. */
   eyebrow: LocalizedText;
   title: LocalizedText;
   description: LocalizedText;
@@ -62,139 +63,140 @@ interface MuseumChapterHeaderProps {
 }
 
 interface ChapterMetric {
+  kind: MetricKind;
   label: string;
   value: string;
 }
 
 const CHAPTERS: Record<MuseumChapterTab, ChapterDefinition> = {
   dashboard: {
-    number: '01', emoji: '🧭', metrics: ['plays', 'artists'],
+    metrics: ['plays', 'artists'],
     eyebrow: { es: 'Panorama maestro', en: 'Master overview', he: 'סקירת־על' },
     title: { es: 'Sala de Control', en: 'The Control Room', he: 'חדר הבקרה' },
     description: { es: 'Tu archivo completo se ordena como una exposición viva.', en: 'Your complete archive, arranged as a living exhibition.', he: 'הארכיון המלא שלך מסודר כתערוכה חיה.' },
   },
   aiassistant: {
-    number: '02', emoji: '🔮', metrics: ['artists', 'tracks'],
+    metrics: ['artists', 'tracks'],
     eyebrow: { es: 'Inteligencia curatorial', en: 'Curatorial intelligence', he: 'אוצרות חכמה' },
     title: { es: 'Oráculo de Escucha', en: 'The Listening Oracle', he: 'אורקל ההאזנה' },
     description: { es: 'Conversaciones guiadas por las huellas reales de tu colección.', en: 'Conversations guided by the real traces inside your collection.', he: 'שיחות המונחות בידי העקבות האמיתיים שבאוסף שלך.' },
   },
   eras: {
-    number: '03', emoji: '⏳', metrics: ['years', 'peakYear'],
+    metrics: ['years', 'peakYear'],
     eyebrow: { es: 'Cronología personal', en: 'Personal chronology', he: 'כרונולוגיה אישית' },
     title: { es: 'Archivo de Eras', en: 'The Era Archive', he: 'ארכיון התקופות' },
     description: { es: 'Cada año conserva un clima, un protagonista y una transformación.', en: 'Every year preserves a mood, a protagonist and a transformation.', he: 'כל שנה משמרת אווירה, דמות מובילה ושינוי.' },
   },
   top: {
-    number: '04', emoji: '🏆', metrics: ['topArtist', 'topArtistPlays'],
+    metrics: ['topArtist', 'topArtistPlays'],
     eyebrow: { es: 'Colección permanente', en: 'Permanent collection', he: 'אוסף קבוע' },
     title: { es: 'Panteón Sonoro', en: 'The Sonic Pantheon', he: 'היכל הצלילים' },
     description: { es: 'Los nombres y canciones que ganaron un lugar permanente.', en: 'The names and songs that earned a permanent place.', he: 'השמות והשירים שזכו במקום קבוע.' },
   },
   timecapsule: {
-    number: '05', emoji: '🕰️', metrics: ['years', 'hours'],
+    metrics: ['years', 'hours'],
     eyebrow: { es: 'Memoria en movimiento', en: 'Memory in motion', he: 'זיכרון בתנועה' },
     title: { es: 'Cámara del Tiempo', en: 'The Time Chamber', he: 'חדר הזמן' },
     description: { es: 'Momentos distantes vuelven a sonar dentro de una sola línea vital.', en: 'Distant moments sound again along one continuous life line.', he: 'רגעים רחוקים נשמעים מחדש לאורך קו חיים אחד רציף.' },
   },
   onthisday: {
-    number: '22', emoji: '📅', metrics: ['years', 'activeDays'],
+    metrics: ['years', 'activeDays'],
     eyebrow: { es: 'Aniversarios sonoros', en: 'Sonic anniversaries', he: 'ימי שנה מוזיקליים' },
     title: { es: 'En un día como hoy', en: 'On This Day', he: 'ביום זה' },
     description: { es: 'Una misma fecha, escuchada a través de todos los años del archivo.', en: 'One date, heard again across every year of the archive.', he: 'תאריך אחד, שנשמע מחדש לאורך כל שנות הארכיון.' },
   },
   personality: {
-    number: '06', emoji: '🧠', metrics: ['topGenre', 'artists'],
+    metrics: ['topGenre', 'artists'],
     eyebrow: { es: 'Espejo conductual', en: 'Behavioral mirror', he: 'מראה התנהגותית' },
     title: { es: 'Espejo de Personalidad', en: 'The Personality Mirror', he: 'מראת האישיות' },
     description: { es: 'Tus patrones musicales se convierten en rasgos, tensiones y fortalezas.', en: 'Your musical patterns become traits, tensions and strengths.', he: 'הדפוסים המוזיקליים שלך הופכים לתכונות, מתחים וחוזקות.' },
   },
   emotions: {
-    number: '07', emoji: '💗', metrics: ['topGenre', 'hours'],
+    metrics: ['topGenre', 'hours'],
     eyebrow: { es: 'Frecuencia afectiva', en: 'Emotional frequency', he: 'תדר רגשי' },
     title: { es: 'Galería Emocional', en: 'The Emotional Gallery', he: 'הגלריה הרגשית' },
     description: { es: 'La intensidad de tu escucha dibuja un paisaje de energía y refugio.', en: 'The intensity of your listening draws a landscape of energy and refuge.', he: 'עוצמת ההאזנה שלך מציירת נוף של אנרגיה ומפלט.' },
   },
   cultural: {
-    number: '08', emoji: '🌍', metrics: ['countries', 'topCountry'],
+    metrics: ['countries', 'topCountry'],
     eyebrow: { es: 'Geografía de artistas', en: 'Artist geography', he: 'הגאוגרפיה של האמנים' },
     title: { es: 'Atlas de Orígenes', en: 'The Atlas of Origins', he: 'אטלס המקורות' },
     description: { es: 'Un mapa de los lugares que alimentan tu universo musical.', en: 'A map of the places that feed your musical universe.', he: 'מפה של המקומות שמזינים את היקום המוזיקלי שלך.' },
   },
   inner: {
-    number: '09', emoji: '🎨', metrics: ['hours', 'activeDays'],
+    metrics: ['hours', 'activeDays'],
     eyebrow: { es: 'Paisaje simbólico', en: 'Symbolic landscape', he: 'נוף סמלי' },
     title: { es: 'Paisaje Interior', en: 'The Inner Landscape', he: 'הנוף הפנימי' },
     description: { es: 'Color, arquetipos y atmósfera revelan la forma de tu mundo íntimo.', en: 'Color, archetypes and atmosphere reveal the shape of your inner world.', he: 'צבע, ארכיטיפים ואווירה חושפים את צורת עולמך הפנימי.' },
   },
   artist: {
-    number: '10', emoji: '✨', metrics: ['topArtist', 'topGenre'],
+    metrics: ['topArtist', 'topGenre'],
     eyebrow: { es: 'Territorio vivo de artistas', en: 'Living artist territory', he: 'מרחב אמנים חי' },
     title: { es: 'Atlas Vivo de Artistas', en: 'Living Artist Atlas', he: 'אטלס האמנים החי' },
     description: { es: 'Evidencia del archivo, imágenes y media oficial disponible convierten cada artista en un territorio explorable.', en: 'Archive evidence, imagery and available official media turn every artist into an explorable territory.', he: 'ראיות מן הארכיון, דימויים ומדיה רשמית זמינה הופכים כל אמן למרחב שאפשר לחקור.' },
   },
   obsessions: {
-    number: '11', emoji: '🔁', metrics: ['obsessions', 'streak'],
+    metrics: ['obsessions', 'streak'],
     eyebrow: { es: 'Gravedad repetitiva', en: 'Repeat gravity', he: 'כוח המשיכה של החזרות' },
     title: { es: 'Bucle de Obsesiones', en: 'The Obsession Loop', he: 'לולאת האובססיות' },
     description: { es: 'Las repeticiones dejan de ser números y se vuelven rituales.', en: 'Repeats stop being numbers and become rituals.', he: 'החזרות מפסיקות להיות מספרים והופכות לטקסים.' },
   },
   insights: {
-    number: '12', emoji: '🕵️', metrics: ['matchRate', 'tracks'],
+    metrics: ['matchRate', 'tracks'],
     eyebrow: { es: 'Señales bajo la superficie', en: 'Signals beneath the surface', he: 'אותות מתחת לפני השטח' },
     title: { es: 'Cámara Oculta', en: 'The Hidden Chamber', he: 'החדר הנסתר' },
     description: { es: 'Anomalías y conexiones inesperadas emergen del archivo.', en: 'Anomalies and unexpected connections emerge from the archive.', he: 'חריגות וקשרים בלתי צפויים עולים מן הארכיון.' },
   },
   achievements: {
-    number: '13', emoji: '🥇', metrics: ['streak', 'maxDay'],
+    metrics: ['streak', 'maxDay'],
     eyebrow: { es: 'Hitos de escucha', en: 'Listening milestones', he: 'אבני דרך בהאזנה' },
     title: { es: 'Salón de Logros', en: 'The Hall of Achievements', he: 'היכל ההישגים' },
     description: { es: 'Tus extremos, constancia y récords reciben su propia vitrina.', en: 'Your extremes, consistency and records receive their own display case.', he: 'השיאים, ההתמדה והרשומות שלך מקבלים ויטרינה משלהם.' },
   },
   wrapped: {
-    number: '14', emoji: '🎁', metrics: ['plays', 'peakYear'],
+    metrics: ['plays', 'peakYear'],
     eyebrow: { es: 'Celebración condensada', en: 'Condensed celebration', he: 'חגיגה מרוכזת' },
     title: { es: 'Ritual Wrapped', en: 'The Wrapped Ritual', he: 'טקס ה־Wrapped' },
     description: { es: 'Una síntesis brillante de lo que más definió tu recorrido.', en: 'A vivid synthesis of what defined your journey most.', he: 'סינתזה זוהרת של הדברים שהגדירו יותר מכול את המסע שלך.' },
   },
   pulse: {
-    number: '15', emoji: '📡', metrics: ['allTimeMaxDay', 'lifetimeActiveDays'],
+    metrics: ['allTimeMaxDay', 'lifetimeActiveDays'],
     eyebrow: { es: 'Señal de escucha fechada', en: 'Dated listening signal', he: 'אות האזנה מתוארך' },
     title: { es: 'Pulso Reciente', en: 'The Recent Pulse', he: 'הדופק האחרון' },
     description: { es: 'Una instantánea reciente muestra qué estaba activo, sin presentarse como una conexión en vivo.', en: 'A recent snapshot shows what was active without presenting itself as a live connection.', he: 'תמונת מצב עדכנית מראה מה היה פעיל, בלי להציג זאת כחיבור חי.' },
   },
   compare: {
-    number: '16', emoji: '⚖️', metrics: ['sources', 'plays'],
+    metrics: ['sources', 'plays'],
     eyebrow: { es: 'Fuentes en diálogo', en: 'Sources in dialogue', he: 'מקורות בדיאלוג' },
     title: { es: 'Sala de Contrastes', en: 'The Contrast Room', he: 'חדר הניגודים' },
     description: { es: 'Plataformas distintas cuentan versiones complementarias de la misma historia.', en: 'Different platforms tell complementary versions of the same story.', he: 'פלטפורמות שונות מספרות גרסאות משלימות של אותו סיפור.' },
   },
   museums: {
-    number: '17', emoji: '🪞', metrics: ['artists', 'albums'],
+    metrics: ['artists', 'albums'],
     eyebrow: { es: 'Colecciones paralelas', en: 'Parallel collections', he: 'אוספים מקבילים' },
     title: { es: 'Museos Paralelos', en: 'Parallel Museums', he: 'מוזיאונים מקבילים' },
     description: { es: 'Dos archivos se encuentran para mostrar coincidencias y singularidades.', en: 'Two archives meet to reveal overlaps and singularities.', he: 'שני ארכיונים נפגשים כדי לחשוף חפיפות וייחודיות.' },
   },
   platforms: {
-    number: '18', emoji: '🎛️', metrics: ['platforms', 'sources'],
+    metrics: ['platforms', 'sources'],
     eyebrow: { es: 'Infraestructura de escucha', en: 'Listening infrastructure', he: 'תשתית ההאזנה' },
     title: { es: 'Mesa de Dispositivos', en: 'The Device Console', he: 'קונסולת המכשירים' },
     description: { es: 'Contextos, plataformas y formatos trazan cómo llega la música a ti.', en: 'Contexts, platforms and formats trace how music reaches you.', he: 'הקשרים, פלטפורמות ופורמטים משרטטים כיצד המוזיקה מגיעה אליך.' },
   },
   quality: {
-    number: '19', emoji: '🛡️', metrics: ['matchRate', 'tracks'],
+    metrics: ['matchRate', 'tracks'],
     eyebrow: { es: 'Transparencia del archivo', en: 'Archive transparency', he: 'שקיפות הארכיון' },
     title: { es: 'Laboratorio de Evidencia', en: 'The Evidence Lab', he: 'מעבדת הראיות' },
     description: { es: 'Cobertura, límites y confianza permanecen visibles junto a los hallazgos.', en: 'Coverage, limits and confidence remain visible beside every finding.', he: 'הכיסוי, המגבלות ורמת הביטחון נשארים גלויים לצד כל ממצא.' },
   },
   statsdeep: {
-    number: '20', emoji: '📊', metrics: ['activeDays', 'sessions'],
+    metrics: ['activeDays', 'sessions'],
     eyebrow: { es: 'Observación de alta resolución', en: 'High-resolution observation', he: 'תצפית ברזולוציה גבוהה' },
     title: { es: 'Observatorio Estadístico', en: 'The Statistics Observatory', he: 'המצפה הסטטיסטי' },
     description: { es: 'Ritmos, densidad y evolución se estudian con el máximo detalle.', en: 'Rhythm, density and evolution are studied at maximum detail.', he: 'קצב, צפיפות והתפתחות נבחנים ברמת הפירוט המרבית.' },
   },
   report: {
-    number: '21', emoji: '📜', metrics: ['plays', 'hours'],
+    metrics: ['plays', 'hours'],
     eyebrow: { es: 'Conclusión curatorial', en: 'Curatorial conclusion', he: 'סיכום אוצרותי' },
     title: { es: 'Archivo Final', en: 'The Final Archive', he: 'הארכיון הסופי' },
     description: { es: 'La exposición termina en un retrato completo, listo para conservar.', en: 'The exhibition closes with a complete portrait, ready to preserve.', he: 'התערוכה נחתמת בדיוקן שלם, מוכן לשימור.' },
@@ -205,7 +207,7 @@ function formatNumber(value: number, lang: Lang) {
   return new Intl.NumberFormat(localeFor(lang), { maximumFractionDigits: 0 }).format(value);
 }
 
-function getMetric(kind: MetricKind, data: MusicDnaData, lang: Lang): ChapterMetric {
+function measure(kind: MetricKind, data: MusicDnaData, lang: Lang): Omit<ChapterMetric, 'kind'> {
   const core = data.core_metrics;
   const eras = data.yearly_eras ?? [];
   const observedEras = eras.filter(era => era.plays > 0 && Number.isFinite(era.year));
@@ -251,7 +253,7 @@ function getMetric(kind: MetricKind, data: MusicDnaData, lang: Lang): ChapterMet
       value: peakEra ? String(peakEra.year) : unavailable,
     };
     case 'topArtist': return { label: label({ es: 'obra central', en: 'central artist', he: 'האמן המרכזי' }), value: topArtist?.name ?? '—' };
-    case 'topArtistPlays': return { label: label({ es: 'plays del artista #1', en: '#1 artist plays', he: 'השמעות של האמן במקום הראשון' }), value: numeric(topArtist?.plays ?? 0) };
+    case 'topArtistPlays': return { label: label({ es: 'reproducciones de su artista más escuchado', en: 'plays of the most-heard artist', he: 'השמעות של האמן המושמע ביותר' }), value: numeric(topArtist?.plays ?? 0) };
     case 'topGenre': {
       const genre = data.top_genres
         ?.map(entry => entry.name)
@@ -281,7 +283,7 @@ function getMetric(kind: MetricKind, data: MusicDnaData, lang: Lang): ChapterMet
     }
     case 'obsessions': return { label: label({ es: 'obsesiones detectadas', en: 'detected obsessions', he: 'אובססיות שזוהו' }), value: numeric(data.obsessions?.length ?? 0) };
     case 'streak': return { label: label({ es: 'días de racha máxima', en: 'longest streak days', he: 'ימים ברצף הארוך ביותר' }), value: numeric(data.records?.longest_streak_days ?? 0) };
-    case 'maxDay': return { label: label({ es: 'plays en el día récord', en: 'plays on the record day', he: 'השמעות ביום השיא' }), value: numeric(data.records?.max_day_plays ?? 0) };
+    case 'maxDay': return { label: label({ es: 'reproducciones en el día récord', en: 'plays on the record day', he: 'השמעות ביום השיא' }), value: numeric(data.records?.max_day_plays ?? 0) };
     case 'allTimeMaxDay': return {
       label: label({ es: 'récord diario histórico', en: 'all-time daily record', he: 'שיא יומי בכל הארכיון' }),
       value: numeric(data.records?.max_day_plays ?? 0),
@@ -466,103 +468,305 @@ function MotifGeometry({ motif }: { motif: MuseumChapterMotif }) {
   }
 }
 
-function ChapterArtwork({ motif }: { motif: MuseumChapterMotif }) {
+/** Readings worked out from the plays. Everything else is counted straight from the records. */
+const CALCULATED_METRICS: ReadonlySet<MetricKind> = new Set<MetricKind>([
+  'hours', 'topGenre', 'countries', 'topCountry', 'obsessions', 'streak', 'matchRate', 'sessions',
+]);
+
+/** Where the two figures come from and which years they cover, in one sentence. */
+function getSourceNote(metrics: readonly ChapterMetric[], data: MusicDnaData, lang: Lang): string {
+  const years = (data.yearly_eras ?? [])
+    .filter(era => era.plays > 0 && Number.isFinite(era.year))
+    .map(era => era.year);
+  const first = years.length > 0 ? Math.min(...years) : null;
+  const last = years.length > 0 ? Math.max(...years) : null;
+  const span = first === null || last === null
+    ? ''
+    : first === last
+      ? `, ${last}`
+      : pickLanguage(lang, { es: `, de ${first} a ${last}`, en: `, ${first} to ${last}`, he: `, \u2066${first}\u2069 עד \u2066${last}\u2069` });
+  const source = metrics.some(metric => CALCULATED_METRICS.has(metric.kind))
+    ? pickLanguage(lang, { es: 'Calculado a partir de este archivo', en: 'Calculated from this archive', he: 'מחושב מתוך הארכיון הזה' })
+    : pickLanguage(lang, { es: 'Contado en este archivo', en: 'Counted in this archive', he: 'נספר בארכיון הזה' });
+  return `${source}${span}.`;
+}
+
+/** The pictures are generated scenes, so the page says it next to the facts. */
+const IMAGINED_SCENE: LocalizedText = {
+  es: 'La escena es imaginada, no una fotografía.',
+  en: 'The scene is imagined, not a photograph.',
+  he: 'הסצנה מדומיינת ואינה תצלום.',
+};
+
+/**
+ * The menu, the progress bar and this header count the same way: the hubs in
+ * order and, inside them, the rooms that are chapters.
+ */
+const CHAPTER_ORDER: readonly string[] = MUSEUM_HUB_IDS
+  .flatMap(hub => MUSEUM_HUB_ROOMS[hub] as readonly string[])
+  .filter(room => (MUSEUM_CHAPTER_TABS as readonly string[]).includes(room));
+
+/** The longest line, in characters, once a title is set on at most two lines. It decides the size of the type. */
+function titleMeasure(title: string): number {
+  const words = title.trim().split(/\s+/);
+  return words.slice(1).reduce((best, _, index) => Math.min(
+    best,
+    Math.max(words.slice(0, index + 1).join(' ').length, words.slice(index + 1).join(' ').length),
+  ), title.trim().length);
+}
+
+/**
+ * The room column is centred beside the sidebar, and the opening picture runs
+ * from one to the other. CSS cannot see how wide that gap is, so it is measured
+ * before the first paint and whenever the column changes.
+ */
+function useFullBleed(sectionRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const main = section?.closest('main');
+    const shell = main?.parentElement;
+    if (!section || !main || !shell) return undefined;
+
+    const fit = () => {
+      const padding = getComputedStyle(main);
+      const column = main.getBoundingClientRect();
+      const area = shell.getBoundingClientRect();
+      let left = area.left;
+      let right = area.right;
+      for (const neighbour of shell.children) {
+        const box = neighbour.getBoundingClientRect();
+        if (neighbour === main || box.width === 0 || box.height === 0) continue;
+        if (box.right <= column.left + 1) left = Math.max(left, box.right);
+        else if (box.left >= column.right - 1) right = Math.min(right, box.left);
+      }
+      const pixels = (value: string) => Number.parseFloat(value) || 0;
+      const bleed = {
+        top: pixels(padding.paddingTop),
+        left: column.left + pixels(padding.paddingLeft) - left,
+        right: right - column.right + pixels(padding.paddingRight),
+      };
+      for (const [side, value] of Object.entries(bleed)) {
+        section.style.setProperty(`--chapter-bleed-${side}`, `${Math.max(0, Math.floor(value))}px`);
+      }
+    };
+
+    fit();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(fit);
+    observer.observe(main);
+    observer.observe(shell);
+    return () => observer.disconnect();
+  }, [sectionRef]);
+}
+
+const POINTER_STEP_MS = 80;
+
+/** Lets the scene lean a few pixels towards the pointer. The stylesheet uses it in the expressive mode only. */
+function usePointerLean(sectionRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !(window.matchMedia?.('(pointer: fine)').matches ?? false)) return undefined;
+
+    let last = 0;
+    const lean = (x: number, y: number) => {
+      section.style.setProperty('--chapter-lean-x', x.toFixed(2));
+      section.style.setProperty('--chapter-lean-y', y.toFixed(2));
+    };
+    const follow = (event: PointerEvent) => {
+      if (event.timeStamp - last < POINTER_STEP_MS) return;
+      last = event.timeStamp;
+      const box = section.getBoundingClientRect();
+      lean(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);
+    };
+    const settle = () => lean(0, 0);
+
+    section.addEventListener('pointermove', follow, { passive: true });
+    section.addEventListener('pointerleave', settle);
+    return () => {
+      section.removeEventListener('pointermove', follow);
+      section.removeEventListener('pointerleave', settle);
+    };
+  }, [sectionRef]);
+}
+
+/**
+ * The opening picture of a room. Decorative: the title and the deck beside it
+ * say what the room is. While it loads, and when a room has no picture yet, the
+ * painted night behind it is what shows.
+ */
+export function RoomPicture({ room, eager = false }: { room: string; eager?: boolean }) {
+  const [failedRoom, setFailedRoom] = useState<string | null>(null);
+  const art = roomArtFor(room);
+  if (!art || failedRoom === room) return null;
+
   return (
-    <div className="museum-chapter__art" aria-hidden="true">
-      <span className="museum-chapter__halo museum-chapter__halo--one" />
-      <span className="museum-chapter__halo museum-chapter__halo--two" />
-      <svg viewBox="0 0 332 212" focusable="false">
-        <MotifGeometry motif={motif} />
-      </svg>
-      <span className="museum-chapter__art-caption">NOVA / {motif.toUpperCase()}</span>
-    </div>
+    <picture key={room} className="museum-chapter__picture">
+      <source type="image/avif" srcSet={art.avif} sizes={art.sizes} />
+      <source type="image/webp" srcSet={art.webp} sizes={art.sizes} />
+      <img
+        src={art.src}
+        alt=""
+        width={art.width}
+        height={art.height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding="async"
+        draggable={false}
+        onError={() => setFailedRoom(room)}
+      />
+    </picture>
+  );
+}
+
+/** The crystal mark of a room. The line drawing it was modelled from stays as its fallback. */
+export function RoomEmblem({ room, className = '', eager = false }: { room: string; className?: string; eager?: boolean }) {
+  const [failedRoom, setFailedRoom] = useState<string | null>(null);
+  const emblem = roomEmblemFor(room);
+
+  return (
+    <span className={`museum-chapter__emblem ${className}`.trim()} aria-hidden="true">
+      {emblem && failedRoom !== room ? (
+        <picture key={room}>
+          <source type="image/avif" srcSet={emblem.avif} />
+          <img
+            src={emblem.webp}
+            alt=""
+            width={ROOM_EMBLEM_PIXELS}
+            height={ROOM_EMBLEM_PIXELS}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            onError={() => setFailedRoom(room)}
+          />
+        </picture>
+      ) : (
+        <svg viewBox="0 0 332 212" focusable="false">
+          <MotifGeometry motif={museumVisualFor(room).chapterMotif} />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+interface RoomOpeningProps {
+  room: string;
+  lang: Lang;
+  title: string;
+  /** One or two sentences. */
+  deck: string;
+  /** Read with the title as the name of the section: chapter number, collection. */
+  spoken?: ReactNode;
+  /** Small print under the deck. */
+  note?: string;
+  density?: 'compact' | 'cinematic';
+  /** Figures of the room, on the glass plate over the picture. */
+  children?: ReactNode;
+}
+
+/**
+ * The opening spread of a room: its picture from edge to edge, the title over
+ * the dark side, one deck and one plate of glass with the figures.
+ */
+export function RoomOpening({ room, lang, title, deck, spoken, note, density = 'compact', children }: RoomOpeningProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const id = useId();
+  const { chapterMotif, family, palette } = museumVisualFor(room);
+  const focus = roomArtFocus(room);
+  const hasPicture = roomArtFor(room) !== null;
+  const spokenId = `${id}-spoken`;
+  const titleId = `${id}-title`;
+
+  useFullBleed(sectionRef);
+  usePointerLean(sectionRef);
+
+  const style = {
+    '--chapter-primary': palette[0],
+    '--chapter-secondary': palette[1],
+    '--chapter-tertiary': palette[2],
+    '--chapter-focus-x': `${focus.x}%`,
+    '--chapter-focus-y': `${focus.y}%`,
+    '--chapter-title-measure': titleMeasure(title),
+  } as React.CSSProperties & Record<`--${string}`, string | number>;
+
+  return (
+    <section
+      ref={sectionRef}
+      className={`museum-chapter museum-chapter--${density}`}
+      style={style}
+      aria-labelledby={spoken ? `${titleId} ${spokenId}` : titleId}
+      data-testid="museum-chapter"
+      data-chapter={room}
+      data-family={family}
+      data-motif={chapterMotif}
+      data-density={density}
+      data-picture={hasPicture}
+      dir={directionFor(lang)}
+    >
+      <div className="museum-chapter__stage" aria-hidden="true">
+        <div className="museum-chapter__scene">
+          <span className="museum-chapter__night" />
+          <RoomPicture room={room} eager />
+        </div>
+        <span className="museum-chapter__haze" />
+        <span className="museum-chapter__scrim" />
+      </div>
+
+      <div className="museum-chapter__copy">
+        {spoken ? <p id={spokenId} className="sr-only">{spoken}</p> : null}
+        <div className="museum-chapter__headline">
+          <div className="museum-chapter__title">
+            <RoomEmblem room={room} eager />
+            <h1 id={titleId}>{title}</h1>
+          </div>
+        </div>
+        <p className="museum-chapter__description">{deck}</p>
+        {note ? <p className="museum-chapter__note">{note}</p> : null}
+      </div>
+
+      {children}
+    </section>
   );
 }
 
 export default function MuseumChapterHeader({ activeTab, data, lang, density = 'compact', routePosition }: MuseumChapterHeaderProps) {
   const definition = CHAPTERS[activeTab as MuseumChapterTab];
-  const visualIdentity = museumVisualFor(activeTab);
-  const reactId = useId();
-
   if (!definition) return null;
 
-  const copy = (key: 'eyebrow' | 'title' | 'description') => definition[key][lang];
-  const primaryMetric = getMetric(definition.metrics[0], data, lang);
-  const secondaryMetric = getMetric(definition.metrics[1], data, lang);
-  const topShare = Math.min(0.3, Math.max(0.02, (data.top_artists?.[0]?.plays ?? 0) / Math.max(data.core_metrics.total_plays, 1)));
-  const archiveDensity = Math.min(0.9, Math.max(0.18, data.core_metrics.unique_artists / Math.max(data.core_metrics.unique_tracks, 1)));
-  const tempoSeconds = Math.max(9, 17 - topShare * 24);
-  const headingId = `museum-chapter-${reactId.replace(/:/g, '')}`;
-  const displayChapter = routePosition
-    ? String(routePosition.current).padStart(2, '0')
-    : definition.number;
-  const displayTotal = routePosition?.total ?? MUSEUM_CHAPTER_TABS.length;
-  const style = {
-    '--chapter-primary': visualIdentity.palette[0],
-    '--chapter-secondary': visualIdentity.palette[1],
-    '--chapter-tertiary': visualIdentity.palette[2],
-    '--chapter-grid-opacity': 0.2 + archiveDensity * 0.34,
-    '--chapter-scan-opacity': 0.08 + topShare * 0.4,
-    '--chapter-halo-opacity': 0.16 + topShare * 0.6,
-    '--chapter-beam-tempo': `${tempoSeconds.toFixed(1)}s`,
-    '--chapter-scan-tempo': `${(tempoSeconds * 1.3).toFixed(1)}s`,
-    '--chapter-ring-tempo': `${(tempoSeconds * 1.4).toFixed(1)}s`,
-    '--chapter-dash-tempo': `${(tempoSeconds * 0.75).toFixed(1)}s`,
-    '--chapter-spin-tempo': `${(tempoSeconds * 1.8).toFixed(1)}s`,
-    '--chapter-float-tempo': `${(tempoSeconds * 0.55).toFixed(1)}s`,
-    '--chapter-pulse-tempo': `${(tempoSeconds * 0.32).toFixed(1)}s`,
-  } as React.CSSProperties & Record<`--${string}`, string | number>;
+  const metrics = definition.metrics.map(kind => ({ kind, ...measure(kind, data, lang) }));
+  const current = routePosition?.current ?? CHAPTER_ORDER.indexOf(activeTab) + 1;
+  const total = routePosition?.total ?? CHAPTER_ORDER.length;
+  const note = [
+    getSourceNote(metrics, data, lang),
+    ...(roomArtFor(activeTab) ? [IMAGINED_SCENE[lang]] : []),
+  ].join(' ');
 
   return (
-    <section
-      className={`museum-chapter museum-chapter--${density}`}
-      style={style}
-      aria-labelledby={headingId}
-      data-testid="museum-chapter"
-      data-chapter={activeTab}
-      data-family={visualIdentity.family}
-      data-motif={visualIdentity.chapterMotif}
-      data-density={density}
-      dir={directionFor(lang)}
+    <RoomOpening
+      room={activeTab}
+      lang={lang}
+      title={definition.title[lang]}
+      deck={definition.description[lang]}
+      note={note}
+      density={density}
+      spoken={(
+        <>
+          <span>{pickLanguage(lang, { es: `Capítulo ${current} de ${total}`, en: `Chapter ${current} of ${total}`, he: `פרק ${current} מתוך ${total}` })}</span>
+          {'. '}
+          <span>{definition.eyebrow[lang]}</span>
+        </>
+      )}
     >
-      <div className="museum-chapter__ambient" aria-hidden="true">
-        <span className="museum-chapter__beam" />
-        <span className="museum-chapter__scan" />
-      </div>
-
-      <div className="museum-chapter__content">
-        <div className="museum-chapter__copy">
-          <p className="museum-chapter__eyebrow">
-            <span className="museum-chapter__emoji" aria-hidden="true">{definition.emoji}</span>
-            <span>{pickLanguage(lang, { es: 'Capítulo', en: 'Chapter', he: 'פרק' })} {displayChapter}</span>
-            <span className="museum-chapter__eyebrow-separator" aria-hidden="true">/</span>
-            <span>{copy('eyebrow')}</span>
-          </p>
-
-          <h1 id={headingId}>{copy('title')}</h1>
-          <p className="museum-chapter__description">{copy('description')}</p>
-        </div>
-
-        <dl
-          className="museum-chapter__metrics"
-          aria-label={pickLanguage(lang, { es: 'Señales del archivo', en: 'Archive signals', he: 'אותות מהארכיון' })}
-        >
-          {[primaryMetric, secondaryMetric].map(metric => (
-            <div className="museum-chapter__metric" key={`${metric.label}-${metric.value}`}>
-              <dt>{metric.label}</dt>
-              <dd title={metric.value}>{metric.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <ChapterArtwork motif={visualIdentity.chapterMotif} />
-      </div>
-
-      <div className="museum-chapter__footer" aria-hidden="true">
-        <span className="museum-chapter__footer-wordmark">NOVA MUSIC LAB</span>
-        <span className="museum-chapter__footer-line" />
-        <bdi dir="ltr">{displayChapter} / {displayTotal}</bdi>
-      </div>
-    </section>
+      <dl
+        className="museum-chapter__metrics"
+        aria-label={pickLanguage(lang, { es: 'Señales del archivo', en: 'Archive signals', he: 'אותות מהארכיון' })}
+      >
+        {metrics.map(metric => (
+          <div className="museum-chapter__metric" key={metric.kind}>
+            <dt>{metric.label}</dt>
+            <dd><bdi>{metric.value}</bdi></dd>
+          </div>
+        ))}
+      </dl>
+    </RoomOpening>
   );
 }

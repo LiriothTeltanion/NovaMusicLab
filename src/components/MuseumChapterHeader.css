@@ -1,251 +1,469 @@
+/* ── The opening spread of a room ───────────────────────────────────────────
+ * A night scene runs from the sidebar to the edge of the window and dissolves
+ * into the page. The title sits on its dark side, the figures on one plate of
+ * glass over the other. The scene is night in all fourteen themes, so the ink
+ * on it is always light; only the ground it dissolves into changes.
+ *
+ * Sizes follow the room column (`nova-room` container), never the viewport
+ * width: the sidebar takes a different share of it at every breakpoint. */
 .museum-chapter {
   --chapter-primary: var(--c1);
   --chapter-secondary: var(--c3);
   --chapter-tertiary: var(--c2);
-  --chapter-text-accent: var(--chapter-primary);
-  --chapter-caption-ink: color-mix(in srgb, var(--fg) 72%, transparent);
-  --chapter-meta-ink: color-mix(in srgb, var(--fg) 50%, transparent);
-  --chapter-grid-opacity: 0.34;
-  --chapter-scan-opacity: 0.12;
-  --chapter-halo-opacity: 0.2;
-  --chapter-beam-tempo: 14s;
-  --chapter-scan-tempo: 18.2s;
-  --chapter-ring-tempo: 19.6s;
-  --chapter-dash-tempo: 10.5s;
-  --chapter-spin-tempo: 25.2s;
-  --chapter-float-tempo: 7.7s;
-  --chapter-pulse-tempo: 4.5s;
+  --chapter-ground: color-mix(in srgb, var(--bg) 62%, #02040b);
+  --chapter-ink: #f8faff;
+  --chapter-ink-soft: #e3e9f7;
+
+  /* Measured by the component; these are the paddings of the room column. */
+  --chapter-bleed-top: 1rem;
+  --chapter-bleed-left: 1rem;
+  --chapter-bleed-right: 1rem;
+
+  --chapter-height: 40svh;
+  --chapter-title-cap: min(8.9svh, 5rem);
+  --chapter-copy-width: min(60cqi, 43rem);
+  --chapter-dissolve: clamp(3.5rem, 9svh, 6rem);
+
   position: relative;
   isolation: isolate;
-  min-height: 12.25rem;
-  margin-bottom: clamp(0.85rem, 1.7vw, 1.35rem);
+  display: grid;
+  align-items: end;
+  box-sizing: border-box;
+  margin-block: calc(-1 * var(--chapter-bleed-top)) 0.75rem;
+  margin-left: calc(-1 * var(--chapter-bleed-left));
+  margin-right: calc(-1 * var(--chapter-bleed-right));
+  padding-left: var(--chapter-bleed-left);
+  padding-right: var(--chapter-bleed-right);
+  color: var(--chapter-ink);
+}
+
+.museum-chapter--cinematic {
+  --chapter-height: 45svh;
+  --chapter-title-cap: min(10.4svh, 6rem);
+}
+
+[data-mode='light'] .museum-chapter {
+  --chapter-ground: #060a17;
+}
+
+@media (min-width: 768px) {
+  .museum-chapter {
+    --chapter-bleed-top: 2rem;
+    --chapter-bleed-left: 2rem;
+    --chapter-bleed-right: 2rem;
+  }
+}
+
+/* ── Stage: night, picture, haze and scrim, dissolved together ───────────── */
+.museum-chapter__stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--chapter-primary) 34%, transparent);
-  border-radius: clamp(1.25rem, 2.4vw, 1.75rem);
+  pointer-events: none;
+  background: var(--chapter-ground);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--chapter-dissolve)), rgb(0 0 0 / 0.78) calc(100% - var(--chapter-dissolve) * 0.72), rgb(0 0 0 / 0.34) calc(100% - var(--chapter-dissolve) * 0.36), rgb(0 0 0 / 0.1) calc(100% - var(--chapter-dissolve) * 0.14), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--chapter-dissolve)), rgb(0 0 0 / 0.78) calc(100% - var(--chapter-dissolve) * 0.72), rgb(0 0 0 / 0.34) calc(100% - var(--chapter-dissolve) * 0.36), rgb(0 0 0 / 0.1) calc(100% - var(--chapter-dissolve) * 0.14), transparent);
+}
+
+/* The spare margin hides the edges while the scene leans towards the pointer. */
+.museum-chapter__scene {
+  position: absolute;
+  inset: -0.75rem -1rem;
+}
+
+[dir='rtl'] > .museum-chapter__stage > .museum-chapter__scene {
+  transform-origin: center;
+  scale: -1 1;
+}
+
+.museum-chapter__picture,
+.museum-chapter__night,
+.museum-chapter__haze,
+.museum-chapter__scrim {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.museum-chapter__picture img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  /* A wide band shows the whole width and about 70 % of the height: this
+     brings the subject to the middle of what is left. */
+  object-position: 50% clamp(0%, calc((var(--chapter-focus-y) - 35%) / 0.3), 100%);
+  transform-origin: var(--chapter-focus-x) var(--chapter-focus-y);
+}
+
+/* The painted night: what a room shows while its picture loads, and instead of
+ * one when it has none. A lamp on a wet horizon in the colours of the room. */
+.museum-chapter__night {
   background:
-    radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--chapter-primary) 20%, transparent), transparent 38%),
-    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--chapter-secondary) 18%, transparent), transparent 36%),
-    linear-gradient(118deg, color-mix(in srgb, var(--bg) 90%, var(--chapter-primary) 10%), color-mix(in srgb, var(--bg) 92%, var(--chapter-secondary) 8%));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    inset 0 -36px 70px rgba(0, 0, 0, 0.11),
-    0 22px 54px color-mix(in srgb, var(--chapter-primary) 10%, transparent);
+    radial-gradient(9% 7% at 71% 57%, rgb(255 255 255 / 0.9), transparent 100%),
+    radial-gradient(34% 30% at 71% 57%, color-mix(in srgb, var(--chapter-primary) 78%, transparent), transparent 100%),
+    radial-gradient(58% 9% at 71% 57.5%, color-mix(in srgb, var(--chapter-primary) 70%, white 10%), transparent 100%),
+    radial-gradient(70% 62% at 90% 44%, color-mix(in srgb, var(--chapter-secondary) 46%, transparent), transparent 100%),
+    linear-gradient(to bottom, #03050d, #0a0f22 40%, color-mix(in srgb, var(--chapter-secondary) 34%, #0a0f20) 57.5%, #04060e 58%, #02030a);
 }
 
-.museum-chapter::before {
+.museum-chapter__night::after {
+  position: absolute;
+  inset: 58% 0 0;
   content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--chapter-primary) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--chapter-primary) 8%, transparent) 1px, transparent 1px);
-  background-size: 30px 30px;
-  opacity: var(--chapter-grid-opacity);
-  mask-image: linear-gradient(90deg, black, transparent 68%);
-  -webkit-mask-image: linear-gradient(90deg, black, transparent 68%);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgb(2 4 11 / 0.5) 3px 5px),
+    radial-gradient(13% 120% at 71% 0, color-mix(in srgb, var(--chapter-primary) 86%, white 14%), transparent 100%),
+    radial-gradient(34% 130% at 78% 0, color-mix(in srgb, var(--chapter-secondary) 46%, transparent), transparent 100%);
+  opacity: 0.72;
 }
 
-.museum-chapter::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 8%;
-  left: 8%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--chapter-primary), var(--chapter-secondary), transparent);
-  opacity: 0.86;
-  box-shadow: 0 0 20px var(--chapter-primary);
-}
-
-.museum-chapter__ambient,
-.museum-chapter__ambient > span {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.museum-chapter__ambient {
-  z-index: -1;
-  overflow: hidden;
-}
-
-.museum-chapter__beam {
-  width: 42%;
-  left: auto !important;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--chapter-tertiary) 13%, transparent), transparent);
-  transform: skewX(-18deg) translateX(95%);
-  animation: museum-chapter-beam var(--chapter-beam-tempo) ease-in-out infinite alternate;
+/* Mist between the picture and the title, so the two are not on one plane. */
+.museum-chapter__haze {
+  inset: 34% -18% 0;
+  background:
+    radial-gradient(36% 46% at 30% 62%, color-mix(in srgb, var(--chapter-secondary) 26%, transparent), transparent 100%),
+    radial-gradient(44% 38% at 74% 78%, color-mix(in srgb, var(--chapter-primary) 18%, transparent), transparent 100%);
+  opacity: 0.5;
   mix-blend-mode: screen;
 }
 
-.museum-chapter__scan {
-  background: repeating-linear-gradient(0deg, transparent 0 7px, color-mix(in srgb, var(--chapter-primary) 7%, transparent) 8px);
-  opacity: var(--chapter-scan-opacity);
-  animation: museum-chapter-scan var(--chapter-scan-tempo) linear infinite;
+/* At least 62 % of ground under every line of text: 4.5:1 for the deck even if
+ * the picture were white. `roomContrast` in the tests keeps this honest. */
+.museum-chapter__scrim {
+  --scrim-end: calc(var(--chapter-bleed-left) + var(--chapter-copy-width));
+  background:
+    linear-gradient(to right, rgb(from var(--chapter-ground) r g b / 0.8) 0, rgb(from var(--chapter-ground) r g b / 0.72) calc(var(--scrim-end) * 0.7), rgb(from var(--chapter-ground) r g b / 0.62) var(--scrim-end), rgb(from var(--chapter-ground) r g b / 0.24) calc(var(--scrim-end) + 9rem), transparent calc(var(--scrim-end) + 18rem));
 }
 
-.museum-chapter__content {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(11rem, 13rem) minmax(11.5rem, 15.5rem);
-  align-items: center;
-  gap: clamp(0.8rem, 1.7vw, 1.35rem);
-  box-sizing: border-box;
-  min-height: 12.25rem;
-  padding: clamp(1rem, 2vw, 1.45rem);
-  padding-bottom: clamp(1.75rem, 2.35vw, 2rem);
+[dir='rtl'] > .museum-chapter__stage > .museum-chapter__scrim {
+  --scrim-end: calc(var(--chapter-bleed-right) + var(--chapter-copy-width));
+  background:
+    linear-gradient(to left, rgb(from var(--chapter-ground) r g b / 0.8) 0, rgb(from var(--chapter-ground) r g b / 0.72) calc(var(--scrim-end) * 0.7), rgb(from var(--chapter-ground) r g b / 0.62) var(--scrim-end), rgb(from var(--chapter-ground) r g b / 0.24) calc(var(--scrim-end) + 9rem), transparent calc(var(--scrim-end) + 18rem));
 }
 
+/* ── Title, deck and small print ─────────────────────────────────────────── */
 .museum-chapter__copy {
-  min-width: 0;
-  max-width: 42rem;
+  grid-area: 1 / 1;
+  display: grid;
+  box-sizing: border-box;
+  align-content: end;
+  width: 100%;
+  max-width: var(--chapter-copy-width);
+  min-height: var(--chapter-height);
+  padding-block: 1.5rem calc(var(--chapter-dissolve) * 0.82);
 }
 
-/* The cinematic title is sized against this column rather than the viewport.
- * The room is narrowed by the sidebar *and* by the art panel, so a
- * viewport-based clamp asked for a font larger than its own column could hold
- * and long words broke mid-word ("The Personalit/y Mirror" — 11 characters
- * needing 411px in a 336px column). `cqi` keeps the display face proportional
- * to the space it actually has. Containment is safe here: every grid track
- * that holds this element is sized by fr/minmax, never by its content. */
-.museum-chapter--cinematic .museum-chapter__copy {
-  container-type: inline-size;
+/* The title is set against the width it really has. */
+.museum-chapter__headline {
+  container: chapter-headline / inline-size;
 }
 
-.museum-chapter__eyebrow {
+.museum-chapter__title {
+  --mark: 3.5rem;
+  --mark-gap: 1rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.58rem;
-  color: var(--chapter-text-accent);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-  font-size: clamp(0.75rem, 1vw, 0.82rem);
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.museum-chapter__emoji {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.72rem;
-  height: 1.72rem;
-  border: 1px solid color-mix(in srgb, var(--chapter-primary) 42%, transparent);
-  border-radius: 0.62rem;
-  background: color-mix(in srgb, var(--chapter-primary) 12%, transparent);
-  font-size: 0.88rem;
-  letter-spacing: 0;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--chapter-primary) 22%, transparent);
-}
-
-.museum-chapter__eyebrow-separator {
-  color: color-mix(in srgb, var(--chapter-secondary) 72%, var(--fg));
+  align-items: flex-start;
+  gap: var(--mark-gap);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(2.25rem, min(calc((100cqi - var(--mark) - var(--mark-gap)) / (var(--chapter-title-measure) * 0.585)), var(--chapter-title-cap)), 6rem);
 }
 
 .museum-chapter h1 {
-  max-width: 18ch;
+  min-width: 0;
   margin: 0;
-  color: var(--fg);
-  font-family: var(--font-display, "Space Grotesk", Inter, system-ui, sans-serif);
-  font-size: clamp(2rem, 3.45vw, 3.25rem);
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 0.96;
+  color: var(--chapter-ink);
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
   text-wrap: balance;
-  text-shadow: 0 8px 30px color-mix(in srgb, var(--chapter-primary) 18%, transparent);
+  text-shadow: 0 0.04em 0.5em rgb(2 4 11 / 0.55);
+}
+
+.museum-chapter h1:focus-visible {
+  outline: 2px solid var(--chapter-primary);
+  outline-offset: 0.12em;
+}
+
+/* Centred on the first line of the title, whatever its size. */
+.museum-chapter__emblem {
+  flex: none;
+  display: block;
+  width: var(--mark, 3.5rem);
+  aspect-ratio: 1;
+  margin-block-start: max(0rem, calc(0.49em - var(--mark, 3.5rem) / 2));
+}
+
+.museum-chapter__emblem :is(picture, img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .museum-chapter__description {
-  max-width: 38rem;
-  margin: 0.62rem 0 0;
-  color: var(--chapter-caption-ink);
-  font-size: clamp(0.82rem, 1.15vw, 0.91rem);
-  line-height: 1.45;
+  max-width: 56ch;
+  margin: 0.9rem 0 0;
+  padding-inline-start: calc(3.5rem + 1rem);
+  color: var(--chapter-ink);
+  font-size: clamp(1.0625rem, 2.05cqi, 1.375rem);
+  line-height: 1.42;
+  text-wrap: pretty;
 }
 
+.museum-chapter__note {
+  max-width: 72ch;
+  margin: 0.6rem 0 0;
+  padding-inline-start: calc(3.5rem + 1rem);
+  color: var(--chapter-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* ── Figures: the only plate of glass ────────────────────────────────────── */
 .museum-chapter__metrics {
+  position: relative;
+  grid-area: 1 / 1;
+  justify-self: end;
+  box-sizing: border-box;
   display: grid;
-  gap: 0.5rem;
-  min-width: 0;
-  margin: 0;
+  gap: 0.55rem;
+  width: max-content;
+  max-width: min(32cqi, 19rem);
+  margin: 0 0 calc(var(--chapter-dissolve) * 0.7);
+  padding: 0.95rem 1.2rem 1.05rem;
+  border: 1px solid rgb(255 255 255 / 0.17);
+  border-radius: 1.1rem;
+  background: rgb(from var(--chapter-ground) r g b / 0.66);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1.4rem 3rem -1rem rgb(0 0 0 / 0.65);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
 }
 
 .museum-chapter__metric {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
   min-width: 0;
-  padding: 0.55rem 0.7rem 0.58rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--chapter-primary) 25%, transparent);
-  border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(12px);
 }
 
-.museum-chapter__metric dt {
-  grid-row: 2;
-  margin-top: 0.2rem;
-  overflow: hidden;
-  color: var(--chapter-caption-ink);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
+.museum-chapter__metric:first-child {
+  display: grid;
 }
 
 .museum-chapter__metric dd {
-  grid-row: 1;
+  order: -1;
+  min-width: 0;
   margin: 0;
-  overflow: hidden;
-  color: var(--fg);
-  font-size: clamp(0.9rem, 1.3vw, 1.02rem);
+  color: var(--chapter-ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.museum-chapter__metric:first-child dd {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.75rem, 3.3cqi, 2.6rem);
+  font-variant-numeric: normal;
   font-weight: 800;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-.museum-chapter__art {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 8.75rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--chapter-secondary) 24%, transparent);
-  border-radius: clamp(1rem, 2vw, 1.35rem);
-  background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--chapter-primary) 15%, transparent), transparent 60%),
-    linear-gradient(150deg, color-mix(in srgb, var(--chapter-secondary) 10%, transparent), color-mix(in srgb, var(--bg) 48%, transparent));
-  box-shadow: inset 0 0 45px color-mix(in srgb, var(--chapter-secondary) 8%, transparent);
+.museum-chapter__metric dt {
+  min-width: 0;
+  color: var(--chapter-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-wrap: pretty;
 }
 
-.museum-chapter__art::before {
-  content: '';
-  position: absolute;
-  inset: 14%;
-  border: 1px solid color-mix(in srgb, var(--chapter-primary) 16%, transparent);
-  border-radius: 50%;
-  animation: museum-chapter-ring var(--chapter-ring-tempo) linear infinite;
+.museum-chapter__metric:first-child dt {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
 }
 
-.museum-chapter__art svg {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 17rem);
-  height: auto;
+:root[lang='he'] .museum-chapter__metric dd {
+  letter-spacing: 0;
+}
+
+/* ── Narrow column: the picture on top, the words on its dark foot ───────── */
+@container nova-room (max-width: 43.99rem) {
+  .museum-chapter {
+    --chapter-height: 0;
+    --chapter-window: clamp(7rem, 21svh, 13rem);
+    --chapter-copy-width: 100%;
+    --chapter-dissolve: 2.5rem;
+  }
+
+  .museum-chapter__picture {
+    inset: 0 0 auto;
+    height: calc(var(--chapter-window) + 11rem);
+  }
+
+  /* A phone shows the whole height and about half of the width. */
+  .museum-chapter__picture img {
+    object-position: clamp(0%, calc((var(--chapter-focus-x) - 25%) / 0.5), 100%) 50%;
+  }
+
+  .museum-chapter__scrim,
+  [dir='rtl'] > .museum-chapter__stage > .museum-chapter__scrim {
+    background:
+      linear-gradient(to bottom, rgb(from var(--chapter-ground) r g b / 0.1), rgb(from var(--chapter-ground) r g b / 0.06) calc(var(--chapter-window) * 0.45), rgb(from var(--chapter-ground) r g b / 0.66) calc(var(--chapter-window) + 0.25rem), rgb(from var(--chapter-ground) r g b / 0.84) calc(var(--chapter-window) + 5rem), rgb(from var(--chapter-ground) r g b / 1) calc(var(--chapter-window) + 11rem));
+  }
+
+  .museum-chapter__copy {
+    padding-block: var(--chapter-window) 0;
+  }
+
+  .museum-chapter__title {
+    --mark: 2.75rem;
+    --mark-gap: 0.75rem;
+    font-size: clamp(1.9rem, min(calc((100cqi - var(--mark) - var(--mark-gap)) / (var(--chapter-title-measure) * 0.585)), 7svh), 4.25rem);
+  }
+
+  .museum-chapter__description,
+  .museum-chapter__note {
+    padding-inline-start: 0;
+  }
+
+  .museum-chapter__description {
+    margin-top: 0.7rem;
+    font-size: 1.0625rem;
+  }
+
+  .museum-chapter__note {
+    margin-top: 0.4rem;
+  }
+
+  .museum-chapter__metrics {
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    justify-self: stretch;
+    gap: 0.9rem;
+    width: auto;
+    max-width: none;
+    margin: 0.9rem 0 1.25rem;
+    padding: 0.8rem 1rem 0.85rem;
+  }
+
+  .museum-chapter__metric,
+  .museum-chapter__metric:first-child {
+    display: grid;
+  }
+
+  .museum-chapter__metric:first-child dd {
+    font-size: clamp(1.375rem, 7cqi, 1.875rem);
+  }
+
+  .museum-chapter__metric dd {
+    font-size: 1.125rem;
+  }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────────
+ * One authored moment per visit: the scene settles inside its still frame while
+ * the title rises into place. After that only the visitor's own scroll and
+ * pointer move it. Nothing here runs on a timer. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='expressive'] .museum-chapter__picture img {
+    animation: museum-chapter-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  [data-motion='expressive'] .museum-chapter__title,
+  [data-motion='expressive'] .museum-chapter__description {
+    animation: museum-chapter-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  [data-motion='expressive'] .museum-chapter__description {
+    animation-delay: 110ms;
+  }
+
+  [data-motion='expressive'] .museum-chapter__scene {
+    translate: calc(var(--chapter-lean-x, 0) * -0.6rem) calc(var(--chapter-lean-y, 0) * -0.3rem);
+    transition: translate 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-motion='calm'] .museum-chapter__picture img {
+    --settle-from: 1.02;
+    animation: museum-chapter-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The scene scrolls slower than the page. The compositor drives it, so it
+     costs nothing while the page is still. */
+  @supports (animation-timeline: scroll()) {
+    :is([data-motion='expressive'], [data-motion='calm']) .museum-chapter__stage::before {
+      content: none;
+    }
+
+    [data-motion='expressive'] .museum-chapter__picture {
+      --drift: 22%;
+      animation: museum-chapter-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55vh;
+    }
+
+    [data-motion='calm'] .museum-chapter__picture {
+      --drift: 9%;
+      animation: museum-chapter-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55vh;
+    }
+  }
+}
+
+@keyframes museum-chapter-settle {
+  from { scale: var(--settle-from, 1.07); }
+  to { scale: 1; }
+}
+
+@keyframes museum-chapter-rise {
+  from { opacity: 0; translate: 0 1.1rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes museum-chapter-drift {
+  to { transform: translate3d(0, var(--drift), 0); }
+}
+
+/* ── Preferences ─────────────────────────────────────────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  .museum-chapter__metrics {
+    background: var(--chapter-ground);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .museum-chapter__metrics {
+    background: rgb(from var(--chapter-ground) r g b / 0.92);
+  }
+}
+
+@media (forced-colors: active) {
+  .museum-chapter__stage {
+    display: none;
+  }
+
+  .museum-chapter__metrics {
+    border-color: CanvasText;
+  }
+}
+
+/* ── The line drawing behind each crystal mark, kept as its fallback ─────── */
+.museum-chapter__emblem svg {
   overflow: visible;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--chapter-primary) 30%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chapter-primary) 55%, transparent));
 }
 
 .museum-chapter__line,
@@ -263,510 +481,19 @@
 
 .museum-chapter__line--secondary {
   stroke: var(--chapter-secondary);
-  opacity: 0.72;
 }
 
 .museum-chapter__shape {
-  fill: color-mix(in srgb, var(--chapter-primary) 16%, transparent);
-  stroke: color-mix(in srgb, var(--chapter-primary) 82%, var(--fg));
-  stroke-width: 1.4;
+  fill: color-mix(in srgb, var(--chapter-primary) 30%, transparent);
+  stroke: var(--chapter-primary);
+  stroke-width: 1.5;
 }
 
 .museum-chapter__shape--secondary {
-  fill: color-mix(in srgb, var(--chapter-secondary) 20%, transparent);
+  fill: color-mix(in srgb, var(--chapter-secondary) 30%, transparent);
   stroke: var(--chapter-secondary);
 }
 
 .museum-chapter__node {
   fill: var(--chapter-tertiary);
-  stroke: color-mix(in srgb, var(--chapter-tertiary) 68%, white);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.museum-chapter__dash {
-  stroke-dasharray: 7 11;
-  animation: museum-chapter-dash var(--chapter-dash-tempo) linear infinite;
-}
-
-.museum-chapter__spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: museum-chapter-spin var(--chapter-spin-tempo) linear infinite;
-}
-
-.museum-chapter__float {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: museum-chapter-float var(--chapter-float-tempo) ease-in-out infinite alternate;
-}
-
-.museum-chapter__pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: museum-chapter-pulse var(--chapter-pulse-tempo) ease-in-out infinite;
-}
-
-.museum-chapter__halo {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(24px);
-  opacity: var(--chapter-halo-opacity);
-}
-
-.museum-chapter__halo--one {
-  top: 10%;
-  left: 8%;
-  width: 7rem;
-  height: 7rem;
-  background: var(--chapter-primary);
-}
-
-.museum-chapter__halo--two {
-  right: 4%;
-  bottom: 0;
-  width: 8rem;
-  height: 8rem;
-  background: var(--chapter-secondary);
-}
-
-.museum-chapter__art-caption {
-  position: absolute;
-  inset-inline-end: 1rem;
-  bottom: 0.75rem;
-  z-index: 2;
-  color: color-mix(in srgb, var(--chapter-primary) 68%, var(--fg));
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-}
-
-.museum-chapter__footer {
-  position: absolute;
-  inset-inline-end: clamp(1.5rem, 4vw, 3.25rem);
-  bottom: 0.72rem;
-  inset-inline-start: clamp(1.5rem, 4vw, 3.25rem);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  color: var(--chapter-meta-ink);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-}
-
-/* The two labels are short and must stay on one line; the rule between them
- * absorbs whatever is left. Without this the line's flex basis claimed the
- * whole row and both labels wrapped ("NOVA MUSIC / LAB", "01 / 9"). */
-.museum-chapter__footer > span:not(.museum-chapter__footer-line),
-.museum-chapter__footer > bdi {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-/* The footer carries two different kinds of text in one mono block: the
-   chapter counter, where monospace earns its place by keeping the digits from
-   shifting, and the wordmark, where it does not - that one is the logo and
-   belongs to the display face everywhere in the app. */
-.museum-chapter__footer-wordmark {
-  font-family: var(--font-display);
-  letter-spacing: 0.13em;
-}
-
-.museum-chapter__footer-line {
-  flex: 1 1 auto;
-  min-width: 1.5rem;
-  height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--chapter-primary) 42%, transparent), color-mix(in srgb, var(--chapter-secondary) 20%, transparent));
-}
-
-[data-mode='light'] .museum-chapter {
-  --chapter-text-accent: color-mix(in srgb, var(--chapter-primary) 54%, #172033);
-  --chapter-caption-ink: color-mix(in srgb, var(--fg) 78%, transparent);
-  --chapter-meta-ink: color-mix(in srgb, var(--fg) 60%, transparent);
-  background:
-    linear-gradient(color-mix(in srgb, var(--chapter-primary) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--chapter-primary) 7%, transparent) 1px, transparent 1px),
-    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--chapter-primary) 20%, transparent), transparent 38%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.94), color-mix(in srgb, var(--bg) 88%, #eaf2ff));
-  background-size: 30px 30px, 30px 30px, auto, auto;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 52px color-mix(in srgb, var(--chapter-primary) 10%, transparent);
-}
-
-[data-mode='light'] .museum-chapter__metric {
-  background: rgba(255, 255, 255, 0.76);
-}
-
-[data-mode='light'] .museum-chapter__art {
-  background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--chapter-primary) 13%, transparent), transparent 60%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.74), color-mix(in srgb, var(--chapter-secondary) 7%, transparent));
-}
-
-.museum-chapter[dir='rtl']::before {
-  mask-image: linear-gradient(270deg, black, transparent 68%);
-  -webkit-mask-image: linear-gradient(270deg, black, transparent 68%);
-}
-
-[data-motion='calm'] .museum-chapter__beam,
-[data-motion='calm'] .museum-chapter__scan,
-[data-motion='calm'] .museum-chapter__art::before,
-[data-motion='calm'] .museum-chapter__spin {
-  animation: none;
-}
-
-[data-motion='calm'] .museum-chapter__beam {
-  opacity: 0.22;
-}
-
-[data-motion='calm'] .museum-chapter__dash {
-  animation-duration: calc(var(--chapter-dash-tempo) * 2.4);
-}
-
-[data-motion='calm'] .museum-chapter__pulse,
-[data-motion='calm'] .museum-chapter__float {
-  animation-duration: calc(var(--chapter-pulse-tempo) * 2.2);
-}
-
-[data-motion='static'] .museum-chapter *,
-[data-motion='static'] .museum-chapter *::before,
-[data-motion='static'] .museum-chapter *::after {
-  animation: none !important;
-}
-
-@keyframes museum-chapter-beam {
-  from { transform: skewX(-18deg) translateX(105%); }
-  to { transform: skewX(-18deg) translateX(-230%); }
-}
-
-@keyframes museum-chapter-scan {
-  from { background-position: 0 0; }
-  to { background-position: 0 96px; }
-}
-
-@keyframes museum-chapter-ring {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes museum-chapter-dash {
-  to { stroke-dashoffset: -72; }
-}
-
-@keyframes museum-chapter-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes museum-chapter-float {
-  from { transform: translate3d(0, -2px, 0) rotate(-0.6deg); }
-  to { transform: translate3d(0, 5px, 0) rotate(0.8deg); }
-}
-
-@keyframes museum-chapter-pulse {
-  0%, 100% { opacity: 0.72; transform: scale(0.94); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-@media (max-width: 1120px) {
-  .museum-chapter__content {
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 11.5rem) minmax(10.5rem, 13rem);
-  }
-}
-
-@media (max-width: 920px) {
-  .museum-chapter__content {
-    grid-template-columns: minmax(0, 1fr) minmax(11.5rem, 15rem);
-    grid-template-rows: auto auto;
-    min-height: 12.75rem;
-  }
-
-  .museum-chapter__copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .museum-chapter__metrics {
-    grid-column: 1;
-    grid-row: 2;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 0.2rem;
-  }
-
-  .museum-chapter__art {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: stretch;
-    min-height: 8.75rem;
-  }
-}
-
-@media (max-width: 680px) {
-  .museum-chapter {
-    min-height: 0;
-    margin-bottom: 0.75rem;
-    border-radius: 1.25rem;
-  }
-
-  .museum-chapter__content {
-    display: block;
-    min-height: 0;
-    padding: 0.82rem 0.9rem 1.75rem;
-  }
-
-  .museum-chapter__copy,
-  .museum-chapter__metrics {
-    position: relative;
-    z-index: 2;
-  }
-
-  .museum-chapter__eyebrow {
-    gap: 0.34rem;
-    margin-bottom: 0.4rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-  }
-
-  .museum-chapter__emoji {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.52rem;
-    font-size: 0.78rem;
-  }
-
-  .museum-chapter h1 {
-    max-width: 16ch;
-    font-size: clamp(1.8rem, 8.7vw, 2.4rem);
-    line-height: 0.98;
-  }
-
-  .museum-chapter__description {
-    max-width: 34rem;
-    margin-top: 0.42rem;
-    font-size: 0.8125rem;
-    line-height: 1.38;
-  }
-
-  .museum-chapter__metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.4rem;
-    max-width: 26rem;
-    margin-top: 0.55rem;
-  }
-
-  .museum-chapter__art {
-    position: absolute;
-    top: -8%;
-    right: -12%;
-    bottom: 0;
-    z-index: 0;
-    width: 54%;
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    opacity: 0.18;
-    mask-image: linear-gradient(90deg, transparent, black 48%);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 48%);
-  }
-
-  .museum-chapter__art svg {
-    width: min(100%, 14rem);
-  }
-
-  .museum-chapter__metric {
-    min-width: 0;
-    width: 100%;
-    min-height: 3.05rem;
-    padding: 0.46rem 0.58rem 0.5rem;
-    border-radius: 0.78rem;
-    background: color-mix(in srgb, var(--bg) 76%, transparent);
-    backdrop-filter: blur(16px);
-  }
-
-  .museum-chapter__metric dt {
-    min-height: 2.3em;
-    margin-top: 0.14rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    line-height: 1.15;
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
-  }
-
-  .museum-chapter__metric dd {
-    font-size: 0.84rem;
-  }
-
-  .museum-chapter__footer {
-    inset-inline-end: 1rem;
-    bottom: 0.45rem;
-    inset-inline-start: 1rem;
-  }
-
-  .museum-chapter__footer > span:first-child {
-    display: none;
-  }
-
-  .museum-chapter__art-caption {
-    display: none;
-  }
-
-  .museum-chapter[dir='rtl'] .museum-chapter__art {
-    right: auto;
-    left: -12%;
-    mask-image: linear-gradient(270deg, transparent, black 48%);
-    -webkit-mask-image: linear-gradient(270deg, transparent, black 48%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .museum-chapter *,
-  .museum-chapter *::before,
-  .museum-chapter *::after {
-    animation: none !important;
-  }
-}
-
-/* Experience depth changes editorial rhythm without duplicating the chapter
-   component. Guided and every Atlas room receive a cinematic portal; Explore
-   and Deep Dive keep non-Atlas rooms compact. */
-@media (min-width: 921px) {
-  .museum-chapter--compact,
-  .museum-chapter--compact .museum-chapter__content {
-    min-height: 9.75rem;
-  }
-
-  .museum-chapter--compact .museum-chapter__content {
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 11.5rem) minmax(10rem, 13rem);
-    padding-block: 0.9rem 1.65rem;
-  }
-
-  .museum-chapter--compact .museum-chapter__art {
-    min-height: 7rem;
-  }
-
-  .museum-chapter--compact h1 {
-    font-size: clamp(1.85rem, 2.8vw, 2.65rem);
-  }
-
-  .museum-chapter--cinematic,
-  .museum-chapter--cinematic .museum-chapter__content {
-    min-height: clamp(17rem, 29vw, 21rem);
-  }
-
-  /* Cinematic headers go two-column here: title + metrics. These breakpoints
-   * are viewport-based, but the grid lives inside the room, which the sidebar
-   * narrows by ~150px — at 940px viewport the section is only 788px wide,
-   * which cannot hold a readable title plus metrics plus the decorative art.
-   * Forcing all three starved the title to ~166px ("The Contro/l Room" over
-   * three lines) and pushed the art panel 58px past the clipping boundary,
-   * cutting off its caption. The art returns at 1100px, where it fits. */
-  .museum-chapter--cinematic .museum-chapter__content {
-    grid-template-columns:
-      minmax(min(100%, 21rem), 1.35fr)
-      minmax(11rem, 13rem);
-    gap: clamp(1.2rem, 2.6vw, 2.4rem);
-    padding: clamp(1.5rem, 3vw, 2.6rem);
-    padding-bottom: clamp(2.2rem, 3.6vw, 2.9rem);
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art {
-    display: none;
-  }
-
-  .museum-chapter--cinematic h1 {
-    max-width: 18ch;
-    font-size: clamp(2.6rem, 4.4vw, 4.2rem);
-    line-height: 0.94;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__description {
-    max-width: 44rem;
-    margin-top: 0.9rem;
-    font-size: clamp(0.9rem, 1.28vw, 1.04rem);
-    line-height: 1.55;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__metrics {
-    gap: 0.75rem;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__metric {
-    min-height: 4.45rem;
-    align-content: center;
-    padding: 0.8rem 0.9rem;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art {
-    min-height: 14.5rem;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art svg {
-    width: min(100%, 22rem);
-  }
-}
-
-/* Wide enough for the full cinematic portal: title, metrics and the
- * decorative art panel, without the art overflowing the clipped section.
- * The title leads: previously the art claimed 352px against the title's 336px,
- * which is backwards for a header whose subject is the title. */
-@media (min-width: 1100px) {
-  .museum-chapter--cinematic .museum-chapter__content {
-    grid-template-columns:
-      minmax(min(100%, 22rem), 1.7fr)
-      minmax(10.5rem, 12rem)
-      minmax(14rem, 18rem);
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art {
-    display: block;
-  }
-
-  .museum-chapter--cinematic h1 {
-    max-width: 16ch;
-    font-size: clamp(2.4rem, 13.5cqi, 4.6rem);
-    line-height: 0.9;
-  }
-}
-
-@media (min-width: 681px) and (max-width: 920px) {
-  .museum-chapter--cinematic,
-  .museum-chapter--cinematic .museum-chapter__content {
-    min-height: 16rem;
-  }
-
-  .museum-chapter--cinematic h1 {
-    font-size: clamp(2.6rem, 6vw, 4rem);
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art {
-    min-height: 12rem;
-  }
-}
-
-@media (max-width: 680px) {
-  .museum-chapter--cinematic {
-    min-height: 13rem;
-  }
-
-  .museum-chapter--cinematic .museum-chapter__content {
-    min-height: 13rem;
-    padding-block: 1rem 1.8rem;
-  }
-
-  .museum-chapter--cinematic h1 {
-    max-width: 14ch;
-    font-size: clamp(2.15rem, 10.5vw, 3.15rem);
-  }
-
-  .museum-chapter--cinematic .museum-chapter__art {
-    width: 68%;
-    opacity: 0.28;
-  }
 }
