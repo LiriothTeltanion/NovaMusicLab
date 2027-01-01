@@ -10,3 +10,11 @@ export { createDiscoveryIndex, type DiscoveryIndex, type DiscoveryIndexOptions }
 export { DEFAULT_SIGNAL_WEIGHTS, DISCOVERY_MODES, recommend } from './recommend';
 export { buildPlaylist } from './playlist';
 export type * from './types';
+export {
+  archiveFingerprint,
+  decodeDiscoveryArchive,
+  DISCOVERY_ARCHIVE_SCHEMA,
+  encodeDiscoveryArchive,
+  type DiscoveryArchiveV1,
+  type FingerprintSource,
+} from './archive';
