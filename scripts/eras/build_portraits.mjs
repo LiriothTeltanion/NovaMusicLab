@@ -65,7 +65,7 @@ for (const [key, files] of [...wanted].sort(([a], [b]) => a.localeCompare(b, 'en
     const info = facts.get(file);
     const edit = edits[file] ?? {};
     const license = plain(info?.extmetadata?.LicenseShortName?.value);
-    const credit = edit.credit ?? plain(info?.extmetadata?.Artist?.value);
+    const credit = (edit.credit ?? plain(info?.extmetadata?.Artist?.value))?.replace(/[,;\s]*\S+@\S+/g, '').trim();
     if (!info || edit.skip || !FREE.test(license) || !credit || !/\.(jpe?g|png)$/i.test(file)) { dropped += 1; continue; }
     rows.push({
       path: info.url.split('/commons/')[1].split('?')[0],
