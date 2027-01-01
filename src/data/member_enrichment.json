@@ -59,14 +59,12 @@
   },
   "jordan fish": {
     "name": "Jordan Fish",
-    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Jordan%20Fisher%202016.jpg?width=300",
-    "birthDate": "1994-04-24",
-    "age": 32,
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/2016%20RiP%20Bring%20Me%20the%20Horizon%20-%20Jordan%20Fish%20-%20by%202eight%20-%208SC6495.jpg?width=500",
+    "birthDate": "1986-06-26",
+    "age": 40,
     "links": {
-      "instagram": "https://instagram.com/jordanfisher",
-      "twitter": "https://twitter.com/jordanfisher",
-      "spotify": "https://open.spotify.com/artist/60wslYioiBcxSTInM4nIy2",
-      "wikipedia": "https://en.wikipedia.org/wiki/Jordan_Fisher"
+      "instagram": "https://instagram.com/JordanFish86",
+      "wikipedia": "https://en.wikipedia.org/wiki/Jordan_Fish"
     }
   },
   "shiv mehra": {
@@ -214,16 +212,6 @@
     "age": 34,
     "links": {}
   },
-  "chris roberts": {
-    "name": "Chris Roberts",
-    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Chris%20Roberts%202%20cropped.jpg?width=300",
-    "birthDate": "1944-03-13",
-    "age": 82,
-    "links": {
-      "spotify": "https://open.spotify.com/artist/3pBpqYidlsaMmx63JtmP4D",
-      "wikipedia": "https://en.wikipedia.org/wiki/Chris_Roberts_(singer)"
-    }
-  },
   "craig mabbitt": {
     "name": "Craig Mabbitt",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Blessthefall%20Warped%20Tour%202007%20Milwaukee.jpg?width=300",
@@ -235,7 +223,7 @@
   },
   "jukka pelkonen": {
     "name": "Jukka Pelkonen",
-    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Omnium%20Gatherum%20Rockharz%202019%2032.jpg?width=300",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Omnium%20Gatherum%20Rockharz%202016%2005.jpg?width=500",
     "birthDate": "1980-03-23",
     "age": 46,
     "links": {}
@@ -318,13 +306,6 @@
     "photo": "",
     "birthDate": "",
     "age": null,
-    "links": {}
-  },
-  "jimmy jay": {
-    "name": "Jimmy Jay",
-    "photo": "",
-    "birthDate": "1971-03-24",
-    "age": 55,
     "links": {}
   },
   "jona tee": {
@@ -786,18 +767,6 @@
     "age": 45,
     "links": {}
   },
-  "darren white": {
-    "name": "Darren White",
-    "photo": "",
-    "birthDate": "",
-    "age": null,
-    "links": {
-      "instagram": "https://instagram.com/dBridge",
-      "twitter": "https://twitter.com/dbridge",
-      "spotify": "https://open.spotify.com/artist/4G1BTcGLvvsItegHSvBH0y",
-      "wikipedia": "https://en.wikipedia.org/wiki/DBridge"
-    }
-  },
   "duncan patterson": {
     "name": "Duncan Patterson",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Duncan%20Patterson.jpg?width=300",
@@ -977,7 +946,7 @@
   },
   "anders nyström": {
     "name": "Anders Nyström",
-    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Katatonia%20-%20Kuopio%20Rockcock%2001.JPG?width=300",
+    "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bloodbath%20%E2%80%93%20Wacken%20Open%20Air%202015%2004.jpg?width=500",
     "birthDate": "1975-04-22",
     "age": 51,
     "links": {
