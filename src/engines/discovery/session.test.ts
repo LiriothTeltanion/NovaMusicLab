@@ -197,7 +197,19 @@ describe('discovery from published totals', () => {
         }
       }
     }
-    expect(setLists.length).toBeGreaterThan(0);
+    expect(setLists.map(({ kind }) => kind)).toEqual(['years', 'repeat', 'leaders']);
+  });
+
+  it('never gives a song to the wrong artist', () => {
+    const published = new Set([
+      ...museum.top_tracks.map(({ artist, title }) => `${artist}|${title}`),
+      ...museum.obsessions.map(({ artist, track }) => `${artist}|${track}`),
+    ]);
+    for (const { entries } of source.overview().setLists) {
+      for (const { artist, track } of entries) {
+        if (track !== null) expect(published).toContain(`${artist}|${track}`);
+      }
+    }
   });
 
   it('copes with an empty and a one-artist museum', () => {

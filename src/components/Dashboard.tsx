@@ -18,6 +18,7 @@ import { localizeEraLabel } from '../utils/localeText';
 import { localizeGenreName } from '../utils/localizedDatasetText';
 import { axisProps, barCursor, ChartCanvas, ChartFrame, ChartGradients, GlassTooltip, gridStroke, CHART_ANIMATION } from './chartKit';
 import { localeFor, pickLanguage } from '../utils/i18n';
+import { archiveTimeZone, formatArchiveMoment } from '../utils/archiveMoment';
 import { buildCoreArtistMoodProfile, EMOTIONAL_MOOD_TAXONOMY } from '../engines/moodCore';
 import { playMuseumSound } from '../audio/sonicFeedback';
 import Reveal from './Reveal';
@@ -527,7 +528,7 @@ export default function Dashboard({ data }: DashboardProps) {
       icon: Zap,
       label: t.dashboard.recordBestSession,
       val: records.best_session_tracks,
-      unit: t.dashboard.recordBestSessionUnit(records.best_session_start ? new Date(records.best_session_start).toLocaleDateString(locale, { month: 'short', year: 'numeric' }) : t.dashboard.recordUnknownDate),
+      unit: t.dashboard.recordBestSessionUnit((records.best_session_start && formatArchiveMoment(records.best_session_start, locale, { month: 'short', year: 'numeric' }, archiveTimeZone(data))) || t.dashboard.recordUnknownDate),
       color: '#a78bfa',
       secondary: '#22d3ee',
       motif: 'burst' as const,

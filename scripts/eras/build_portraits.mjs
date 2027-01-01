@@ -22,7 +22,10 @@ export function commonsFile(url) {
   return name ? decodeURIComponent(name).replace(/_/g, ' ') : null;
 }
 
-const plain = html => String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+// One pass over the entities, so "&amp;quot;" stays the literal text &quot;
+// instead of being unescaped twice into a quote.
+const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&#039;': "'" };
+const plain = html => String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:amp|quot|#0?39);/g, entity => ENTITIES[entity]).replace(/\s+/g, ' ').trim();
 
 async function fileFacts(names) {
   const facts = new Map();

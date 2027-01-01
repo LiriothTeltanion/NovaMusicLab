@@ -53,8 +53,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import CreatorCvLink from './components/CreatorCvLink';
 import NovaMark from './components/NovaMark';
 import NovaWordmark from './components/NovaWordmark';
-import SectionNarrative from './components/SectionNarrative';
-import LocalVisitorProfileCard from './components/visitor/LocalVisitorProfileCard';
+// Upload-room only, inside the room Suspense below: keep both off the landing.
+const SectionNarrative = React.lazy(() => import('./components/SectionNarrative'));
+const LocalVisitorProfileCard = React.lazy(() => import('./components/visitor/LocalVisitorProfileCard'));
 import type {
   DatasetOperationCoordinator,
   DatasetOperationKind,
@@ -78,7 +79,9 @@ import {
 // desktop visitors never download the mobile navigation implementation.
 const MobileNavigationGate = React.lazy(() => import('./components/MobileNavigationGate'));
 const BackToTop = React.lazy(() => import('./components/BackToTop'));
-import ExpeditionConsole from './components/shell/ExpeditionConsole';
+// Absent from the hero, so its search palette and archive capsule stay out of
+// the landing bundle and load with the first room instead.
+const ExpeditionConsole = React.lazy(() => import('./components/shell/ExpeditionConsole'));
 import {
   MUSEUM_HUB_ENTRY_ROOMS,
   MUSEUM_HUB_ROOMS,
@@ -1647,6 +1650,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
       </header>
 
       {activeTab !== 'hero' && (
+        <Suspense fallback={null}>
         <ExpeditionConsole
           activeRoomId={activeTab}
           data={filteredData}
@@ -1660,6 +1664,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
           onNavigate={navigateFromCommand}
           onOpenArchive={() => goToTab('upload')}
         />
+        </Suspense>
       )}
 
       {/* ── Main ── */}
