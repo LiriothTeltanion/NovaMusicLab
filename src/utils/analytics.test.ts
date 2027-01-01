@@ -220,6 +220,15 @@ describe('getSourceTelemetry', () => {
     ]);
     expect(spotify?.sharePct).toBeLessThan(100);
     expect(telemetry.segments.reduce((sum, segment) => sum + segment.sharePct, 0)).toBeCloseTo(100, 10);
+    // CSSOM can serialize widths to six significant digits, but the complete
+    // bar must stay normalized after that conversion.
+    const serializedWidths = telemetry.segments.map(segment => Number(segment.barWidthPct.toPrecision(6)));
+    expect(serializedWidths.reduce((sum, width) => sum + width, 0)).toBeCloseTo(100, 10);
+    for (const segment of telemetry.segments) {
+      expect(segment.barWidthPct).toBeGreaterThanOrEqual(0);
+      expect(segment.barWidthPct).toBeLessThanOrEqual(100);
+      expect(Math.abs(segment.barWidthPct - segment.sharePct)).toBeLessThan(0.0001);
+    }
   });
 });
 
