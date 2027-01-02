@@ -1,4 +1,4 @@
-/* Temporary: finds the labels that the 12px floor on phones cuts, by measuring each room with and without it. */
+/* Temporary, second pass: finds the labels that the 12px floor on phones cuts, by measuring each room with and without it. */
 import { chromium } from '@playwright/test';
 
 const routes = ['', 'dashboard', 'eras', 'top', 'personality', 'emotions', 'obsessions', 'culture', 'inner-world', 'artist-identity', 'insights',
