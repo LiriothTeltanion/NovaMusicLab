@@ -4,6 +4,7 @@ import { expectNoNewFaults } from './support/faults';
 import { foreignStrings } from './support/languages';
 import { measureLayout } from './support/layout';
 import { newSmallText } from './support/smallText';
+import { ONLY_BEFORE_A_RELEASE, WHOLE_ROUND } from './support/tier';
 import {
   LANGS, SCREENS, openScreen, prepareVisit, readStrings, stayOffline, wakeWholePage, watchProblems,
 } from './support/museum';
@@ -42,9 +43,11 @@ async function onNarrowPhone(page: Page, project: string): Promise<Record<string
   return { 'wider than a 360 pixel phone': overflow > 0 ? [`${overflow}px`] : [] };
 }
 
-for (const screen of SCREENS) {
+for (const [index, screen] of SCREENS.entries()) {
   for (const lang of LANGS) {
     test(`${screen} reads well in ${lang}`, async ({ page }, testInfo) => {
+      const turn = testInfo.project.name === 'mobile-chromium' ? index + 1 : index;
+      test.skip(!WHOLE_ROUND && lang !== LANGS[turn % LANGS.length], ONLY_BEFORE_A_RELEASE);
       // Hebrew visits in a light theme, so every screen is seen dark and light.
       const theme = lang === 'he' ? 'daylight' : undefined;
       const problems = watchProblems(page);

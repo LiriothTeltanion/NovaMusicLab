@@ -19,9 +19,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: now-detectors, ref: '', tests: 'e2e/detectors.spec.ts' }
-          - { name: now-controls, ref: '', tests: 'e2e/controls.spec.ts' }
-          - { name: now-visitor-genre, ref: '', tests: 'e2e/visitor.spec.ts -g genre' }
+          - { name: now-screens-1, ref: '', tests: 'e2e/screens.spec.ts --shard=1/2', inventory: print }
+          - { name: now-screens-2, ref: '', tests: 'e2e/screens.spec.ts --shard=2/2', inventory: print }
+          - { name: again-screens-1, ref: '', tests: 'e2e/screens.spec.ts --shard=1/2', inventory: print }
+          - { name: again-screens-2, ref: '', tests: 'e2e/screens.spec.ts --shard=2/2', inventory: print }
+          - { name: evidence-screens-1, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/screens.spec.ts --shard=1/2', inventory: print }
+          - { name: evidence-screens-2, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/screens.spec.ts --shard=2/2', inventory: print }
+          - { name: now-motion, ref: '', tests: 'e2e/motion.spec.ts' }
+          - { name: now-visitor, ref: '', tests: 'e2e/visitor.spec.ts' }
+          - { name: now-content, ref: '', tests: 'e2e/content.spec.ts' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -51,6 +57,7 @@ jobs:
         env:
           CI: ''
           NML_E2E_SURVEY: '1'
+          NML_E2E_TIER: release
           NML_E2E_INVENTORY: ${{ matrix.inventory }}
           TESTS: ${{ matrix.tests }}
         # shellcheck disable=SC2086

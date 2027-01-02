@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { expectNoNewFaults } from './support/faults';
 import { whatMoves, whatNeverRests } from './support/motion';
+import { ONLY_BEFORE_A_RELEASE, WHOLE_ROUND } from './support/tier';
 import { SCREENS, openScreen, prepareVisit, stayOffline, wakeWholePage, waitForScreen } from './support/museum';
 
 test.use({ reducedMotion: 'no-preference' });
 
 for (const screen of SCREENS) {
   test(`${screen} is a still picture when the visitor asks for no motion`, async ({ page }, testInfo) => {
+    test.skip(!WHOLE_ROUND, ONLY_BEFORE_A_RELEASE);
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The motion rules do not depend on the window size.');
     testInfo.setTimeout(75_000);
     await stayOffline(page);

@@ -69,8 +69,12 @@ export function watchProblems(page: Page): string[] {
   return problems;
 }
 
-/** Waits until nothing has been added to or removed from the page for a moment. */
-export async function waitForQuiet(page: Page, quietMs = 250, limitMs = 5_000) {
+/**
+ * Waits until nothing has changed on the page for a moment. Rooms deal their
+ * sections in one after another, so a section that is still transparent is
+ * not there yet for a visitor either.
+ */
+export async function waitForQuiet(page: Page, quietMs = 250, limitMs = 4_000) {
   await page.evaluate(([quiet, limit]) => new Promise<void>(resolve => {
     let timer = 0;
     const finish = () => {
@@ -85,7 +89,9 @@ export async function waitForQuiet(page: Page, quietMs = 250, limitMs = 5_000) {
     };
     const observer = new MutationObserver(restart);
     const cap = window.setTimeout(finish, limit);
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'],
+    });
     restart();
   }), [quietMs, limitMs] as const);
 }

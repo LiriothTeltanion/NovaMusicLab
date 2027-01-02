@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { expectNoNewFaults } from './support/faults';
 import { pressEachControl } from './support/keyboard';
+import { ONLY_BEFORE_A_RELEASE, WHOLE_ROUND } from './support/tier';
 import { SCREENS, openScreen, prepareVisit, stayOffline, wakeWholePage } from './support/museum';
 
 for (const screen of SCREENS) {
   test(`${screen} keeps its place when a control is pressed with the keyboard`, async ({ page }, testInfo) => {
+    test.skip(!WHOLE_ROUND, ONLY_BEFORE_A_RELEASE);
     test.skip(testInfo.project.name !== 'desktop-chromium', 'A phone has no keyboard.');
     await stayOffline(page);
     await prepareVisit(page, { depth: 'deep-dive' });
