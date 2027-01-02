@@ -1,3 +1,4 @@
+import type { TopArtist } from '../types';
 import type { Lang } from './i18n';
 import { LANGUAGE_OPTIONS, pickLanguage } from './i18n';
 import type { OfflineArtistBandMember, OfflineArtistKnowledge } from './offlineArtistKnowledge';
@@ -20,7 +21,34 @@ import type { OfflineArtistBandMember, OfflineArtistKnowledge } from './offlineA
  * Nothing here is invented or fetched. Every documented sentence is built from
  * a field already in the offline brain, and a paragraph whose facts are missing
  * is dropped rather than hedged - a gap is honest, a plausible filler is not.
+ *
+ * One boundary is structural rather than editorial. The offline brain is
+ * compiled from the flagship exhibition, so its `archive` block (rank, plays,
+ * country, top tracks) describes that one archive and no other. This module
+ * never reads it: whatever is said about "your archive" comes from the
+ * `archive` option, which the caller fills from the dataset that is actually
+ * on screen. A visitor therefore sees their own figures or no figures at all.
  */
+
+/**
+ * The public, encyclopedic half of an offline knowledge entry. Dropping
+ * `archive` from the type makes reading flagship statistics a compile error
+ * inside this module instead of a review comment.
+ */
+type PublicArtistFacts = Omit<OfflineArtistKnowledge, 'archive'>;
+
+/**
+ * Where an act stands in the archive on screen. Every field must be derived
+ * from the active dataset - never from the bundled knowledge base.
+ */
+export interface ArtistArchiveStanding {
+  /** 1-based position by plays within the active archive. */
+  rank: number;
+  /** Counted plays of the act in the active archive. */
+  plays: number;
+  /** The country the active archive's own row carries, when it has one. */
+  country?: string | null;
+}
 
 export type BiographyEvidence = 'musicbrainz' | 'wikidata' | 'curated' | 'archive';
 
@@ -128,8 +156,9 @@ function firstSourcedYear(
  * "Sheffield, United Kingdom" rather than just "United Kingdom".
  */
 function resolveOrigin(
-  knowledge: OfflineArtistKnowledge,
+  knowledge: PublicArtistFacts,
   localizedCountry?: string | null,
+  archiveCountry?: string | null,
 ): SourcedValue<string> | null {
   const place = firstSourcedString([
     { value: knowledge.wikidata?.formationPlaces?.[0], evidence: 'wikidata' },
@@ -144,7 +173,10 @@ function resolveOrigin(
     { value: knowledge.musicbrainz?.area, evidence: 'musicbrainz' },
     { value: knowledge.wikidata?.countries?.[0], evidence: 'wikidata' },
     { value: knowledge.curated?.country, evidence: 'curated' },
-    { value: knowledge.archive?.country, evidence: 'archive' },
+    // The active archive's own row, supplied by the caller. The knowledge
+    // base also stores a country under `archive`, but that one belongs to the
+    // flagship exhibition and would be cited to the reader as "your archive".
+    { value: archiveCountry, evidence: 'archive' },
   ]);
 
   if (place && country && place.value.toLowerCase() !== country.value.toLowerCase()) {
@@ -209,7 +241,7 @@ function hebrewPrefix(prefix: string, value: string): string {
  * into a career start: Post Malone came out as "began in Syracuse in 1995",
  * which is the year he was born, not the year he started releasing music.
  */
-function isGroupAct(knowledge: OfflineArtistKnowledge): boolean {
+function isGroupAct(knowledge: PublicArtistFacts): boolean {
   const mbType = (knowledge.musicbrainz?.type ?? '').toLowerCase();
   if (mbType === 'person') return false;
   if (mbType === 'group' || mbType === 'orchestra' || mbType === 'choir') return true;
@@ -264,7 +296,7 @@ function normalizeTag(tag: string): string {
  * they lead. Wikidata genres are an unordered set and fill in behind, which is
  * why no sentence here claims the list is ranked.
  */
-function resolveStyles(knowledge: OfflineArtistKnowledge): SourcedValue<string[]> {
+function resolveStyles(knowledge: PublicArtistFacts): SourcedValue<string[]> {
   const seen = new Set<string>();
   const styles: string[] = [];
   const evidence: BiographyEvidence[] = [];
@@ -314,6 +346,58 @@ export interface ArtistBiographyOptions {
    * so without this a Spanish dossier says a band comes from "United Kingdom".
    */
   country?: string | null;
+  /**
+   * The act's standing in the archive on screen, derived from the active
+   * dataset (see `resolveArchiveStanding`). Omit it when that is not known:
+   * the closing archive sentence is then left unwritten, which is the honest
+   * outcome for a visitor whose archive does not rank the act.
+   */
+  archive?: ArtistArchiveStanding | null;
+}
+
+function validArchiveStanding(standing?: ArtistArchiveStanding | null): ArtistArchiveStanding | null {
+  if (!standing) return null;
+  const { rank, plays } = standing;
+  if (!Number.isInteger(rank) || rank < 1) return null;
+  if (!Number.isInteger(plays) || plays < 1) return null;
+  return standing;
+}
+
+function foldArtistName(name: string): string {
+  return name.normalize('NFC').trim().toLowerCase();
+}
+
+/**
+ * Reads an act's standing from the archive that is on screen.
+ *
+ * The rank is the act's position by plays in that archive's own ranking, so a
+ * visitor's dossier can never inherit a position from another archive. Names
+ * are compared exactly first and then without regard to case and surrounding
+ * whitespace; anything looser belongs to the identity registry, not here.
+ */
+export function resolveArchiveStanding(
+  topArtists: ReadonlyArray<Pick<TopArtist, 'name' | 'plays' | 'country'>> | null | undefined,
+  artistName: string | null | undefined,
+): ArtistArchiveStanding | null {
+  if (!topArtists?.length || !artistName) return null;
+
+  const folded = foldArtistName(artistName);
+  if (!folded) return null;
+  const exact = topArtists.findIndex(artist => artist.name === artistName);
+  const index = exact >= 0
+    ? exact
+    : topArtists.findIndex(artist => foldArtistName(artist.name) === folded);
+  if (index < 0) return null;
+
+  const entry = topArtists[index];
+  // Position by plays, with list order breaking ties, so the result matches a
+  // ranking that is already sorted and stays correct for one that is not.
+  let ahead = 0;
+  topArtists.forEach((artist, position) => {
+    if (artist.plays > entry.plays || (artist.plays === entry.plays && position < index)) ahead += 1;
+  });
+
+  return validArchiveStanding({ rank: ahead + 1, plays: entry.plays, country: entry.country ?? null });
 }
 
 /**
@@ -323,13 +407,14 @@ export interface ArtistBiographyOptions {
  * would otherwise lose their biography entirely.
  */
 function documentedBiography(
-  knowledge: OfflineArtistKnowledge,
-  { lang, displayName, country }: ArtistBiographyOptions,
+  knowledge: PublicArtistFacts,
+  { lang, displayName, country, archive }: ArtistBiographyOptions,
 ): Pick<ArtistBiography, 'lead' | 'paragraphs' | 'lineup' | 'styles'> {
   const name = displayName?.trim() || knowledge.name;
   const formatNumber = (value: number) => value.toLocaleString(localeFor(lang));
+  const standing = validArchiveStanding(archive);
 
-  const originFact = resolveOrigin(knowledge, country);
+  const originFact = resolveOrigin(knowledge, country, standing?.country);
   const origin = originFact?.value ?? null;
   const isGroup = isGroupAct(knowledge);
   // Only a group has a formation year. For a person the same fields hold a
@@ -605,12 +690,17 @@ function documentedBiography(
   }
 
   // ── Archive ───────────────────────────────────────────────────────────────
-  // The one fact no encyclopedia holds: what this act is worth across eleven
-  // years of listening. It closes the biography, and only closes one - on its
-  // own it is a statistic the dossier already shows in its evidence pills, not
-  // a life story, so an act with nothing else documented does not get it.
-  if (paragraphs.length && knowledge.archive?.plays > 0 && knowledge.archive?.rank > 0) {
-    const { rank, plays } = knowledge.archive;
+  // The one fact no encyclopedia holds: what this act is worth in the archive
+  // on screen. It closes the biography, and only closes one - on its own it is
+  // a statistic the dossier already shows in its evidence pills, not a life
+  // story, so an act with nothing else documented does not get it.
+  //
+  // The figures come from the caller, who read them from the active dataset.
+  // They used to come from the knowledge base, which is compiled from the
+  // flagship exhibition: a visitor who also listened to its top act was told
+  // that act sat at number 1 in "your archive", with the flagship play count.
+  if (paragraphs.length && standing) {
+    const { rank, plays } = standing;
     paragraphs.push({
       id: 'archive',
       text: pickLanguage(lang, {

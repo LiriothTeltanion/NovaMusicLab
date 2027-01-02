@@ -1,0 +1,60 @@
+/* The profile's board traces double as the console's signal path. */
+.nova-app-root[data-lt-finish] {
+  --lt-chip:#071024; --lt-ink:#38e2ff; --lt-glint:#a8f2ff;
+  --lt-trace:#5b7cff; --lt-deck:#0a1734; --lt-lip:#385588;
+  --lt-grain:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px);
+}
+.nova-app-root[data-lt-finish=silver] {
+  --lt-chip:#f2f7ff; --lt-ink:#064b89; --lt-glint:#215ba1;
+  --lt-trace:#2a4fd6; --lt-deck:#eaf3ff; --lt-lip:#8ca0bc;
+  --lt-grain:repeating-linear-gradient(0deg,#14284305 0 1px,transparent 1px 3px);
+}
+[data-lt-finish] .nova-app-header {
+  background-image:var(--lt-grain),linear-gradient(110deg,var(--lt-chip),color-mix(in srgb,var(--lt-deck) 89%,transparent),var(--lt-chip));
+  box-shadow:inset 0 1px 0 #ffffff21,0 3px 14px #0003;
+}
+.lt-bus {position:absolute;inset-inline:0;bottom:-1px;display:flex;justify-content:space-between;pointer-events:none;overflow:hidden;color:var(--lt-ink)}
+.lt-bus::before {content:"";position:absolute;bottom:1px;inset-inline:0;height:1px;background:linear-gradient(90deg,transparent,var(--lt-trace),var(--lt-ink),var(--lt-trace),transparent);opacity:.55}
+.lt-bus .lt-signal{width:min(25vw,155px);height:13px;opacity:.76}
+.lt-signal {display:block;width:100%;min-width:0}
+.lt-signal:last-child {transform:scaleX(-1)}
+.lt-feed {stroke:var(--lt-glint);stroke-width:2;stroke-dasharray:9 180}
+@keyframes lt-current {to{stroke-dashoffset:-189}}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=expressive] .lt-feed {animation:lt-current 5s linear infinite}
+}
+.lt-outro {display:flex;direction:ltr;justify-content:center;align-items:center;gap:1rem;color:var(--lt-ink);padding-block:.5rem}
+.lt-outro .lt-signal {max-width:15rem}
+.lt-signature {display:block;flex:none;inline-size:7rem}
+.lt-signature img {display:block;width:100%;height:auto}
+[data-lt-finish] .nova-app-sidebar {
+  background-image:var(--lt-grain),radial-gradient(ellipse at 0 12%,#2a4fd626,transparent 60%),linear-gradient(165deg,color-mix(in srgb,var(--lt-chip) 95%,transparent),color-mix(in srgb,var(--lt-deck) 86%,transparent));
+  border-inline-end:1px solid var(--lt-lip);
+  box-shadow:inset 1px 0 #ffffff0a,4px 0 16px #0002;
+}
+[data-lt-finish] .nova-sidebar__brand {color:var(--lt-ink);background:radial-gradient(ellipse at 50% 0,#2a4fd632,transparent 67%)}
+[data-lt-finish] .nova-sidebar__brand>span:first-of-type{color:color-mix(in srgb,var(--fg) 82%,var(--lt-trace))}
+[data-lt-finish] .nova-sidebar__item:not([aria-current]):hover {background-color:color-mix(in srgb,var(--lt-trace) 13%,transparent)}
+[data-lt-finish=silver] .nova-sidebar__item:not([aria-current]) {color:#12345f!important}
+[data-lt-finish] .museum-hub-nav__desktop button[aria-current=page] {
+  background-image:linear-gradient(#38e2ff20,#2a4fd620);
+  box-shadow:inset 0 1px #ffffff4a,inset 0 -2px var(--lt-ink),0 0 15px #2a4fd63a;
+}
+[data-lt-finish] .nova-room-main {
+  --surface-highlight:inset 0 1px #ffffff21,inset 0 -1px #0003;
+  --surface-highlight-strong:inset 0 1px #a8f2ff47,inset 0 -1px #0005;
+  --surface-border-accent:color-mix(in srgb,var(--lt-ink) 40%,var(--lt-trace));
+}
+[data-lt-finish] .nova-room-main .lt-liner {
+  background:var(--lt-grain),linear-gradient(112deg,color-mix(in srgb,var(--lt-chip) 92%,transparent),color-mix(in srgb,var(--lt-deck) 86%,transparent));
+  box-shadow:inset 0 1px 0 #ffffff17,inset 0 -2px 0 #0003;
+}
+[data-lt-finish] .nova-room-main :is(input:not([type]),input[type=search],input[type=text],textarea,select) {
+  border-color:color-mix(in srgb,var(--lt-lip) 80%,transparent);
+  box-shadow:inset 0 2px 4px #0002,0 1px #ffffff18;
+}
+[data-lt-finish] .nova-room-main :is(input,button,a,select,textarea):focus-visible {
+  outline:2px solid var(--lt-ink);outline-offset:3px;
+}
+@media(max-width:767px){.lt-bus .lt-signal{height:8px;width:23vw}}
+@media(forced-colors:active){.lt-bus,.lt-outro .lt-signal{display:none}}

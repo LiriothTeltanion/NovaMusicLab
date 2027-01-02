@@ -75,11 +75,10 @@
         }
       }
     </script>
-    <!-- One request, three variable families: fewer font round-trips without a
-         flash-prone async stylesheet swap. `display=swap` keeps text visible. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Noto+Sans+Hebrew:wght@300..900&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet" />
+    <!-- Fonts live with the app (src/fonts.css): no third-party request, and the
+         two faces of the first screen are fetched before the stylesheet asks. -->
+    <link rel="preload" href="%BASE_URL%fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="bg-[#050816] text-gray-100 overflow-x-hidden antialiased selection:bg-[#00f2fe]/30 selection:text-white">
     <div id="root"></div>

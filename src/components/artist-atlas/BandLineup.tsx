@@ -1,3 +1,4 @@
+import { rejectMemberPortrait } from '../../utils/memberPortraitPolicy';
 import { useState } from 'react';
 import { Users, X } from 'lucide-react';
 
@@ -73,7 +74,7 @@ export default function BandLineup({ band, members, copy, accent }: BandLineupPr
                 aria-expanded={openMember === member.name}
                 onClick={() => setOpenMember(openMember === member.name ? null : member.name)}
               >
-                <ArtistAvatar name={member.name} size={44} tooltip={false} />
+                <ArtistAvatar bandMember name={member.name} size={44} tooltip={false} />
                 <span className="artist-atlas__lineup-identity">
                   <span className="artist-atlas__lineup-name"><bdi dir="auto">{member.name}</bdi></span>
                   <span className="artist-atlas__lineup-roles"><bdi dir="auto">{roles}</bdi></span>
@@ -131,7 +132,7 @@ interface MemberCardProps {
 
 function MemberCard({ member, band, copy, accent, onClose }: MemberCardProps) {
   const enrichment = MEMBER_ENRICHMENT[enrichmentKey(member.name)];
-  const hasPortrait = Boolean(enrichment?.photo);
+  const hasPortrait = Boolean(enrichment?.photo) && !rejectMemberPortrait(member.name, enrichment?.photo);
   // Other bands in the archive that list the same person - the reason a member
   // is worth clicking at all.
   const otherBands = getBandsForMember(member.name).filter(entry => entry.band !== band);
@@ -148,7 +149,7 @@ function MemberCard({ member, band, copy, accent, onClose }: MemberCardProps) {
       </button>
 
       <div className="artist-atlas__member-head">
-        <ArtistAvatar name={member.name} size={72} tooltip={false} />
+        <ArtistAvatar bandMember name={member.name} size={72} tooltip={false} />
         <div>
           <p className="artist-atlas__member-name"><bdi dir="auto">{member.name}</bdi></p>
           <p className="artist-atlas__member-meta">

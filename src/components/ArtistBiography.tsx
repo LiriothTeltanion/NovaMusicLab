@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { pickLanguage } from '../utils/i18n';
 import { buildArtistBiography } from '../utils/artistBiography';
-import type { ArtistLineupEntry, BiographyEvidence } from '../utils/artistBiography';
+import type { ArtistArchiveStanding, ArtistLineupEntry, BiographyEvidence } from '../utils/artistBiography';
 import type { OfflineArtistKnowledge } from '../utils/offlineArtistKnowledge';
 
 interface ArtistBiographyProps {
@@ -13,6 +13,8 @@ interface ArtistBiographyProps {
   displayName?: string;
   /** The country in the reader's language; both catalogues answer in English. */
   country?: string | null;
+  /** Rank and plays in the archive on screen; without them that sentence is not written. */
+  archive?: ArtistArchiveStanding | null;
   /** Shown when an artist has neither verified facts nor a curated paragraph. */
   fallback?: string;
 }
@@ -36,12 +38,13 @@ export default function ArtistBiography({
   editorial,
   displayName,
   country,
+  archive,
   fallback,
 }: ArtistBiographyProps) {
   const { lang, tc } = useApp();
   const biography = useMemo(
-    () => buildArtistBiography(knowledge, { lang, editorial, displayName, country }),
-    [knowledge, lang, editorial, displayName, country],
+    () => buildArtistBiography(knowledge, { lang, editorial, displayName, country, archive }),
+    [knowledge, lang, editorial, displayName, country, archive],
   );
 
   const copy = pickLanguage(lang, {

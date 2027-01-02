@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildArtistBiography } from './artistBiography';
+import { buildArtistBiography, resolveArchiveStanding } from './artistBiography';
 import { getOfflineArtistKnowledge } from './offlineArtistKnowledge';
 import type { OfflineArtistKnowledge } from './offlineArtistKnowledge';
 
@@ -71,8 +71,10 @@ describe('buildArtistBiography', () => {
     ];
 
     for (const artist of identitiesWithoutMusicBrainzContribution) {
-      const knowledge = getOfflineArtistKnowledge(artist);
-      const biography = buildArtistBiography(knowledge, { lang: 'en' });
+      const knowledge = getOfflineArtistKnowledge(artist)!;
+      // In the flagship room the standing is the act's own row in that dataset.
+      const { rank, plays, country } = knowledge.archive;
+      const biography = buildArtistBiography(knowledge, { lang: 'en', archive: { rank, plays, country } });
       expect(paragraph(biography, 'identity')?.evidence, artist)
         .not.toContain('musicbrainz');
     }
@@ -81,7 +83,7 @@ describe('buildArtistBiography', () => {
   it('attributes each identity field to the source that actually supplied it', () => {
     const biography = buildArtistBiography(knowledgeFixture({
       name: 'Mixed Band',
-      archive: { rank: 4, plays: 80, genre: 'Rock', country: 'Archiveland', topTracks: [], topAlbums: [] },
+      archive: { rank: 1, plays: 2596, genre: 'Rock', country: 'Flagshipland', topTracks: [], topAlbums: [] },
       musicbrainz: {
         id: 'mixed', score: 100, name: 'Mixed Band', type: 'Group', lifeSpanBegin: '2004',
         aliases: [], tags: [], isnis: [],
@@ -91,7 +93,7 @@ describe('buildArtistBiography', () => {
         countries: [], formationPlaces: ['Wiki City'], recordLabels: [], members: [],
         occupations: [], instruments: [], instanceOf: ['band'], officialWebsites: [], images: [],
       },
-    }), { lang: 'en' });
+    }), { lang: 'en', archive: { rank: 4, plays: 80, country: 'Archiveland' } });
 
     expect(paragraph(biography, 'identity')?.text)
       .toBe('Mixed Band formed in Wiki City, Archiveland in 2004.');
@@ -353,22 +355,58 @@ describe('buildArtistBiography', () => {
     expect(paragraph(biography, 'catalogue')?.evidence).toEqual(['musicbrainz', 'wikidata']);
   });
 
-  it('closes with the archive, but only when it has a biography to close', () => {
+  it('closes with the archive on screen, but only when it has a biography to close', () => {
     const withFacts = buildArtistBiography(knowledgeFixture({
       name: 'Band',
-      archive: { rank: 3, plays: 2596, genre: 'Rock', country: 'Unknown', topTracks: [], topAlbums: [] },
+      // The knowledge base's own figures belong to another archive and are
+      // never printed, however good they look.
+      archive: { rank: 1, plays: 9999, genre: 'Rock', country: 'Unknown', topTracks: [], topAlbums: [] },
       musicbrainz: { id: 'j', score: 100, name: 'Band', type: 'Group', area: 'England', aliases: [], tags: [], isnis: [] },
-    }), { lang: 'en' });
+    }), { lang: 'en', archive: { rank: 3, plays: 2596 } });
     expect(paragraph(withFacts, 'archive')?.text)
       .toBe('In your archive it sits at number 3, with 2,596 recorded plays.');
     expect(withFacts?.paragraphs.at(-1)?.id).toBe('archive');
 
     // A play count alone is a statistic the evidence pills already show, not a
     // life story, so it never stands in for one.
-    const alone = buildArtistBiography(knowledgeFixture({
-      archive: { rank: 3, plays: 2596, genre: 'Rock', country: 'Unknown', topTracks: [], topAlbums: [] },
-    }), { lang: 'en' });
+    const alone = buildArtistBiography(knowledgeFixture({}), {
+      lang: 'en',
+      archive: { rank: 3, plays: 2596 },
+    });
     expect(alone).toBeNull();
+  });
+
+  it('leaves the archive sentence out when the standing is missing or makes no sense', () => {
+    const knowledge = knowledgeFixture({
+      name: 'Band',
+      musicbrainz: { id: 'j', score: 100, name: 'Band', type: 'Group', area: 'England', aliases: [], tags: [], isnis: [] },
+    });
+
+    for (const archive of [undefined, null, { rank: 0, plays: 12 }, { rank: 2, plays: 0 }, { rank: 1.5, plays: 3 }, { rank: NaN, plays: 3 }]) {
+      const biography = buildArtistBiography(knowledge, { lang: 'en', archive });
+      expect(paragraph(biography, 'archive'), JSON.stringify(archive)).toBeUndefined();
+      expect(biography?.sources, JSON.stringify(archive)).not.toContain('archive');
+    }
+  });
+
+  it('reads a standing from the archive on screen, by plays and by name', () => {
+    const topArtists = [
+      { name: 'Second', plays: 40, country: 'Spain' },
+      { name: 'First', plays: 90, country: 'Israel' },
+      { name: 'Tied', plays: 40, country: 'Unknown' },
+    ];
+
+    // By plays, not by position in the list; ties keep the order of the list.
+    expect(resolveArchiveStanding(topArtists, 'First')).toEqual({ rank: 1, plays: 90, country: 'Israel' });
+    expect(resolveArchiveStanding(topArtists, 'Second')).toEqual({ rank: 2, plays: 40, country: 'Spain' });
+    expect(resolveArchiveStanding(topArtists, 'Tied')).toEqual({ rank: 3, plays: 40, country: 'Unknown' });
+    expect(resolveArchiveStanding(topArtists, '  first ')?.rank).toBe(1);
+
+    for (const name of ['Third', '', '   ', null, undefined]) {
+      expect(resolveArchiveStanding(topArtists, name), String(name)).toBeNull();
+    }
+    expect(resolveArchiveStanding([], 'First')).toBeNull();
+    expect(resolveArchiveStanding(undefined, 'First')).toBeNull();
   });
 
   it('puts the museum voice last, after the facts it rests on', () => {
