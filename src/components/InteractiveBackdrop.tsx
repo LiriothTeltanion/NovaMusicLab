@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { MusicDnaData } from '../types';
 import { buildCoreArtistMoodProfile, EMOTIONAL_MOOD_TAXONOMY } from '../engines/moodCore';
-import type { MotionMode } from './museumVisualIdentity';
+import { DEFAULT_MOTION_MODE, type MotionMode } from './museumVisualIdentity';
 
 interface InteractiveBackdropProps {
   data: MusicDnaData;
@@ -53,7 +53,7 @@ function lerpColor(c1: string, c2: string, amt: number): string {
   }
 }
 
-export default function InteractiveBackdrop({ data, motionMode = 'calm' }: InteractiveBackdropProps) {
+export default function InteractiveBackdrop({ data, motionMode = DEFAULT_MOTION_MODE }: InteractiveBackdropProps) {
   const { tc, selectedArtistName, selectedAlbumKey, selectedTrackKey } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouseRef = useRef({ x: -1000, y: -1000 });

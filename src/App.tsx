@@ -626,6 +626,12 @@ function AppInner({ boot }: { boot: AppBoot }) {
   const [motionMode, setMotionMode] = useState<MotionMode>(() => {
     try {
       const stored = window.localStorage.getItem(MOTION_STORAGE_KEY);
+      // Earlier releases saved Calm on first visit, even without a click.
+      // A preview link may opt that visit into Expressive, not rewrite a
+      // visitor’s saved setting. Static and the OS preference still win.
+      if (stored === 'calm' && new URLSearchParams(window.location.search).get('motion') === 'expressive') {
+        return 'expressive';
+      }
       return isMotionMode(stored) ? stored : DEFAULT_MOTION_MODE;
     } catch {
       return DEFAULT_MOTION_MODE;
@@ -675,10 +681,6 @@ function AppInner({ boot }: { boot: AppBoot }) {
     intentClaim: Promise<DatasetIntentClaimResult> | null;
   }>({ nextId: 0, active: null, intentClaim: null });
   const [activeDatasetOperation, setActiveDatasetOperation] = useState<DatasetOperationToken | null>(null);
-
-  useEffect(() => {
-    try { window.localStorage.setItem(MOTION_STORAGE_KEY, motionMode); } catch { /* private browsing */ }
-  }, [motionMode]);
 
   const deepLinkState = React.useMemo<DeepLinkState>(() => ({
     tab: activeTab,
@@ -1258,7 +1260,11 @@ function AppInner({ boot }: { boot: AppBoot }) {
   const motionControlLabel = reduceMotion
     ? `${motionUi.control}: ${motionModeLabel}. ${motionUi.system}`
     : `${motionUi.control}: ${motionModeLabel}`;
-  const cycleMotionMode = () => setMotionMode(current => nextMotionMode(current));
+  const cycleMotionMode = () => {
+    const next = nextMotionMode(motionMode);
+    setMotionMode(next);
+    try { window.localStorage.setItem(MOTION_STORAGE_KEY, next); } catch { /* private browsing */ }
+  };
   const soundUi = pickLanguage(lang, {
     en: { control: 'Interface sound', subtle: 'Subtle', off: 'Off' },
     es: { control: 'Sonido de interfaz', subtle: 'Sutil', off: 'Apagado' },

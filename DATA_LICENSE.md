@@ -62,6 +62,11 @@ reuse rights over third-party media visible inside that interface. Structured
 facts from MusicBrainz, Wikidata and Deezer remain subject to their respective
 licenses, attribution requirements and service terms.
 
+The cover has a narrow exception: 18 Creative Commons photographs from the
+reviewed constellation are also bundled as unmodified thumbnails. They retain
+their own licenses, not the software license. See the
+[photographer, source and license for each image](./public/portrait-credits.html).
+
 Including a URL in this repository transfers no rights. See
 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
 

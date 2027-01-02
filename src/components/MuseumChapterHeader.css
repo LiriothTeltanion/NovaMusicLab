@@ -949,3 +949,10 @@
 .museum-chapter__circuit {grid-template-rows:minmax(0,1fr);overflow:hidden}
 .museum-chapter__circuit > svg {min-block-size:0;min-inline-size:0;max-height:100%}
 .museum-chapter > .museum-chapter__content {padding-block-start: 1.625rem}
+
+/* Give the record one quiet spin on entry. No new idle loop in Calm. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='calm'] .museum-chapter__turntable .museum-chapter__spin {
+    animation: museum-chapter-spin 4.2s cubic-bezier(.25, .36, .35, 1) 1;
+  }
+}

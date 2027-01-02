@@ -17,6 +17,7 @@ import {
 import { MusicDnaData } from '../types';
 import CountUpCmp from './CountUp';
 import { useApp } from '../context/AppContext';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import AnimatedParticles from './AnimatedParticles';
 import ArtistAvatar, { getOpenKnowledgeArtistImageUrl } from './ArtistAvatar';
 import CoverArt from './CoverArt';
@@ -33,7 +34,7 @@ import {
   selectDailyArtistSatellites,
   type HeroConstellationArtist,
 } from '../utils/heroArtistConstellation';
-import type { MotionMode } from './museumVisualIdentity';
+import { DEFAULT_MOTION_MODE, type MotionMode } from './museumVisualIdentity';
 import ListeningTerrain, { TerrainReader } from './hero/ListeningTerrain';
 import { buildHeroHorizonSeries, buildHeroRanges } from './hero/heroHorizonSeries';
 import { createTerrainFocusStore, peakIndex } from './hero/terrainFocus';
@@ -291,12 +292,13 @@ export default function HeroSection({
   isArchivePersisted = false,
   onOpenAssistant,
   onOpenArtist,
-  motionMode = 'calm',
+  motionMode = DEFAULT_MOTION_MODE,
 }: HeroSectionProps) {
   const metrics = data?.core_metrics || EMPTY_METRICS;
   const topArtist = data?.top_artists?.[0];
   const topTrack = data?.top_tracks?.[0];
   const { t, lang } = useApp();
+  const compactCover = useMediaQuery('(max-width: 760px)');
   const shouldReduceMotion = Boolean(useReducedMotion()) || motionMode === 'static';
   const locale = localeFor(lang);
   const copy = pickLanguage(lang, HERO_LOCAL_COPY);
@@ -620,6 +622,15 @@ export default function HeroSection({
     onOpenArtist?.(artistName);
   };
 
+  // Render one entry point, before the constellation on phones, in DOM and focus order.
+  const enterMuseum = (
+    <button type="button" onClick={handleEnter} className="nova-hero__cta nova-hero__cta--primary">
+      <LibraryBig className="h-5 w-5" aria-hidden="true" />
+      <span>{isPersonalArchive ? copy.explorePersonal : copy.exploreFlagship}</span>
+      <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+    </button>
+  );
+
   const handleOpenReleaseStory = () => {
     document.getElementById(NOVA_RELEASE_STORY_ID)?.scrollIntoView({
       behavior: shouldReduceMotion ? 'auto' : 'smooth',
@@ -794,6 +805,7 @@ export default function HeroSection({
             >
               {isPersonalArchive ? copy.personalQuestion : copy.flagshipQuestion}
             </p>
+            {compactCover && <div className="nova-hero__actions">{enterMuseum}</div>}
           </motion.div>
 
           <motion.div
@@ -898,7 +910,10 @@ export default function HeroSection({
 
             {constellationArtists.length > 0 && (
               <p className="nova-hero__constellation-source" dir="auto">
-                {copy.constellationSource}
+                {copy.constellationSource} · {' '}
+                <a href={import.meta.env.BASE_URL + 'portrait-credits.html'} className="underline underline-offset-2">
+                  {pickLanguage(lang, { en: 'Photo credits', es: 'Créditos de las fotos', he: 'קרדיטים לתמונות' })}
+                </a>
               </p>
             )}
             </div>
@@ -915,11 +930,7 @@ export default function HeroSection({
             <p className="nova-hero__byline">{introCopy.badge}</p>
 
             <div className="nova-hero__actions">
-              <button type="button" onClick={handleEnter} className="nova-hero__cta nova-hero__cta--primary">
-                <LibraryBig className="h-5 w-5" aria-hidden="true" />
-                <span>{isPersonalArchive ? copy.explorePersonal : copy.exploreFlagship}</span>
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              </button>
+              {!compactCover && enterMuseum}
               <button
                 type="button"
                 onClick={onUpload}

@@ -75,7 +75,7 @@ export type MotionMode = 'expressive' | 'calm' | 'static';
 
 export const MOTION_MODES = Object.freeze(['expressive', 'calm', 'static'] as const);
 export const MOTION_STORAGE_KEY = 'nml_motion_mode';
-export const DEFAULT_MOTION_MODE: MotionMode = 'calm';
+export const DEFAULT_MOTION_MODE: MotionMode = 'expressive';
 
 export interface MuseumVisualIdentity {
   family: MuseumRoomFamily;

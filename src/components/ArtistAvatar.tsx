@@ -14,6 +14,7 @@ import {
   subscribeArtistPhotoMap,
 } from './artistPhotoMap';
 import { optimizeRemoteImageUrl } from '../utils/remoteImage';
+import { localPortraitFor } from './localPortraits';
 import { hashSeed } from '../utils/seededRandom';
 
 type ArtistMeta = Record<string, { genre: string; country: string }>;
@@ -129,8 +130,10 @@ export default function ArtistAvatar({
   const originalSrc = bundledSrc || (byName ? lookupArtistPhoto(key)?.thumb : undefined);
   const galleryAllowed = fallbackToGallery && byName;
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
-  const [stage, setStage] = useState<'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
-    originalSrc ? 'optimized' : 'gallery-loading',
+  const localSrc = bandMember ? undefined : localPortraitFor(optimizedSrc);
+  const initialStage = localSrc ? 'local' : originalSrc ? 'optimized' : 'gallery-loading';
+  const [stage, setStage] = useState<'local' | 'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
+    initialStage,
   );
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -140,11 +143,11 @@ export default function ArtistAvatar({
   // effect can run after that event and incorrectly hide an already loaded
   // portrait at opacity: 0.
   useLayoutEffect(() => {
-    setStage(originalSrc ? 'optimized' : 'gallery-loading');
+    setStage(initialStage);
     setGalleryUrls([]);
     setGalleryIndex(0);
     setLoaded(false);
-  }, [name, optimizedSrc, originalSrc]);
+  }, [initialStage, name, optimizedSrc, originalSrc]);
 
   useEffect(() => {
     if (stage !== 'gallery-loading') return;
@@ -189,6 +192,7 @@ export default function ArtistAvatar({
   const advanceImageFallback = useCallback(() => {
     setLoaded(false);
     setStage(current => {
+      if (current === 'local') return 'optimized';
       if (current === 'optimized' && optimizedSrc !== originalSrc) return 'original';
       if (current === 'optimized' || current === 'original') {
         return galleryAllowed ? 'gallery-loading' : 'failed';
@@ -205,7 +209,7 @@ export default function ArtistAvatar({
     ? originalSrc
     : stage === 'gallery'
       ? galleryUrls[galleryIndex]
-      : stage === 'optimized'
+      : stage === 'optimized' || stage === 'local'
         ? optimizedSrc
         : undefined;
 
@@ -235,6 +239,10 @@ export default function ArtistAvatar({
             <span className="nova-avatar-initials" data-initials={initialsFor(name)} />
           </span>
           <img
+            // One density candidate: local first, while src remains the original
+            // remote URL for older clients and a failed/missing local asset.
+            key={stage + ':' + src}
+            srcSet={stage === 'local' ? localSrc : undefined}
             src={src}
             alt={decorative ? '' : name}
             loading={priority ? 'eager' : 'lazy'}
