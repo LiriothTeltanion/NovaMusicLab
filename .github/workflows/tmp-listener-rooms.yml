@@ -51,3 +51,40 @@ jobs:
           TESTS: ${{ matrix.tests }}
           ONLY: ${{ matrix.only || '.' }}
         run: npx playwright test $TESTS -g "$ONLY" --reporter=list --trace=off --retries=0
+
+  captures:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: before, ref: f363b88af50274bd767281baeae38c9bf88cc291 }
+          - { label: after, ref: '' }
+    name: captures-${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.ref != ''
+        run: git checkout ${{ matrix.ref }} -- src
+      - run: npm run build
+      - name: Take the pictures
+        env:
+          LABEL: ${{ matrix.label }}
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1 &
+          for i in {1..40}; do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          node e2e/tmp-listener-captures.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rooms-${{ matrix.label }}
+          path: captures
+          retention-days: 3
