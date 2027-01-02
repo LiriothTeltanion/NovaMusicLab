@@ -79,4 +79,35 @@ describe('ArtistAvatar', () => {
     expect(button).toBeInTheDocument();
     expect(button.querySelector('img')).toHaveAttribute('alt', '');
   });
+
+  it('never lends a band member the catalog photo of a namesake artist', async () => {
+    // The catalog has a "Vixen", matched by name alone. Nothing ties it to the
+    // Vixen in Marty Friedman's line-up, so that member shows initials.
+    ensureArtistPhotoMap();
+    await waitFor(() => expect(getArtistPrimaryImageUrl('Vixen', 96)).not.toBeNull());
+
+    const { container } = render(
+      <AppProvider>
+        <ArtistAvatar bandMember name="Vixen" size={44} tooltip={false} />
+      </AppProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByRole('img', { name: 'Vixen' })).toBeInTheDocument());
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('shows initials when the checked photo of a member fails to load', async () => {
+    const { container } = render(
+      <AppProvider>
+        <ArtistAvatar bandMember name="Jonny Craig" size={44} tooltip={false} />
+      </AppProvider>,
+    );
+
+    for (let attempt = 0; attempt < 6 && container.querySelector('img'); attempt += 1) {
+      fireEvent.error(container.querySelector('img')!);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Jonny Craig' })).toBeInTheDocument();
+  });
 });

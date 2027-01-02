@@ -46,5 +46,7 @@ export function answerCall<Call extends DiscoveryCall>(
       return source.setList(kind, from) as DiscoveryCalls[Call]['reply'];
     }
     case 'ask': return answerQuestion(source, value as DiscoveryCalls['ask']['ask']) as DiscoveryCalls[Call]['reply'];
+    // Messages are not typed at run time: an unknown name is an error, never an empty reply.
+    default: throw new Error('Unknown discovery call.');
   }
 }

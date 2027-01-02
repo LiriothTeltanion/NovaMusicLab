@@ -27,6 +27,7 @@ import CoverArt from './CoverArt';
 import GenreArt from './GenreArt';
 import FlagArt from './FlagArt';
 import MediaEmbedHub from './MediaEmbedHub';
+import MemberPhotoCredits from './MemberPhotoCredits';
 import { axisProps, ChartCanvas, ChartFrame, gridStroke, SWAP_POSES, SWAP_TRANSITION, useChartAnimation } from './chartKit';
 import { localizeEraLabel } from '../utils/localeText';
 import { localizeGenreName } from '../utils/localizedDatasetText';
@@ -2260,6 +2261,10 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
                 {selectedLineup.length > 9 && (
                   <p className="mt-2 text-[10px] font-mono text-gray-500">{artistCopy.lineupMore(selectedLineup.length - 9)}</p>
                 )}
+                <MemberPhotoCredits
+                  key={selectedArtist.name}
+                  names={selectedLineup.slice(0, 9).map(member => member.name)}
+                />
               </div>
             )}
           </div>
