@@ -158,7 +158,7 @@ function ask(
         const from = preparing ? 0 : firstShare;
         onProgress?.({ work: data.work, share: from + data.share * ((preparing ? firstShare : 1) - from) });
       } else if (data.type === 'done') settle(() => resolve(data));
-      else settle(() => reject(new ListenError(data.failure, data.seconds)));
+      else settle(() => reject(new ListenError(data.failure, data.seconds, data.limitSeconds)));
     });
     worker.addEventListener('error', () => settle(() => reject(new ListenError('failed'))));
     worker.postMessage(request, transfer);

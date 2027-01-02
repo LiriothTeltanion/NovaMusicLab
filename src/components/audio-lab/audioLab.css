@@ -1,0 +1,1071 @@
+/* Audio Lab: a turntable on a night desk.
+ *
+ * Blue glass, steel, vinyl and one light. --lit, --deep and --ice come from the
+ * room: they are the colours the song is painted with, always bright enough for
+ * the dark screens, whatever the theme. */
+.audio-lab {
+  --night: color-mix(in srgb, var(--bg) 70%, #0c2f60);
+  --glass-top: color-mix(in srgb, var(--night) 78%, #2a5f9e);
+  --glass: color-mix(in srgb, var(--night) 94%, transparent);
+  --glass-edge: color-mix(in srgb, var(--c1) 24%, transparent);
+  --glass-shine: rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 28px 56px -34px rgb(0 4 14 / 0.9);
+  --hairline: color-mix(in srgb, var(--fg) 14%, transparent);
+  --steel-hi: #e3ebf5;
+  --steel: #93a4ba;
+  --steel-lo: #3b4a5f;
+  --screen: #060b16;
+  --well: color-mix(in srgb, var(--bg) 82%, #000);
+  --feature: var(--font-feature, var(--font-display));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 2rem + 4.5cqi, 6rem);
+  color: var(--type-ink-strong);
+}
+
+[data-mode='light'] .audio-lab {
+  --night: color-mix(in srgb, var(--bg) 88%, #7ba4d6);
+  --glass-top: #fff;
+  --glass: color-mix(in srgb, var(--night) 92%, #fff);
+  --glass-edge: color-mix(in srgb, var(--c1) 30%, transparent);
+  --glass-shine: #fff;
+  --glass-shadow: 0 24px 48px -32px rgb(23 50 90 / 0.4);
+  --well: color-mix(in srgb, var(--bg) 84%, #5a7395);
+}
+
+:root[lang='he'] .audio-lab {
+  --feature: var(--font-hebrew);
+}
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+.audio-lab__title,
+.audio-lab__headline {
+  font-family: var(--feature);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: var(--type-tracking-title);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.audio-lab__title {
+  font-size: clamp(2.1rem, 1.5rem + 2.7cqi, 3.75rem);
+}
+
+.audio-lab__title[data-long] {
+  font-size: clamp(1.5rem, 1.25rem + 1.2cqi, 2.25rem);
+}
+
+.audio-lab__headline {
+  font-size: clamp(1.9rem, 1.3rem + 2.3cqi, 3.25rem);
+}
+
+.audio-lab__subhead {
+  font-family: var(--feature);
+  font-size: clamp(1.15rem, 1.05rem + 0.5cqi, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.audio-lab__body {
+  max-inline-size: 66ch;
+  color: var(--type-ink-muted);
+  font-size: clamp(1rem, 0.97rem + 0.16cqi, 1.125rem);
+  line-height: var(--type-leading-body);
+}
+
+.audio-lab__caption {
+  max-inline-size: 72ch;
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ── Glass ───────────────────────────────────────────────────────────────── */
+.audio-lab__panel {
+  min-inline-size: 0;
+  padding: clamp(1rem, 0.6rem + 1.6cqi, 2.25rem);
+  border: 1px solid var(--glass-edge);
+  border-radius: 1.25rem;
+  background: linear-gradient(168deg, var(--glass-top), var(--glass) 46%);
+  box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
+}
+
+.audio-lab__button {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--steel) 55%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--night) 88%, var(--fg));
+  color: var(--type-ink-strong);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color var(--motion-feedback), background-color var(--motion-feedback);
+}
+
+.audio-lab__button:hover {
+  border-color: var(--c1);
+  background: color-mix(in srgb, var(--night) 78%, var(--fg));
+}
+
+.audio-lab__button--lead {
+  border-color: transparent;
+  background: var(--lit);
+  color: #051022;
+}
+
+.audio-lab__button--lead:hover {
+  border-color: var(--ice);
+  background: color-mix(in srgb, var(--lit) 82%, #fff);
+}
+
+.audio-lab__button svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  flex: none;
+}
+
+.audio-lab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.audio-lab__alert {
+  max-inline-size: 66ch;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, #ffb454 60%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #ffb454 14%, var(--night));
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ── Stage: the words beside the turntable ───────────────────────────────── */
+.audio-lab__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 3cqi, 3rem);
+}
+
+.audio-lab__head,
+.audio-lab__controls,
+.audio-lab__turntable,
+.audio-lab__copy,
+.audio-lab__figure,
+.audio-lab__wide {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: 1rem;
+}
+
+.audio-lab__copy {
+  justify-items: start;
+}
+
+.audio-lab__position {
+  color: var(--type-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-lab__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 1.25rem 1.5rem;
+  align-content: end;
+}
+
+.audio-lab__figure-block {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.audio-lab__number strong {
+  display: block;
+  font-family: var(--feature);
+  font-size: clamp(3.5rem, 2.6rem + 3.4cqi, 5.75rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: var(--type-tracking-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.audio-lab__number span {
+  display: block;
+  margin-block-start: 0.35rem;
+  font-size: 1.0625rem;
+}
+
+.audio-lab__sentence strong {
+  font-family: var(--feature);
+  font-size: clamp(1.35rem, 1.1rem + 1cqi, 1.85rem);
+  line-height: 1.15;
+}
+
+.audio-lab__certainty {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 650;
+}
+
+/* Three lamps: as many lit as the reading is sure. */
+.audio-lab__lamps {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px 4px;
+  border: 1px solid color-mix(in srgb, var(--steel) 50%, transparent);
+  border-radius: 0.35rem;
+  background: var(--screen);
+}
+
+.audio-lab__lamps i {
+  inline-size: 0.45rem;
+  block-size: 0.7rem;
+  border-radius: 1px;
+  background: #24344d;
+}
+
+[data-certainty='guess'] .audio-lab__lamps i:first-child,
+[data-certainty='likely'] .audio-lab__lamps i:not(:last-child),
+:is([data-certainty='firm'], [data-certainty='measured']) .audio-lab__lamps i {
+  background: var(--lit);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--lit) 70%, transparent);
+}
+
+.audio-lab__working {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  inline-size: 100%;
+}
+
+.audio-lab__work {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Meters, like the lights of a mixing desk ────────────────────────────── */
+.audio-lab__meter {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.95rem;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--steel) 45%, transparent);
+  border-radius: 0.3rem;
+  background: var(--screen);
+}
+
+.audio-lab__meter i {
+  display: block;
+  block-size: 100%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--lit) 62%, #2563eb), var(--lit));
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  transition: inline-size 200ms linear;
+}
+
+.audio-lab__meter--centred::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 0.5px);
+  inline-size: 1px;
+  background: var(--steel);
+  content: '';
+}
+
+.audio-lab__meter--centred i {
+  position: absolute;
+  inset-block: 3px;
+  block-size: auto;
+}
+
+.audio-lab__meters {
+  display: grid;
+  gap: 1rem;
+}
+
+.audio-lab__meters li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.audio-lab__meters small {
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+}
+
+.audio-lab__meters strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-lab__meters .audio-lab__meter {
+  grid-column: 1 / -1;
+}
+
+/* ── Turntable ───────────────────────────────────────────────────────────── */
+.audio-lab__deck {
+  position: relative;
+  inline-size: min(100%, 38rem, 74svh);
+  aspect-ratio: 234 / 221;
+  margin-inline: auto;
+}
+
+/* Light of the record on the desk. */
+.audio-lab__deck::before {
+  position: absolute;
+  inset: 2% 9% -4% -3%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--lit) 20%, transparent), transparent 68%);
+  content: '';
+}
+
+.audio-lab__deck-art,
+.audio-lab__arm {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.audio-lab__lamp {
+  fill: #24344d;
+}
+
+.audio-lab__deck[data-turning] .audio-lab__lamp {
+  fill: var(--lit);
+  filter: drop-shadow(0 0 3px var(--lit));
+}
+
+.audio-lab__disc {
+  position: absolute;
+  inset-block-start: 7.692%;
+  inset-inline-start: 1.709%;
+  inline-size: 85.47%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.audio-lab__disc[data-aimed] {
+  cursor: pointer;
+}
+
+.audio-lab__platter,
+.audio-lab__vinyl,
+.audio-lab__grooves,
+.audio-lab__light {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+}
+
+.audio-lab__deck[data-turning] .audio-lab__platter {
+  will-change: rotate;
+}
+
+.audio-lab__deck[data-listening] .audio-lab__platter {
+  animation: audio-lab-turn 1.8s linear infinite;
+}
+
+@keyframes audio-lab-turn {
+  to { rotate: 360deg; }
+}
+
+/* Steel edge of the platter, with the dots a strobe reads the speed on. */
+.audio-lab__rim {
+  position: absolute;
+  inset: -1.7%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(#0a111d 0 1.5deg, transparent 1.5deg 4deg),
+    conic-gradient(from 210deg, var(--steel-lo), var(--steel-hi) 12%, var(--steel) 30%, var(--steel-lo) 48%, var(--steel-hi) 64%, var(--steel) 82%, var(--steel-lo));
+  box-shadow: 0 34px 60px -22px rgb(0 0 0 / 0.85), 0 6px 14px -4px rgb(0 0 0 / 0.5);
+  transition: box-shadow var(--motion-navigation);
+}
+
+.audio-lab[data-dropping] .audio-lab__rim {
+  box-shadow: 0 0 0 5px var(--lit), 0 0 70px color-mix(in srgb, var(--lit) 75%, transparent);
+}
+
+.audio-lab__vinyl {
+  background:
+    radial-gradient(circle, transparent 0 97.4%, #2b3a52 97.6%),
+    repeating-radial-gradient(circle, #070b14 0 1.6px, #161f30 1.6px 2.3px);
+}
+
+.audio-lab__grooves {
+  opacity: 0;
+}
+
+/* The song appears as it is cut: from the edge towards the label. */
+@property --uncut {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.audio-lab__grooves[data-cut] {
+  opacity: 1;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent var(--uncut), #000 calc(var(--uncut) + 1.5%));
+  mask-image: radial-gradient(circle closest-side, transparent var(--uncut), #000 calc(var(--uncut) + 1.5%));
+  animation: audio-lab-cut 1700ms cubic-bezier(0.35, 0.1, 0.3, 1) both;
+}
+
+@keyframes audio-lab-cut {
+  from { --uncut: 97%; }
+  to { --uncut: 0%; }
+}
+
+/* The lamp of the room on the vinyl. It stays while the record turns. */
+.audio-lab__light {
+  background: conic-gradient(
+    from 18deg,
+    transparent 0 6%, rgb(255 255 255 / 0.15) 11%, transparent 17% 55%,
+    rgb(255 255 255 / 0.11) 61%, transparent 68%
+  );
+  pointer-events: none;
+}
+
+.audio-lab__label {
+  position: absolute;
+  inset: 32.75%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 15%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 62%, rgb(255 255 255 / 0.16) 62.6% 63.4%, transparent 64%),
+    radial-gradient(circle at 34% 24%, color-mix(in srgb, var(--deep) 78%, #fff), color-mix(in srgb, var(--deep) 62%, #04102a) 78%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  color: #f4f9ff;
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 1.35cqi, 1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.audio-lab__label bdi:first-child:last-child {
+  margin-block-start: 8%;
+}
+
+.audio-lab__label bdi:nth-child(2) {
+  margin-block-start: auto;
+}
+
+.audio-lab__spindle {
+  position: absolute;
+  inset: 48.9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--steel) 45%, var(--steel-lo));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+
+.audio-lab__aim {
+  position: absolute;
+  inset: calc((1 - var(--aim)) * 50%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.audio-lab__aim b {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--screen);
+  color: #f4f9ff;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  translate: -50% -50%;
+}
+
+.audio-lab__arm {
+  transform-origin: 89.744% 10.407%;
+  filter: drop-shadow(5px 9px 5px rgb(0 0 0 / 0.5));
+  transition: rotate 620ms var(--motion-ease);
+}
+
+.audio-lab[data-playing] .audio-lab__arm {
+  transition: none;
+}
+
+.audio-lab__cartridge,
+.audio-lab__needle {
+  fill: var(--lit);
+}
+
+.audio-lab__needle {
+  filter: drop-shadow(0 0 2px var(--lit));
+}
+
+/* Left and right level of the moment under the needle. */
+.audio-lab__vu {
+  position: absolute;
+  inset-block-start: 74.6%;
+  inset-inline-start: 87.4%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14%;
+  inline-size: 9.4%;
+  block-size: 22%;
+  padding: 1.4%;
+  border: 1px solid color-mix(in srgb, var(--steel) 55%, transparent);
+  border-radius: 0.4rem;
+  background: var(--screen);
+}
+
+.audio-lab__vu span {
+  --level: var(--left, 0);
+  position: relative;
+  background: #1b2940;
+  -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px);
+  mask-image: repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px);
+}
+
+.audio-lab__vu span:last-child {
+  --level: var(--right, 0);
+}
+
+.audio-lab__vu span::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--lit) 62%, #2563eb), var(--lit) 62%, var(--ice) 88%);
+  clip-path: inset(calc((1 - var(--level)) * 100%) 0 0 0);
+  content: '';
+}
+
+/* ── Spreads ─────────────────────────────────────────────────────────────── */
+.audio-lab__spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.audio-lab__facts {
+  display: grid;
+  inline-size: 100%;
+}
+
+.audio-lab__facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.audio-lab__facts dt {
+  color: var(--type-ink-muted);
+}
+
+.audio-lab__facts dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.audio-lab__facts strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-lab__facts dd span {
+  display: block;
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* ── The song from left to right ─────────────────────────────────────────── */
+.audio-lab__screen {
+  border: 1px solid color-mix(in srgb, var(--steel) 45%, transparent);
+  border-radius: 0.9rem;
+  background: var(--screen);
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.6), var(--glass-shadow);
+}
+
+.audio-lab__strip {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.audio-lab__strip:focus-visible {
+  outline: 3px solid var(--c1);
+  outline-offset: 3px;
+}
+
+.audio-lab__strip canvas {
+  display: block;
+  inline-size: 100%;
+}
+
+.audio-lab__spectrum {
+  position: relative;
+  block-size: clamp(11rem, 8rem + 12cqi, 19rem);
+}
+
+.audio-lab__spectrum canvas {
+  block-size: 100%;
+}
+
+.audio-lab__strip .audio-lab__wave {
+  block-size: clamp(4.5rem, 4rem + 3cqi, 7rem);
+  padding-block: 0.5rem;
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.audio-lab__mark {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  background: rgb(6 11 22 / 0.78);
+  color: #dbe7f6;
+  font-size: 0.75rem;
+  translate: 0 50%;
+}
+
+.audio-lab__now {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  border-inline-start: 2px solid #fff;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.22), transparent 1.2rem);
+  pointer-events: none;
+}
+
+/* One pass of light when the song first comes into view. */
+.audio-lab__beam {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 16%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lit) 34%, transparent) 86%, var(--ice));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.audio-lab__strip[data-scanned] .audio-lab__beam {
+  animation: audio-lab-scan 2600ms cubic-bezier(0.4, 0, 0.5, 1);
+}
+
+@keyframes audio-lab-scan {
+  from { opacity: 1; translate: -100% 0; }
+  92% { opacity: 1; }
+  to { opacity: 0; translate: 625% 0; }
+}
+
+.audio-lab__times {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 0.5rem;
+  color: var(--type-ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Notes ───────────────────────────────────────────────────────────────── */
+.audio-lab__note-bars {
+  position: relative;
+  block-size: clamp(8rem, 6rem + 7cqi, 13rem);
+}
+
+.audio-lab__note-bars span {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 5.4%;
+  background:
+    linear-gradient(0deg, var(--steel), var(--steel)) 0 100% / 100% calc(var(--level) * 100%) no-repeat,
+    color-mix(in srgb, var(--steel) 16%, transparent);
+  -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
+  mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
+  translate: -50%;
+}
+
+.audio-lab__note-bars span[data-in-scale] {
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--lit) 62%, #2563eb), var(--lit)) 0 100% / 100% calc(var(--level) * 100%) no-repeat,
+    color-mix(in srgb, var(--steel) 16%, transparent);
+}
+
+.audio-lab__keyboard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  block-size: clamp(8.5rem, 7rem + 5cqi, 11.5rem);
+  margin-block-start: 0.75rem;
+  padding: 0.5rem 0 0;
+  border-block-start: 3px solid var(--steel-lo);
+}
+
+.audio-lab__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-block-end: 0.6rem;
+  border-radius: 0 0 0.4rem 0.4rem;
+  font-size: clamp(0.75rem, 0.7rem + 0.3cqi, 1rem);
+  font-weight: 650;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.audio-lab__key--white {
+  background: linear-gradient(180deg, #a9b8cc, #dfe8f4 22%, #f3f7fc);
+  box-shadow: inset 0 -5px 8px -4px rgb(20 40 70 / 0.4);
+  color: #14233a;
+}
+
+.audio-lab__key--black {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inline-size: 8.8%;
+  block-size: 62%;
+  background: linear-gradient(180deg, #0a101b, #1d293b 78%, #35445b 92%, #111a28);
+  box-shadow: 0 5px 8px -2px rgb(0 0 0 / 0.55);
+  color: #f0f6ff;
+  translate: -50%;
+}
+
+/* A lamp on each note of the scale; the tonic has a ring too. */
+.audio-lab__key[data-in-scale]::before {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 0 0 1px rgb(4 16 42 / 0.55), 0 0 8px var(--lit);
+  content: '';
+}
+
+.audio-lab__key[data-tonic]::before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #14438a, 0 0 12px var(--lit);
+}
+
+/* ── Loudness ────────────────────────────────────────────────────────────── */
+.audio-lab__loudness-plot {
+  position: relative;
+  block-size: clamp(13rem, 9rem + 12cqi, 20rem);
+  border: 1px solid color-mix(in srgb, var(--steel) 45%, transparent);
+  border-radius: 0.75rem;
+  background: var(--screen);
+  overflow: hidden;
+}
+
+.audio-lab__loudness-plot svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.audio-lab__loudness-plot path {
+  fill: none;
+  stroke: var(--lit);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.audio-lab__loudness-plot .audio-lab__loudness-halo {
+  stroke-width: 8;
+  opacity: 0.18;
+}
+
+.audio-lab__loudness-plot .audio-lab__loudness-field {
+  fill: color-mix(in srgb, var(--lit) 14%, transparent);
+  stroke: none;
+}
+
+.audio-lab__level {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1px solid rgb(255 255 255 / 0.1);
+  color: #a9bad0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-lab__level i {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  font-style: normal;
+  translate: 0 0.1rem;
+}
+
+.audio-lab__level b {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.3rem;
+  background: rgb(6 11 22 / 0.86);
+  color: #f0f6ff;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  translate: 0 -50%;
+}
+
+.audio-lab__level--streaming {
+  border-block-start: 2px dashed #ffb454;
+}
+
+.audio-lab__level--average {
+  border-block-start: 2px solid #fff;
+}
+
+.audio-lab__level--average b {
+  inset-inline: 2.75rem auto;
+}
+
+/* ── Oscilloscope ────────────────────────────────────────────────────────── */
+.audio-lab__scope {
+  inline-size: min(100%, 25rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: 4.5%;
+  border-radius: 50%;
+  background: conic-gradient(from 205deg, var(--steel-lo), var(--steel-hi) 10%, var(--steel) 26%, var(--steel-lo) 46%, var(--steel-hi) 60%, var(--steel) 80%, var(--steel-lo));
+  box-shadow: 0 34px 60px -26px rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+.audio-lab__scope-glass {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgb(255 255 255 / 0.22) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(0deg, transparent calc(50% - 0.5px), rgb(255 255 255 / 0.22) 50%, transparent calc(50% + 0.5px)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 10%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 10%),
+    radial-gradient(circle, #0b1a33, #050a14 78%);
+  box-shadow: inset 0 0 36px rgb(0 0 0 / 0.9), 0 0 0 3px #0a111d;
+}
+
+.audio-lab__scope canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  filter: drop-shadow(0 0 5px var(--lit));
+}
+
+.audio-lab__scope-glass::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 32% 14%, rgb(255 255 255 / 0.2), transparent 42%);
+  content: '';
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+.audio-lab__tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.audio-lab__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.audio-lab__table caption {
+  padding-block-end: 0.75rem;
+  font-family: var(--feature);
+  font-size: clamp(1.15rem, 1.05rem + 0.5cqi, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: start;
+}
+
+.audio-lab__table :is(th, td) {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-block-start: 1px solid var(--hairline);
+  overflow-wrap: break-word;
+  text-align: start;
+  vertical-align: top;
+}
+
+[dir='rtl'] .audio-lab__table :is(th, td) {
+  padding: 0.55rem 0 0.55rem 0.75rem;
+}
+
+.audio-lab__table :is(th, td:last-child) {
+  color: var(--type-ink-muted);
+  font-weight: 400;
+}
+
+.audio-lab__table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-lab__table td:nth-child(2) {
+  font-weight: 650;
+}
+
+.audio-lab__table thead bdi {
+  display: block;
+  max-inline-size: 22ch;
+  color: var(--type-ink-strong);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.audio-lab__comparison {
+  display: grid;
+  gap: 2rem;
+}
+
+.audio-lab__comparison .audio-lab__subhead {
+  margin-block-end: 1rem;
+}
+
+/* ── File, plan and privacy ──────────────────────────────────────────────── */
+.audio-lab__file {
+  align-items: start;
+}
+
+.audio-lab__file .audio-lab__figure {
+  justify-items: start;
+}
+
+.audio-lab__file audio {
+  inline-size: 100%;
+}
+
+.audio-lab__planned li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.audio-lab__planned li > :last-child {
+  color: var(--type-ink-muted);
+}
+
+.audio-lab__notes-on-trust {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 3rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.audio-lab__notes-on-trust > div {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+@media (hover: none) {
+  .audio-lab__pointer-only {
+    display: none;
+  }
+}
+
+/* ── Wide room ───────────────────────────────────────────────────────────── */
+@container nova-room (min-width: 52rem) {
+  .audio-lab__stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: 1fr auto 1fr;
+  }
+
+  .audio-lab__head {
+    align-content: end;
+  }
+
+  .audio-lab__head,
+  .audio-lab__controls,
+  .audio-lab__figures {
+    grid-column: 1;
+  }
+
+  .audio-lab__turntable {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+
+  .audio-lab__stage:has(.audio-lab__figures) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .audio-lab__spread {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .audio-lab__spread > .audio-lab__copy {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .audio-lab__spread > .audio-lab__figure {
+    grid-column: 7 / -1;
+    grid-row: 1;
+  }
+
+  .audio-lab__spread[data-figure-first] > .audio-lab__copy {
+    grid-column: 7 / -1;
+  }
+
+  .audio-lab__spread[data-figure-first] > .audio-lab__figure {
+    grid-column: 1 / span 5;
+  }
+
+  .audio-lab__tables,
+  .audio-lab__notes-on-trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+}
+
+/* ── Stillness ───────────────────────────────────────────────────────────── */
+[data-motion='static'] .audio-lab :is(.audio-lab__grooves, .audio-lab__platter, .audio-lab__beam, .audio-lab__arm, .audio-lab__meter i) {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-lab :is(.audio-lab__grooves, .audio-lab__platter, .audio-lab__beam, .audio-lab__arm, .audio-lab__meter i) {
+    animation: none;
+    transition: none;
+  }
+}

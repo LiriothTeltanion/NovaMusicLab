@@ -1,194 +1,94 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
+import { AudioLines, Pause, Play, RotateCcw, Upload } from 'lucide-react';
+import { DEMO_SCORE } from '../../engines/audio/demoTrack';
+import { useContinuousMotion } from '../../hooks/useContinuousMotion';
+import { directionFor } from '../../utils/i18n';
+import { AUDIO_LAB_COPY, type AudioFileError } from './audioLabCopy';
 import {
-  AlertTriangle,
-  AudioLines,
-  CheckCircle2,
-  FileAudio,
-  FlaskConical,
-  RotateCcw,
-  ShieldCheck,
-  Upload,
-} from 'lucide-react';
-import { localeFor } from '../../utils/i18n';
-import '../toolRoom.css';
+  certaintyWords,
+  figuresFor,
+  keyFigure,
+  keyName,
+  keyNote,
+  speedName,
+  tempoFigure,
+  tempoNote,
+  trackLede,
+  type BigFigure,
+} from './audioLabWords';
+import { ListeningProgress, failureWords } from './ListeningProgress';
+import { AUDIO_ACCEPT, createSafeLocalAudioUrl, refuseFile, titleOf, type LocalAudioUrl } from './localAudio';
+import { createPlayhead } from './playhead';
+import { planCut } from './recordGeometry';
+import SongReading from './SongReading';
+import SongRecord from './SongRecord';
+import TrackComparison from './TrackComparison';
+import { useFileDrop } from './useFileDrop';
+import { useKeptFocus } from './useKeptFocus';
+import { useListening } from './useListening';
+import { useSongPalette } from './useSongPalette';
+import './audioLab.css';
 
+export { AUDIO_LAB_MAX_FILE_BYTES } from './localAudio';
 export type AudioLabLanguage = 'en' | 'es' | 'he';
-type AudioFileError = 'unsupported' | 'too-large' | 'metadata' | null;
-
-export const AUDIO_LAB_MAX_FILE_BYTES = 100 * 1024 * 1024;
-const AUDIO_EXTENSIONS = /\.(aac|flac|m4a|mp3|oga|ogg|opus|wav|wave)$/i;
 
 export interface AudioLabFoundationProps {
   lang: AudioLabLanguage;
 }
 
-interface AudioLabCopy {
-  eyebrow: string;
-  title: string;
-  intro: string;
-  choose: string;
-  accepted: string;
-  privacyTitle: string;
-  privacyBody: string;
-  rightsNote: string;
-  selectedTitle: string;
-  fileName: string;
-  format: string;
-  size: string;
-  duration: string;
-  durationPending: string;
-  preview: string;
-  clear: string;
-  boundaryTitle: string;
-  boundaryBody: string;
-  plannedTitle: string;
-  planned: string[];
-  notRun: string;
-  errors: Record<Exclude<AudioFileError, null>, string>;
-}
-
-const COPY: Record<AudioLabLanguage, AudioLabCopy> = {
-  en: {
-    eyebrow: 'Audio Lab foundation',
-    title: 'Inspect a local audio file',
-    intro: 'This first slice validates the private file flow and audio preview. It does not claim to analyze tempo, key, genre or emotion.',
-    choose: 'Choose audio',
-    accepted: 'Audio files up to 100 MB',
-    privacyTitle: 'Local and temporary',
-    privacyBody: 'The file is not uploaded or saved by Nova. Its temporary preview URL is released when you clear it or leave this room.',
-    rightsNote: 'Use audio you own or have permission to inspect.',
-    selectedTitle: 'Selected local file',
-    fileName: 'File',
-    format: 'Format',
-    size: 'Size',
-    duration: 'Duration',
-    durationPending: 'Reading metadata…',
-    preview: 'Local audio preview',
-    clear: 'Clear file',
-    boundaryTitle: 'No audio has been analyzed',
-    boundaryBody: 'The analysis adapter, worker and evidence contract will be added separately. Until then, Nova shows only metadata reported by the file and browser.',
-    plannedTitle: 'Future evidence slots',
-    planned: ['Tempo estimate', 'Key estimate', 'Dynamics', 'Sound-character estimate'],
-    notRun: 'Not run',
-    errors: {
-      unsupported: 'Choose a recognized audio file. Documents, archives and video files are not accepted.',
-      'too-large': 'This file is larger than the 100 MB safety limit.',
-      metadata: 'The browser could not read this file’s audio metadata. No analysis was attempted.',
-    },
-  },
-  es: {
-    eyebrow: 'Fundación del Audio Lab',
-    title: 'Inspecciona un audio local',
-    intro: 'Esta primera base valida el flujo privado y la preescucha. No afirma analizar tempo, tonalidad, género ni emoción.',
-    choose: 'Elegir audio',
-    accepted: 'Audios de hasta 100 MB',
-    privacyTitle: 'Local y temporal',
-    privacyBody: 'Nova no sube ni guarda el archivo. La URL temporal de preescucha se elimina al limpiar el archivo o salir de esta sala.',
-    rightsNote: 'Usa audio propio o que tengas permiso para inspeccionar.',
-    selectedTitle: 'Archivo local seleccionado',
-    fileName: 'Archivo',
-    format: 'Formato',
-    size: 'Tamaño',
-    duration: 'Duración',
-    durationPending: 'Leyendo metadatos…',
-    preview: 'Preescucha de audio local',
-    clear: 'Limpiar archivo',
-    boundaryTitle: 'No se ha analizado el audio',
-    boundaryBody: 'El adaptador de análisis, el worker y el contrato de evidencia se añadirán por separado. Hasta entonces Nova solo muestra metadatos informados por el archivo y el navegador.',
-    plannedTitle: 'Espacios de evidencia futuros',
-    planned: ['Tempo estimado', 'Tonalidad estimada', 'Dinámica', 'Carácter sonoro estimado'],
-    notRun: 'No ejecutado',
-    errors: {
-      unsupported: 'Elige un archivo de audio reconocido. No se aceptan documentos, archivos comprimidos ni video.',
-      'too-large': 'Este archivo supera el límite de seguridad de 100 MB.',
-      metadata: 'El navegador no pudo leer los metadatos de audio. No se intentó ningún análisis.',
-    },
-  },
-  he: {
-    eyebrow: 'תשתית מעבדת האודיו',
-    title: 'בדיקת קובץ אודיו מקומי',
-    intro: 'השלב הראשון בודק את זרימת הקובץ הפרטית ואת הנגן המקומי. הוא אינו מתיימר לנתח קצב, סולם, ז׳אנר או רגש.',
-    choose: 'בחירת אודיו',
-    accepted: 'קובצי אודיו עד 100MB',
-    privacyTitle: 'מקומי וזמני',
-    privacyBody: 'Nova אינה מעלה או שומרת את הקובץ. כתובת התצוגה המקדימה הזמנית משתחררת בעת ניקוי הקובץ או יציאה מהחדר.',
-    rightsNote: 'יש להשתמש באודיו בבעלותך או באודיו שקיבלת רשות לבדוק.',
-    selectedTitle: 'הקובץ המקומי שנבחר',
-    fileName: 'קובץ',
-    format: 'פורמט',
-    size: 'גודל',
-    duration: 'משך',
-    durationPending: 'קריאת נתונים…',
-    preview: 'תצוגה מקדימה של אודיו מקומי',
-    clear: 'ניקוי הקובץ',
-    boundaryTitle: 'לא בוצע ניתוח אודיו',
-    boundaryBody: 'מתאם הניתוח, ה־worker וחוזה הראיות יתווספו בנפרד. עד אז Nova מציגה רק נתונים שמספקים הקובץ והדפדפן.',
-    plannedTitle: 'שדות ראיות עתידיים',
-    planned: ['הערכת קצב', 'הערכת סולם', 'דינמיקה', 'הערכת אופי הצליל'],
-    notRun: 'לא הופעל',
-    errors: {
-      unsupported: 'יש לבחור קובץ אודיו מוכר. מסמכים, קבצים דחוסים וקובצי וידאו אינם נתמכים.',
-      'too-large': 'הקובץ גדול ממגבלת הבטיחות של 100MB.',
-      metadata: 'הדפדפן לא הצליח לקרוא את נתוני האודיו. לא נעשה ניסיון לנתח את הקובץ.',
-    },
-  },
-};
-
-function isSupportedAudioFile(file: File): boolean {
-  return file.type.startsWith('audio/') || (!file.type && AUDIO_EXTENSIONS.test(file.name));
-}
-
-function formatFileSize(bytes: number, lang: AudioLabLanguage): string {
-  const megabytes = bytes / (1024 * 1024);
-  return `${new Intl.NumberFormat(localeFor(lang), { maximumFractionDigits: 1 }).format(megabytes)} MB`;
-}
-
-function formatDuration(seconds: number): string {
-  const rounded = Math.max(0, Math.round(seconds));
-  const minutes = Math.floor(rounded / 60);
-  const remainder = String(rounded % 60).padStart(2, '0');
-  return `${minutes}:${remainder}`;
-}
-
-interface AudioSelection {
+interface AudioSelection extends LocalAudioUrl {
   file: File;
-  objectUrl: string;
-  safeMediaSrc: string;
 }
 
-function escapeHtmlAttribute(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+const BRAND_MARK = 'KC ✦ LT';
+/** Titles longer than this are set in a smaller size. */
+const LONG_TITLE = 26;
 
-function createSafeLocalAudioUrl(file: File): Pick<AudioSelection, 'objectUrl' | 'safeMediaSrc'> {
-  const objectUrl = URL.createObjectURL(file);
-
-  try {
-    if (new URL(objectUrl).protocol !== 'blob:') {
-      throw new Error('Unexpected local media URL protocol');
-    }
-    return {
-      objectUrl,
-      safeMediaSrc: escapeHtmlAttribute(objectUrl),
-    };
-  } catch (error) {
-    URL.revokeObjectURL(objectUrl);
-    throw error;
-  }
+/** One of the two big figures of the page, with how sure it is and what to know about it. */
+function Figure({ name, figure, note, lang }: { name: string; figure: BigFigure; note: string | null; lang: AudioLabLanguage }) {
+  const { value, unit, certainty } = figure;
+  return (
+    <div className="audio-lab__figure-block" data-certainty={certainty}>
+      <dt className="sr-only">{name}</dt>
+      <dd className={unit === null ? 'audio-lab__sentence' : 'audio-lab__number'}>
+        <strong>{value}</strong>
+        {unit !== null && <span>{unit}</span>}
+      </dd>
+      {unit !== null && (
+        <dd className="audio-lab__certainty">
+          <span className="audio-lab__lamps" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          {certaintyWords(certainty, lang)}
+        </dd>
+      )}
+      {note && <dd className="audio-lab__caption">{note}</dd>}
+    </div>
+  );
 }
 
 export default function AudioLabFoundation({ lang }: AudioLabFoundationProps) {
-  const copy = COPY[lang];
-  const direction = lang === 'he' ? 'rtl' : 'ltr';
-  const inputRef = useRef<HTMLInputElement>(null);
+  const copy = AUDIO_LAB_COPY[lang];
+  const figures = useMemo(() => figuresFor(lang), [lang]);
+  const palette = useSongPalette();
+  const room = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const position = useRef<HTMLSpanElement>(null);
+  const [playhead] = useState(createPlayhead);
   const [selection, setSelection] = useState<AudioSelection | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
+  const [demoSrc, setDemoSrc] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<AudioFileError | null>(null);
   const [durationSeconds, setDurationSeconds] = useState<number | null>(null);
-  const [error, setError] = useState<AudioFileError>(null);
+  const [playing, setPlaying] = useState(false);
+  const [unplayable, setUnplayable] = useState(false);
+  const moves = useContinuousMotion(room);
+  const { phase, listen, listenDemo, clear } = useListening();
+  useKeptFocus(stage, phase.status);
 
   useEffect(() => {
     if (!selection) return;
@@ -196,181 +96,342 @@ export default function AudioLabFoundation({ lang }: AudioLabFoundationProps) {
     return () => URL.revokeObjectURL(currentUrl);
   }, [selection]);
 
-  const clearSelection = () => {
-    setSelection(null);
+  const reset = () => {
+    playhead.move(0);
+    setPlaying(false);
+    setUnplayable(false);
     setDurationSeconds(null);
-    setError(null);
-    if (inputRef.current) inputRef.current.value = '';
+    setFileError(null);
+    setSelection(null);
+    setIsDemo(false);
+    if (input.current) input.current.value = '';
+  };
+
+  const clearAll = () => {
+    reset();
+    clear();
   };
 
   const handleFile = (file: File | undefined) => {
     if (!file) return;
-    setError(null);
-    setDurationSeconds(null);
-
-    if (!isSupportedAudioFile(file)) {
-      setSelection(null);
-      setError('unsupported');
+    reset();
+    const refusal = refuseFile(file);
+    if (refusal) {
+      clear();
+      setFileError(refusal);
       return;
     }
-    if (file.size > AUDIO_LAB_MAX_FILE_BYTES) {
-      setSelection(null);
-      setError('too-large');
-      return;
-    }
-
     try {
       setSelection({ file, ...createSafeLocalAudioUrl(file) });
     } catch {
-      setSelection(null);
-      setError('metadata');
+      clear();
+      setFileError('metadata');
+      return;
     }
+    listen(file);
   };
 
-  const handleMetadata = (event: React.SyntheticEvent<HTMLAudioElement>) => {
-    const duration = event.currentTarget.duration;
-    if (Number.isFinite(duration) && duration >= 0) {
-      setDurationSeconds(duration);
-      setError(null);
-    } else {
-      setDurationSeconds(null);
-      setError('metadata');
-    }
+  const handleDemo = () => {
+    reset();
+    setIsDemo(true);
+    listenDemo();
   };
+
+  const dropping = useFileDrop(handleFile);
+
+  const result = phase.status === 'ready' ? phase.result : null;
+  const wav = result?.wav ?? null;
+  useEffect(() => {
+    if (!wav) return;
+    const { objectUrl, safeMediaSrc } = createSafeLocalAudioUrl(wav);
+    setDemoSrc(safeMediaSrc);
+    return () => {
+      setDemoSrc(null);
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [wav]);
+
+  const listening = result?.listening ?? null;
+  const evidence = listening?.evidence ?? null;
+  const seconds = evidence ? (evidence.source.durationSeconds ?? evidence.source.analyzedSeconds) : 0;
+  const song = useMemo(
+    () => (listening ? { groove: listening.groove, outline: listening.outline, seconds } : null),
+    [listening, seconds],
+  );
+  const src = selection?.safeMediaSrc ?? demoSrc;
+
+  const seek = (wanted: number) => {
+    const at = Math.min(seconds, Math.max(0, wanted));
+    if (audio.current && audio.current.readyState > 0) audio.current.currentTime = at;
+    playhead.move(at);
+  };
+
+  const togglePlay = () => {
+    const player = audio.current;
+    if (!player) return;
+    if (player.paused) player.play().catch(() => setPlaying(false));
+    else player.pause();
+  };
+
+  useEffect(() => {
+    if (!playing || !moves) return undefined;
+    let frame = 0;
+    const step = () => {
+      if (audio.current) playhead.move(audio.current.currentTime);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, moves, playhead]);
+
+  useEffect(() => {
+    if (seconds === 0) return undefined;
+    return playhead.follow((at) => {
+      const text = copy.positionOf(figures.clock(at), figures.clock(seconds));
+      if (position.current && position.current.textContent !== text) position.current.textContent = text;
+    });
+  }, [playhead, seconds, copy, figures]);
+
+  const handleMetadata = (event: SyntheticEvent<HTMLAudioElement>) => {
+    const { duration } = event.currentTarget;
+    setDurationSeconds(Number.isFinite(duration) && duration >= 0 ? duration : null);
+  };
+
+  const name = selection ? titleOf(selection.file.name) : isDemo && phase.status !== 'idle' ? copy.demoName : null;
+  const lede = evidence ? trackLede(evidence, lang) : null;
+  const problem = fileError ? copy.fileErrors[fileError] : phase.status === 'failed' ? failureWords(phase.error, copy, lang) : null;
+  const cut = planCut(seconds);
+  const rpm = `${speedName(cut.rpm)} ${copy.rpm}`;
+  const key = evidence?.key.key;
+  const label = evidence
+    ? [BRAND_MARK, key && key.kind !== 'unavailable' ? keyName(key.value, lang, true) : figures.clock(seconds), rpm]
+    : [BRAND_MARK];
+  const [lit, deep, ice] = [palette.mid, palette.low, palette.high].map((color) => `rgb(${color.map(Math.round).join(' ')})`);
 
   return (
     <section
-      dir={direction}
+      ref={room}
+      dir={directionFor(lang)}
       aria-labelledby="audio-lab-foundation-title"
-      className="nova-surface nova-surface--featured nova-tool-room nova-tool-room--audio space-y-6 rounded-3xl p-5 sm:p-7"
+      className="audio-lab"
+      data-playing={playing || undefined}
+      data-dropping={dropping || undefined}
+      style={{ '--lit': lit, '--deep': deep, '--ice': ice } as CSSProperties}
     >
-      <header className="space-y-2">
-        <p className="nova-tool-room__eyebrow flex items-center gap-2 font-mono text-[10px] font-black uppercase tracking-[0.24em]">
-          <FlaskConical className="h-4 w-4" aria-hidden="true" />
-          {copy.eyebrow}
-        </p>
-        <h1 id="audio-lab-foundation-title" className="nova-tool-room__title text-2xl font-black tracking-tight">
-          {copy.title}
-        </h1>
-        <p className="nova-tool-room__copy max-w-3xl text-sm leading-relaxed">{copy.intro}</p>
-      </header>
+      <p role="status" className="sr-only">
+        {lede && `${copy.finished} ${lede}`}
+      </p>
+      <input
+        ref={input}
+        type="file"
+        accept={AUDIO_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={copy.choose}
+        onChange={(event) => handleFile(event.target.files?.[0])}
+      />
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.7fr)]">
-        <div className="nova-tool-room__panel space-y-4 rounded-3xl border border-dashed p-5">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="audio/*,.aac,.flac,.m4a,.mp3,.oga,.ogg,.opus,.wav,.wave"
-            className="sr-only"
-            onChange={(event) => handleFile(event.target.files?.[0])}
-            aria-label={copy.choose}
-          />
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="nova-tool-room__action nova-tool-room__action--accent inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors"
+      <div ref={stage} className="audio-lab__panel audio-lab__stage">
+        <div className="audio-lab__head">
+          <h1
+            id="audio-lab-foundation-title"
+            className="audio-lab__title"
+            dir={name ? 'auto' : undefined}
+            tabIndex={-1}
+            data-long={(name?.length ?? 0) > LONG_TITLE || undefined}
+            data-focus-next={listening ? '' : undefined}
           >
-            <Upload className="h-4 w-4" aria-hidden="true" />
-            {copy.choose}
-          </button>
-          <p className="nova-tool-room__counter text-center font-mono text-[10px] uppercase tracking-wider">{copy.accepted}</p>
-
-          <div className="nova-tool-room__privacy flex items-start gap-3 rounded-2xl border p-4">
-            <ShieldCheck className="nova-tool-room__privacy-icon mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="nova-tool-room__title text-sm font-bold">{copy.privacyTitle}</p>
-              <p className="nova-tool-room__copy mt-1 text-xs leading-relaxed">{copy.privacyBody}</p>
-              <p className="nova-tool-room__warning mt-2 rounded-lg px-2 py-1.5 text-xs font-semibold">{copy.rightsNote}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="nova-surface nova-surface--utility rounded-3xl p-5">
-          {selection ? (
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <FileAudio className="nova-tool-room__eyebrow mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
-                <div className="min-w-0">
-                  <h3 className="nova-tool-room__title text-sm font-black">{copy.selectedTitle}</h3>
-                  <p className="nova-tool-room__copy mt-1 truncate text-xs" dir="auto">{selection.file.name}</p>
-                </div>
-              </div>
-
-              <dl className="grid grid-cols-2 gap-3 text-xs">
-                <div className="nova-tool-room__metric rounded-xl border p-3">
-                  <dt>{copy.format}</dt>
-                  <dd className="mt-1 truncate font-bold">{selection.file.type || 'audio'}</dd>
-                </div>
-                <div className="nova-tool-room__metric rounded-xl border p-3">
-                  <dt>{copy.size}</dt>
-                  <dd className="mt-1 font-bold">{formatFileSize(selection.file.size, lang)}</dd>
-                </div>
-                <div className="nova-tool-room__metric col-span-2 rounded-xl border p-3">
-                  <dt>{copy.duration}</dt>
-                  <dd className="mt-1 font-bold">
-                    {durationSeconds === null ? copy.durationPending : formatDuration(durationSeconds)}
-                  </dd>
-                </div>
-              </dl>
-
-              <audio
-                controls
-                preload="metadata"
-                src={selection.safeMediaSrc}
-                aria-label={copy.preview}
-                onLoadedMetadata={handleMetadata}
-                onError={() => setError('metadata')}
-                className="w-full"
-              />
-
-              <button
-                type="button"
-                onClick={clearSelection}
-                className="nova-tool-room__action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                {copy.clear}
-              </button>
-            </div>
-          ) : (
-            <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-center">
-              <AudioLines className="nova-tool-room__empty-icon h-10 w-10" aria-hidden="true" />
-              <p className="nova-tool-room__copy max-w-xs text-sm leading-relaxed">{copy.accepted}</p>
-            </div>
+            {name ?? copy.title}
+          </h1>
+          {(lede || phase.status === 'idle') && <p className="audio-lab__body">{lede ?? copy.intro}</p>}
+          {lede && isDemo && (
+            <p className="audio-lab__caption">{copy.demoTruth(figures.number(DEMO_SCORE.bpm), keyName(DEMO_SCORE, lang))}</p>
           )}
         </div>
+
+        <div className="audio-lab__turntable">
+          <SongRecord
+            song={song}
+            progress={phase.status === 'working' ? phase.progress.share : null}
+            palette={palette}
+            playhead={playhead}
+            playing={playing}
+            moves={moves}
+            label={label}
+            formatTime={figures.clock}
+            onSeek={seek}
+          />
+          {listening && (
+            <p className="audio-lab__caption">
+              {copy.recordCaption(figures.amount(cut.secondsPerTurn, 1, 's'), speedName(cut.rpm))}{' '}
+              <span className="audio-lab__pointer-only">{copy.recordHint}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="audio-lab__controls">
+          {problem && (
+            <p role="alert" className="audio-lab__alert">
+              {problem}
+            </p>
+          )}
+          {phase.status === 'working' ? (
+            <ListeningProgress progress={phase.progress} copy={copy} lang={lang} onCancel={clearAll} />
+          ) : (
+            <div className="audio-lab__actions">
+              {listening && src && !unplayable && (
+                <button type="button" className="audio-lab__button audio-lab__button--lead" onClick={togglePlay}>
+                  {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+                  {playing ? copy.pause : copy.play}
+                </button>
+              )}
+              {listening && <span ref={position} className="audio-lab__position" />}
+              <button
+                type="button"
+                className={`audio-lab__button${listening ? '' : ' audio-lab__button--lead'}`}
+                data-focus-next={listening ? undefined : ''}
+                onClick={() => input.current?.click()}
+              >
+                <Upload aria-hidden="true" />
+                {listening ? copy.another : copy.choose}
+              </button>
+              {!listening && (
+                <button type="button" className="audio-lab__button" onClick={handleDemo}>
+                  <AudioLines aria-hidden="true" />
+                  {copy.demo}
+                </button>
+              )}
+            </div>
+          )}
+          {listening && unplayable && <p className="audio-lab__caption">{copy.unplayable}</p>}
+          {!listening && phase.status !== 'working' && (
+            <p className="audio-lab__caption">
+              {copy.drop} {copy.accepted}. {copy.formats}
+            </p>
+          )}
+        </div>
+
+        {evidence && (
+          <dl className="audio-lab__figures">
+            <Figure name={copy.tempo} figure={tempoFigure(evidence, lang)} note={tempoNote(evidence, lang)} lang={lang} />
+            <Figure name={copy.key} figure={keyFigure(evidence, lang)} note={keyNote(evidence, lang)} lang={lang} />
+          </dl>
+        )}
       </div>
 
-      {error && (
-        <p role="alert" className="nova-tool-room__warning flex items-start gap-3 rounded-2xl border p-4 text-sm">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          {copy.errors[error]}
-        </p>
+      {listening && (
+        <>
+          <SongReading
+            listening={listening}
+            seconds={seconds}
+            palette={palette}
+            playhead={playhead}
+            copy={copy}
+            figures={figures}
+            lang={lang}
+            onSeek={seek}
+          />
+          <TrackComparison track={listening} trackName={name ?? ''} offersDemo={!isDemo} copy={copy} lang={lang} />
+        </>
       )}
 
-      <div
-        data-testid="audio-analysis-boundary"
-        className="nova-tool-room__future space-y-4 rounded-3xl border p-5"
-      >
-        <div className="flex items-start gap-3">
-          <CheckCircle2 className="nova-tool-room__eyebrow mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          <div>
-            <h3 className="nova-tool-room__title text-base font-black">{copy.boundaryTitle}</h3>
-            <p className="nova-tool-room__copy mt-1 max-w-3xl text-sm leading-relaxed">{copy.boundaryBody}</p>
+      {src && (
+        <div className="audio-lab__spread audio-lab__file">
+          <div className="audio-lab__copy">
+            <h2 className="audio-lab__subhead">{isDemo ? copy.demoName : copy.fileTitle}</h2>
+            <dl className="audio-lab__facts">
+              {selection && (
+                <>
+                  <div>
+                    <dt>{copy.fileName}</dt>
+                    <dd dir="auto">{selection.file.name}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.format}</dt>
+                    <dd>{selection.file.type || 'audio'}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.size}</dt>
+                    <dd>{figures.amount(selection.file.size / (1024 * 1024), 1, 'MB')}</dd>
+                  </div>
+                </>
+              )}
+              <div>
+                <dt>{copy.duration}</dt>
+                <dd>{seconds > 0 || durationSeconds !== null ? figures.clock(durationSeconds ?? seconds) : unplayable ? copy.noValue : copy.durationPending}</dd>
+              </div>
+              {result && evidence && (
+                <>
+                  <div>
+                    <dt>{copy.channels}</dt>
+                    <dd>{figures.number(result.sourceChannels)}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.sampleRate}</dt>
+                    <dd>{figures.amount(evidence.source.sampleRate / 1000, 1, 'kHz')}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+            {result && result.sourceChannels > 2 && <p className="audio-lab__caption">{copy.folded}</p>}
+            {result?.resampled && <p className="audio-lab__caption">{copy.resampled}</p>}
+          </div>
+          <div className="audio-lab__figure">
+            <audio
+              ref={audio}
+              controls
+              preload="metadata"
+              src={src}
+              aria-label={copy.preview}
+              onLoadedMetadata={handleMetadata}
+              onError={() => setUnplayable(true)}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onEnded={() => setPlaying(false)}
+              onTimeUpdate={(event) => playhead.move(event.currentTarget.currentTime)}
+              onSeeked={(event) => playhead.move(event.currentTarget.currentTime)}
+            />
+            <button type="button" className="audio-lab__button" onClick={clearAll}>
+              <RotateCcw aria-hidden="true" />
+              {copy.clear}
+            </button>
           </div>
         </div>
+      )}
+
+      {!listening && phase.status !== 'working' && (
+        <div data-testid="audio-analysis-boundary" className="audio-lab__spread">
+          <div className="audio-lab__copy">
+            <h2 className="audio-lab__headline">{copy.boundaryTitle}</h2>
+            <p className="audio-lab__body">{copy.boundaryBody}</p>
+          </div>
+          <div className="audio-lab__figure">
+            <h3 className="audio-lab__subhead">{copy.plannedTitle}</h3>
+            <ul className="audio-lab__planned">
+              {copy.planned.map((item) => (
+                <li key={item}>
+                  <span>{item}</span>
+                  <span>{copy.notRun}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      <div className="audio-lab__notes-on-trust">
         <div>
-          <p className="nova-tool-room__counter mb-2 font-mono text-[10px] font-black uppercase tracking-[0.2em]">
-            {copy.plannedTitle}
-          </p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {copy.planned.map((item) => (
-              <li key={item} className="nova-tool-room__future-item flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs">
-                <span className="nova-tool-room__copy">{item}</span>
-                <span className="nova-tool-room__future-status font-mono text-[10px] uppercase tracking-wider">{copy.notRun}</span>
-              </li>
-            ))}
-          </ul>
+          <h2 className="audio-lab__subhead">{copy.trustTitle}</h2>
+          {copy.trust.map((paragraph) => (
+            <p key={paragraph} className="audio-lab__body">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+        <div>
+          <h2 className="audio-lab__subhead">{copy.privacyTitle}</h2>
+          <p className="audio-lab__body">{copy.privacyBody}</p>
+          <p className="audio-lab__body">{copy.rightsNote}</p>
         </div>
       </div>
     </section>
