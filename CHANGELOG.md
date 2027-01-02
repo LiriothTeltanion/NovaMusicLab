@@ -40,6 +40,11 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
   deployments while keeping the full media audit mandatory whenever the
   product version changes.
 
+### Changed
+
+- Dimmed the living background of the rooms in the dark theme, so the page
+  reads as night again and the side menu keeps its contrast.
+
 ## [1.6.0] - 2026-08-09
 
 Status: **deployed 2026-08-09**.
