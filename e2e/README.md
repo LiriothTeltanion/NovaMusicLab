@@ -24,8 +24,10 @@ $env:NML_E2E_TIER = 'release'; npm run test:e2e          # before a release
 ```
 
 The short round visits each room once per window size and lets the three
-languages take turns. The release round visits every room in every language and
-adds the keyboard, the controls and the motion modes.
+languages take turns. With one worker, as GitHub runs it, it takes about nine
+minutes. The release round visits every room in every language and adds the
+keyboard, the controls, the motion modes and the phone visits of the visitor
+tests. It needs several jobs side by side: `npx playwright test --shard=1/3`.
 
 ## Faults that are already known
 
