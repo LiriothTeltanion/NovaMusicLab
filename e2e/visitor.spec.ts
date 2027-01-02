@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   AROUND_MIDNIGHT, AWKWARD_NAMES, ONE_SONG, SHARED_TASTE, enterWithOwnArchive, kevinsFigures,
 } from './support/archives';
@@ -6,6 +6,9 @@ import { expectNoNewFaults } from './support/faults';
 import {
   SCREENS, moveToScreen, openScreen, prepareVisit, readStrings, stayOffline, wakeWholePage, watchProblems, type Screen,
 } from './support/museum';
+import { ONLY_BEFORE_A_RELEASE, WHOLE_ROUND } from './support/tier';
+
+const onPhone = (testInfo: TestInfo) => testInfo.project.name === 'mobile-chromium';
 
 const BROKEN_VALUE = /\b(?:undefined|NaN|Infinity|Invalid Date)\b|\[object \w+\]|\[native code\]/;
 
@@ -24,6 +27,7 @@ const KEVINS_STORY = /2015\s*(?:[-–—]|to|a|through|until)\s*2026|\b11 (?:yea
 const NAMES_KEVIN = /\bKevin\b|^(?:✧ )?LIRIOTH TELTANION(?: ✧)?$|signature/i;
 
 test('a visitor never reads Kevin\'s numbers as their own', async ({ page }, testInfo) => {
+  test.skip(onPhone(testInfo) && !WHOLE_ROUND, ONLY_BEFORE_A_RELEASE);
   testInfo.setTimeout(240_000);
   await stayOffline(page);
   await enterWithOwnArchive(page, SHARED_TASTE);
@@ -83,7 +87,8 @@ test('correcting a genre does not turn Kevin\'s archive into the visitor\'s', as
 
 for (const [name, csv] of [['one song', ONE_SONG], ['awkward names', AWKWARD_NAMES]] as const) {
   test(`every screen opens with an archive of ${name}`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop-chromium', 'What a room does with the data does not depend on the window size.');
+    test.skip(onPhone(testInfo), 'What a room does with the data does not depend on the window size.');
+    test.skip(name === 'one song' && !WHOLE_ROUND, ONLY_BEFORE_A_RELEASE);
     testInfo.setTimeout(180_000);
     await stayOffline(page);
     await enterWithOwnArchive(page, csv);
@@ -110,6 +115,7 @@ for (const [name, csv] of [['one song', ONE_SONG], ['awkward names', AWKWARD_NAM
 }
 
 test('a play has the date it had where the visitor lives', async ({ browser }, testInfo) => {
+  test.skip(onPhone(testInfo) && !WHOLE_ROUND, ONLY_BEFORE_A_RELEASE);
   testInfo.setTimeout(120_000);
   const wrong: string[] = [];
   let datesSeen = 0;
