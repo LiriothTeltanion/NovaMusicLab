@@ -18,9 +18,9 @@ export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(localeFor(lang), { useGrouping: 'always' });
 }
 
-/** Whole percent, rounded down so a sentence never claims more than the data. */
+/** Whole percent, rounded down so a sentence never claims more than the data. Multiplies first: 29 of 100 is 29, not 28. */
 export function floorPercent(part: number, whole: number): number {
-  return whole > 0 ? Math.floor((part / whole) * 100) : 0;
+  return whole > 0 ? Math.floor((part * 100) / whole) : 0;
 }
 
 export interface ArtistStory {

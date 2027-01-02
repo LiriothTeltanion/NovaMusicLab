@@ -47,6 +47,7 @@ describe('artist stories', () => {
 
   it('rounds shares down so a sentence never claims more than the data', () => {
     expect(floorPercent(799, 1000)).toBe(79);
+    expect(floorPercent(29, 100)).toBe(29);
     expect(floorPercent(1, 0)).toBe(0);
   });
 
