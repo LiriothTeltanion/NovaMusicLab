@@ -46,6 +46,24 @@
   line-height: 1.5;
 }
 
+/* On a phone the disc hangs beside its plaque, so twelve of them stay short. */
+@container nova-room (max-width: 37.99rem) {
+  .ac-award {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 0.6rem 1rem;
+  }
+
+  .ac-award .ac-disc {
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-block-start: 0.35rem;
+  }
+
+  .ac-award > :not(.ac-disc) { grid-column: 2; }
+  .ac-award > .ac-award__details { grid-column: 1 / -1; }
+  .ac-award__value { overflow-wrap: anywhere; }
+}
+
 /* ── Disc ────────────────────────────────────────────────────────────────── */
 .ac-disc {
   --ac-dir: 1;
