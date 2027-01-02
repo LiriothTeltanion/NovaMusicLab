@@ -116,6 +116,14 @@
  ],
  "bilmuri": [
   {
+   "path": "a/ac/Xavier_Ware.png",
+   "width": 1152,
+   "height": 864,
+   "credit": "Leo Sypniewski",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  },
+  {
    "path": "d/d0/Johnny_Franck_Live.jpg",
    "width": 295,
    "height": 544,
@@ -405,7 +413,7 @@
    "path": "1/1f/Entwine_Tauriainen_Jan_2007.jpg",
    "width": 2084,
    "height": 2224,
-   "credit": "No machine-readable author provided. ThePeter assumed (based on copyright claims).",
+   "credit": "ThePeter",
    "license": "Public domain"
   }
  ],
@@ -630,7 +638,7 @@
    "path": "9/91/Concierto_de_Katatonia_en_Barcelona%2C_Razz2_-_3927223590.jpg",
    "width": 2848,
    "height": 4272,
-   "credit": "Alterna2 http://www.alterna2.com",
+   "credit": "Alterna2",
    "license": "CC BY 2.0",
    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   }
@@ -676,7 +684,7 @@
    "path": "e/ec/Marty_Friedman_-_01.jpg",
    "width": 536,
    "height": 536,
-   "credit": "Hiroshi Yamazaki Copyright holder: Marty Friedman",
+   "credit": "Hiroshi Yamazaki",
    "license": "CC BY-SA 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -684,7 +692,7 @@
    "path": "9/9c/Marty_Friedman_-_03.jpg",
    "width": 2720,
    "height": 4080,
-   "credit": "Takaaki Henmi Copyright holder: Marty Friedman",
+   "credit": "Takaaki Henmi",
    "license": "CC BY-SA 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -692,7 +700,7 @@
    "path": "7/71/Marty_Friedman_-_04.jpg",
    "width": 428,
    "height": 651,
-   "credit": "Hiroshi Yamazaki Copyright holder: Marty Friedman",
+   "credit": "Hiroshi Yamazaki",
    "license": "CC BY-SA 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   }
@@ -776,7 +784,7 @@
    "path": "1/1c/NIN_Munich_2007.jpg",
    "width": 1024,
    "height": 768,
-   "credit": "Luca De Santis from Orzignano (PI), Italy ( Author's website )",
+   "credit": "Luca De Santis",
    "license": "CC BY 2.0",
    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   }
@@ -809,12 +817,28 @@
  ],
  "olivertree": [
   {
-   "path": "4/44/Oliver_Tree_%283x4%29.jpg",
-   "width": 368,
-   "height": 491,
-   "credit": "Warner Music New Zealand",
-   "license": "CC BY 3.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   "path": "9/9a/Oliver_Tree_%2850118164757%29.jpg",
+   "width": 3360,
+   "height": 2240,
+   "credit": "Bruce from Sydney, Australia",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "path": "8/88/OliverTree_Oakland2019.jpg",
+   "width": 3450,
+   "height": 2306,
+   "credit": "Jjipop",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "path": "7/78/Oliver_Tree_%2850118171992%29.jpg",
+   "width": 5760,
+   "height": 3840,
+   "credit": "Bruce from Sydney, Australia",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   }
  ],
  "omniumgatherum": [
@@ -955,7 +979,7 @@
    "path": "d/d7/Rami_Kleinstein.jpg",
    "width": 661,
    "height": 805,
-   "credit": "זהר אלקיים. The original uploader was Realmgic at Hebrew Wikipedia .",
+   "credit": "זהר אלקיים",
    "license": "CC BY 2.5",
    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
   },
@@ -1259,7 +1283,7 @@
    "path": "7/76/Tokiohotel.jpg",
    "width": 3000,
    "height": 2002,
-   "credit": "https://www.flickr.com/photos/ichliebe/",
+   "credit": "ichliebe",
    "license": "CC BY 2.0",
    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   },
@@ -1267,7 +1291,7 @@
    "path": "6/67/Tokio_Hotel.JPG",
    "width": 4752,
    "height": 3168,
-   "credit": "www.promiflash.de - Bitte bei Bildverwendung auch Link setzen",
+   "credit": "promiflash.de",
    "license": "CC BY-SA 3.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   }

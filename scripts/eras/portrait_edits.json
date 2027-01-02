@@ -1,1 +1,41 @@
-{}
+{
+ "files": {
+  "Tokiohotel.jpg": {
+   "credit": "ichliebe"
+  },
+  "Tokio Hotel.JPG": {
+   "credit": "promiflash.de"
+  },
+  "Concierto de Katatonia en Barcelona, Razz2 - 3927223590.jpg": {
+   "credit": "Alterna2"
+  },
+  "Entwine Tauriainen Jan 2007.jpg": {
+   "credit": "ThePeter"
+  },
+  "Marty Friedman - 01.jpg": {
+   "credit": "Hiroshi Yamazaki"
+  },
+  "Marty Friedman - 03.jpg": {
+   "credit": "Takaaki Henmi"
+  },
+  "Marty Friedman - 04.jpg": {
+   "credit": "Hiroshi Yamazaki"
+  },
+  "NIN Munich 2007.jpg": {
+   "credit": "Luca De Santis"
+  },
+  "Rami Kleinstein.jpg": {
+   "credit": "זהר אלקיים"
+  }
+ },
+ "add": {
+  "olivertree": [
+   "Oliver Tree (50118164757).jpg",
+   "OliverTree Oakland2019.jpg",
+   "Oliver Tree (50118171992).jpg"
+  ],
+  "bilmuri": [
+   "Xavier Ware.png"
+  ]
+ }
+}

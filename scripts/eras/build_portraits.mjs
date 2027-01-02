@@ -26,6 +26,8 @@ export function commonsFile(url) {
 // instead of being unescaped twice into a quote.
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&#039;': "'" };
 const plain = html => String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:amp|quot|#0?39);/g, entity => ENTITIES[entity]).replace(/\s+/g, ' ').trim();
+/** A credit names a person. Addresses of any kind stay on the file page, one link away. */
+const nameOnly = credit => String(credit ?? '').replace(/[,;\s]*\S+@\S+/g, '').replace(/\(?\s*(?:https?:\/\/|www\.)\S+/gi, '').trim();
 
 async function fileFacts(names) {
   const facts = new Map();
@@ -47,7 +49,8 @@ async function fileFacts(names) {
 }
 
 const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
-const edits = JSON.parse(readFileSync(EDITS, 'utf8'));
+/** `files` corrects what a file page says; `add` names reviewed files the manifest does not link yet. */
+const { files: edits, add } = JSON.parse(readFileSync(EDITS, 'utf8'));
 const names = new Map(manifest.artists.map(artist => [artist.id, artist.name]));
 const wanted = new Map();
 const want = (artist, file, first) => {
@@ -58,6 +61,7 @@ const want = (artist, file, first) => {
 for (const asset of manifest.visualAssets) {
   if (asset.provider === 'wikimedia-commons') want(names.get(asset.entityId) ?? asset.entityId.replace(/^artist:/, ''), commonsFile(asset.url), asset.role === 'primary');
 }
+for (const [key, files] of Object.entries(add)) for (const file of [...files].reverse()) want(key, file, true);
 const facts = await fileFacts([...new Set([...wanted.values()].flat())]);
 
 const portraits = {};
@@ -68,7 +72,7 @@ for (const [key, files] of [...wanted].sort(([a], [b]) => a.localeCompare(b, 'en
     const info = facts.get(file);
     const edit = edits[file] ?? {};
     const license = plain(info?.extmetadata?.LicenseShortName?.value);
-    const credit = edit.credit ?? plain(info?.extmetadata?.Artist?.value);
+    const credit = nameOnly(edit.credit ?? plain(info?.extmetadata?.Artist?.value));
     if (!info || edit.skip || !FREE.test(license) || !credit || !/\.(jpe?g|png)$/i.test(file)) { dropped += 1; continue; }
     rows.push({
       path: info.url.split('/commons/')[1].split('?')[0],
