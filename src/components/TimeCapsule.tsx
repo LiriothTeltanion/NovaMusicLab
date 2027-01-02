@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import type { MusicDnaData, YearlyEra } from '../types';
 import { directionFor } from '../utils/i18n';
 import { localizeDaypart, localizeEraLabel } from '../utils/localeText';
+import { localizeGenreName } from '../utils/localizedDatasetText';
 import MethodologyPanel from './MethodologyPanel';
 import SectionNarrative from './SectionNarrative';
 import { StudioMeter, StudioNumber, StudioPhoto, StudioRoom, StudioSpread } from './studio';
@@ -36,6 +37,7 @@ interface Capsule {
   yearsAgo: number;
   /** Place of the artist of that year in the whole archive today. */
   rank: number | null;
+  genre: string | null;
 }
 
 /** The artist who has fallen furthest opens the room: that is what a capsule is for. */
@@ -69,13 +71,17 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
     return eras
       .filter(era => !recentYears.includes(era.year))
       .sort((a, b) => a.year - b.year)
-      .map(era => ({
-        era,
-        anthem: eraAnthem(data, era),
-        faded: !topTen.has(nameKey(era.top_artist)),
-        yearsAgo: currentMaxYear - era.year,
-        rank: artistFacts(data, era.top_artist).rank,
-      }));
+      .map(era => {
+        const { rank, genre } = artistFacts(data, era.top_artist);
+        return {
+          era,
+          anthem: eraAnthem(data, era),
+          faded: !topTen.has(nameKey(era.top_artist)),
+          yearsAgo: currentMaxYear - era.year,
+          rank,
+          genre,
+        };
+      });
   }, [currentMaxYear, data, eras, recentYears]);
 
   const fadedCount = capsules.filter(capsule => capsule.faded).length;
@@ -281,6 +287,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                 </div>
                 <div className="tc-row__names">
                   <h3 className="studio-name">{era.top_artist}</h3>
+                  {capsule.genre ? <p>{localizeGenreName(capsule.genre, lang)}</p> : null}
                   <p>
                     <bdi className="tc-row__song">{anthem.title}</bdi>{' '}
                     {copy.songBy(anthem.artist)}

@@ -30,7 +30,9 @@ function manifestKey(name: string): string {
 }
 
 export function artistCard(name: string): ArtistCard | null {
-  return ARTIST_CARDS[manifestKey(name)] ?? null;
+  const key = manifestKey(name);
+  // An artist can be called "constructor", which every object answers to.
+  return Object.hasOwn(ARTIST_CARDS, key) ? ARTIST_CARDS[key] : null;
 }
 
 export interface EraAnthem {

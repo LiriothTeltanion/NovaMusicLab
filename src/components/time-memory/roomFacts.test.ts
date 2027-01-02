@@ -61,6 +61,11 @@ describe('facts about an artist', () => {
     });
   });
 
+  it.each(['constructor', 'toString', '__proto__'])('has no card for an artist called %s', name => {
+    expect(artistCard(name)).toBeNull();
+    expect(artistFacts(archive, name)).toMatchObject({ rank: null, genre: null });
+  });
+
   it('finds the card of a name that the manifest writes without punctuation', () => {
     expect(artistCard('H.E.A.T')?.begin).toBe(2007);
     expect(artistCard('nothing,nowhere.')).toMatchObject({ kind: 'person' });

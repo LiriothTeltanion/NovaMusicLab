@@ -109,6 +109,16 @@ describe('TimeCapsule reading of the archive', () => {
     }
   });
 
+  it('names the genre of the artist of each capsule', () => {
+    const { container } = renderRoom(archive);
+    const rows = [...container.querySelectorAll('.tc-row')];
+    for (const era of archive.yearly_eras.slice(0, rows.length)) {
+      const genre = archive.top_artists.find(artist => artist.name === era.top_artist)?.genre;
+      const row = rows.find(item => item.textContent?.includes(String(era.year)));
+      if (genre) expect(row).toHaveTextContent(genre);
+    }
+  });
+
   it('invites a young archive to come back instead of inventing capsules', () => {
     renderRoom({ ...archive, yearly_eras: archive.yearly_eras.slice(-2) });
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
