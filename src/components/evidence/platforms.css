@@ -1,0 +1,740 @@
+/* One hundred records on the devices that played them. Every length of the
+ * shelf is a number of covers, and --platforms-unit says how big a cover is in
+ * the room there is: nothing is measured in script.
+ *
+ * It is registered so that it is worked out once, here. Each cover is a size
+ * container of its own, and inside it the same cqi would mean the cover. */
+@property --platforms-unit {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 32px;
+}
+
+.platforms-open {
+  --platforms-gap: 1rem;
+  --platforms-unit: min(calc(100cqi / var(--platforms-phone)), 2.75rem);
+}
+
+.platforms-open .studio-spread__copy {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.platforms-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.platforms-paint {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.platforms-paint__lit { stop-color: color-mix(in srgb, var(--ev-steel-lo) 78%, var(--ev-vinyl)); }
+.platforms-paint__dark { stop-color: color-mix(in srgb, var(--ev-steel-lo) 26%, var(--ev-vinyl)); }
+
+/* ── The shelf ────────────────────────────────────────────────────────────── */
+.platforms-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two rows per device: what stands on the shelf and what is written under it.
+   As a subgrid, neighbours share both, so they stand on one line even when one
+   of the names wraps. */
+.platforms-device {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+  padding-inline-end: var(--platforms-gap);
+}
+
+.platforms-device[data-wide='true'] {
+  grid-column: 1 / -1;
+}
+
+.platforms-device__stand {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: start;
+  padding-block-start: 1.5rem;
+  padding-block-end: 4px;
+}
+
+/* The steel edge runs on through the gap and meets the one of the next device. */
+.platforms-device__stand::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0 calc(var(--platforms-gap) * -1);
+  block-size: 4px;
+  background: linear-gradient(180deg, var(--ev-steel-hi), var(--ev-steel) 42%, var(--ev-steel-lo));
+  box-shadow: 0 12px 18px -8px rgb(2 6 23 / 0.5);
+  content: '';
+}
+
+.platforms-device__body {
+  position: relative;
+  inline-size: calc(var(--platforms-width) * var(--platforms-unit));
+  aspect-ratio: var(--platforms-width) / var(--platforms-height);
+}
+
+.platforms-device__drawing {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.platforms-screen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--platforms-unit) * 0.05);
+}
+
+/* Window light on the glass. It lies over the covers, thin enough to read them. */
+.platforms-screen::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(114deg, rgb(226 242 255 / 0.17), rgb(226 242 255 / 0.05) 27%, transparent 27.4%);
+  box-shadow: inset 0 0 0 1px rgb(214 236 255 / 0.12);
+  content: '';
+  pointer-events: none;
+}
+
+/* The one cyan light of the spread: the device most of this came out of. */
+.platforms-device[data-lit='true'] .platforms-screen::after {
+  box-shadow:
+    0 0 0 max(2px, calc(var(--platforms-unit) * 0.055)) var(--ev-lead),
+    0 0 calc(var(--platforms-unit) * 0.9) color-mix(in srgb, var(--ev-lead) 30%, transparent);
+}
+
+/* ── Covers ───────────────────────────────────────────────────────────────── */
+.platforms-covers {
+  display: grid;
+  grid-template-columns: repeat(var(--platforms-across), var(--platforms-unit));
+  grid-auto-rows: var(--platforms-unit);
+}
+
+.platforms-cover {
+  display: block;
+  margin: calc(var(--platforms-unit) * 0.035);
+  transition:
+    transform var(--platforms-cover-time) cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 140ms linear;
+  transition-delay: calc(var(--platforms-turn) * var(--platforms-step));
+}
+
+.platforms-wall[data-arrived='false'] .platforms-cover {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--platforms-unit) * -1.7), 0) rotate(-10deg);
+}
+
+.platforms-cover .ev-tile {
+  border-radius: calc(var(--platforms-unit) * 0.05);
+  box-shadow: none;
+}
+
+/* A title does not fit on a cover this small, so a record without a picture
+   shows its first letter, set big. */
+.platforms-cover .ev-tile__type {
+  display: block;
+  padding: 0;
+  font-size: 0;
+  line-height: calc(var(--platforms-unit) * 0.93);
+  text-align: center;
+}
+
+.platforms-cover .ev-tile__type::before {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.platforms-cover .ev-tile__type::after {
+  content: none;
+}
+
+.platforms-cover .ev-tile__type::first-letter {
+  font-size: calc(var(--platforms-unit) * 0.56);
+}
+
+.platforms-cover--light {
+  border-radius: calc(var(--platforms-unit) * 0.08);
+  background: linear-gradient(150deg, var(--ev-steel-hi), var(--ev-steel));
+}
+
+/* ── What is written under each device ────────────────────────────────────── */
+.platforms-device__label {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding-block: 0.85rem 1.75rem;
+}
+
+.platforms-device__label p {
+  margin: 0;
+}
+
+.platforms-device__name {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.platforms-device__covers {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.platforms-device__figure {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--type-tracking-title);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.platforms-device__plays {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.platforms-device[data-lead='true'] .platforms-device__name {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: var(--type-tracking-title);
+}
+
+.platforms-device[data-lead='true'] .platforms-device__covers {
+  font-size: 1.0625rem;
+}
+
+.platforms-device[data-lead='true'] .platforms-device__figure {
+  font-size: clamp(2.25rem, 1.6rem + 1.8vw, 3.5rem);
+  letter-spacing: var(--type-tracking-display);
+}
+
+/* ── Notes under the shelf ────────────────────────────────────────────────── */
+.platforms-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem clamp(2rem, 4cqi, 4rem);
+}
+
+@container nova-room (min-width: 36rem) {
+  .platforms-open {
+    --platforms-gap: 1.5rem;
+    --platforms-unit: min(calc(100cqi / var(--platforms-tablet)), 2.75rem);
+  }
+
+  .platforms-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .platforms-device[data-wide='true'] {
+    grid-column: span 2;
+  }
+
+  .platforms-caption {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── One shelf for everything on a wide page ──────────────────────────────── */
+@container nova-room (min-width: 56rem) {
+  .platforms-open:is([data-layout='beside'], [data-layout='stacked']) {
+    --platforms-unit: min(
+      calc((100cqi - var(--platforms-count) * var(--platforms-gap)) / var(--platforms-sum)),
+      calc(34rem / var(--platforms-tall)),
+      3rem
+    );
+  }
+
+  .platforms-open:is([data-layout='beside'], [data-layout='stacked']) .platforms-shelf {
+    grid-template-columns: var(--platforms-columns);
+  }
+
+  .platforms-open:is([data-layout='beside'], [data-layout='stacked']) .platforms-device {
+    grid-column: auto;
+  }
+
+  .platforms-open[data-layout='solo'] {
+    --platforms-gap: clamp(2rem, 4cqi, 4rem);
+    --platforms-unit: min(calc(46cqi / var(--platforms-lead)), calc(34rem / var(--platforms-tall)), 3rem);
+  }
+}
+
+/* A device that towers over the others leaves free wall beside it: the headline
+   goes there, and the rows of the page are shared so the two can never touch. */
+@supports (grid-template-rows: subgrid) {
+  @container nova-room (min-width: 56rem) {
+    .platforms-open:is([data-layout='beside'], [data-layout='solo']) .studio-spread__copy {
+      grid-template-columns: var(--platforms-columns);
+      grid-template-rows: auto 1fr auto auto;
+      gap: 0;
+    }
+
+    .platforms-open:is([data-layout='beside'], [data-layout='solo']) .studio-headline {
+      position: relative;
+      z-index: 1;
+      grid-column: 2 / -1;
+      grid-row: 1;
+      padding-block-end: 1rem;
+    }
+
+    .platforms-open:is([data-layout='beside'], [data-layout='solo']) .platforms-wall {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-shelf {
+      grid-column: 1 / -1;
+      grid-row: 1 / 4;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-device {
+      grid-column: var(--platforms-slot);
+      grid-row: 2 / 4;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-device[data-lead='true'] {
+      grid-row: 1 / 4;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-device[data-lead='true'] .platforms-device__stand {
+      grid-row: 1 / 3;
+      padding-block-start: 0;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-device[data-lead='true'] .platforms-device__label {
+      grid-row: 3;
+    }
+
+    .platforms-open[data-layout='beside'] .platforms-caption {
+      grid-column: 1 / -1;
+      grid-row: 4;
+    }
+
+    .platforms-open[data-layout='solo'] .studio-spread__copy {
+      grid-template-columns:
+        calc(var(--platforms-lead) * var(--platforms-unit) + var(--platforms-gap))
+        minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+
+    .platforms-open[data-layout='solo'] .platforms-shelf {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+
+    .platforms-open[data-layout='solo'] .platforms-device {
+      grid-column: 1;
+    }
+
+    .platforms-open[data-layout='solo'] .platforms-device__stand {
+      padding-block-start: 0;
+    }
+
+    .platforms-open[data-layout='solo'] .platforms-caption {
+      grid-column: 2;
+      grid-row: 2;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      padding-block-start: 1.5rem;
+    }
+  }
+}
+
+/* ── Notes: the record that opens the wall, and what is too small for it ──── */
+.platforms-opener {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.platforms-opener__title {
+  color: var(--ev-ink);
+  font-weight: 650;
+}
+
+.platforms-few {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The wall in words, one line per record. */
+.platforms-key {
+  grid-column: 1 / -1;
+  border-block-start: 1px solid var(--ev-rule);
+}
+
+.platforms-key summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.7rem;
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.platforms-key ol {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 2.5rem;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  columns: 17rem;
+  column-gap: 2rem;
+  list-style: decimal;
+}
+
+.platforms-key li {
+  break-inside: avoid;
+  padding-block: 0.15rem;
+  padding-inline-start: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── An archive that names no device: everything is there, switched off ───── */
+.platforms-open[data-layout='dark'] .platforms-caption {
+  padding-block-start: 1.75rem;
+}
+
+/* The only thing with colour on a dark shelf is the record. */
+.platforms-sleeve {
+  display: block;
+  inline-size: calc(var(--platforms-unit) * 3.6);
+  transition: transform 900ms var(--ev-ease), opacity 400ms ease;
+}
+
+.platforms-wall[data-arrived='false'] .platforms-sleeve {
+  opacity: 0;
+  transform: translateY(-28%);
+}
+
+/* ── One artist's covers, taken down from the wall ────────────────────────── */
+.platforms-theirs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-note + .platforms-theirs {
+  margin-block-start: 0.75rem;
+}
+
+.platforms-theirs li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  max-inline-size: 11rem;
+  transition: transform 800ms var(--ev-ease), opacity 320ms ease;
+  transition-delay: calc(var(--platforms-turn) * 110ms);
+}
+
+.platforms-theirs[data-arrived='false'] li {
+  opacity: 0;
+  transform: translateY(-2.5rem) scale(0.72);
+}
+
+.platforms-theirs span > :where(bdi, small) {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.platforms-theirs bdi {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.platforms-theirs small {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ── Exact bars ───────────────────────────────────────────────────────────── */
+.platforms-bars {
+  display: grid;
+  gap: 1.15rem;
+  padding-block: 0.25rem 0.5rem;
+}
+
+.platforms-bars__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.platforms-bars__name {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.platforms-bars__value {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The scale always ends at every play, so a bar past the mark is past half. */
+.platforms-bars__track {
+  position: relative;
+  flex: 0 0 100%;
+  block-size: 0.5rem;
+  margin-block-start: 0.35rem;
+  border-inline-start: 1px solid var(--ev-rule-strong);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+.platforms-bars__track::after {
+  position: absolute;
+  inset-block: -0.25rem;
+  left: 50%;
+  inline-size: 1px;
+  background: var(--ev-ink-muted);
+  content: '';
+}
+
+.platforms-bars__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ev-steel);
+  transform: scaleX(var(--platforms-ratio));
+  transform-origin: 0 50%;
+  transition: transform 900ms var(--ev-ease);
+  transition-delay: calc(var(--platforms-turn) * 90ms);
+}
+
+.platforms-bars__row[data-lead='true'] .platforms-bars__fill {
+  background: var(--ev-lead);
+}
+
+[data-arrived='false'] .platforms-bars__fill {
+  transform: scaleX(0);
+}
+
+/* A step under the headline of its spread, never close to its size. */
+.platforms-subhead {
+  margin: 0;
+  color: var(--ev-ink);
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* ── Reading points and status lines ──────────────────────────────────────── */
+.platforms-points {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  list-style: none;
+}
+
+.platforms-points li {
+  max-inline-size: 68ch;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--ev-rule);
+  color: var(--ev-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.platforms-points li:last-child {
+  border-block-end: 0;
+}
+
+.platforms-status {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ev-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.platforms-status li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.platforms-status svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.05rem;
+}
+
+/* ── Event counters ───────────────────────────────────────────────────────── */
+.platforms-desk {
+  display: grid;
+  margin: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.platforms-desk__line {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, auto);
+  gap: 0.35rem 1.25rem;
+  align-items: baseline;
+  padding-block: 0.9rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.platforms-desk__line dt {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.platforms-desk__line dd {
+  margin: 0;
+}
+
+.platforms-desk__value {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-title);
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.platforms-desk__line[data-known='false'] .platforms-desk__value {
+  color: var(--ev-ink-muted);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.platforms-desk__line :is(.platforms-desk__level, .platforms-desk__note) {
+  grid-column: 1 / -1;
+}
+
+.platforms-desk__note {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* ── What each field tells, and whether the file has it ───────────────────── */
+.platforms-trust {
+  display: grid;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  list-style: none;
+}
+
+.platforms-trust > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.platforms-trust__name {
+  margin: 0;
+  color: var(--ev-ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.platforms-trust__body {
+  max-inline-size: 62ch;
+  margin: 0;
+  color: var(--ev-ink-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.platforms-trust__state {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.15rem 0.6rem;
+  align-items: start;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.platforms-trust__state strong {
+  color: var(--ev-ink);
+  font-weight: 650;
+}
+
+.platforms-trust__state span {
+  grid-column: 2;
+  color: var(--ev-ink-muted);
+}
+
+.platforms-trust__state svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--ev-ink-muted);
+  transition: transform 480ms var(--ev-ease), opacity 240ms ease;
+  transition-delay: calc(var(--platforms-turn) * 160ms);
+}
+
+/* Cyan only where the file really has the field. */
+.platforms-trust > li[data-kind='exact'] svg {
+  color: var(--ev-lead);
+}
+
+.platforms-trust[data-arrived='false'] svg {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+@container nova-room (min-width: 56rem) {
+  .platforms-trust > li {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+    gap: clamp(1.5rem, 3cqi, 3rem);
+  }
+}
