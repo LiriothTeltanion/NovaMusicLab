@@ -19,17 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fixed-detectors, tests: 'e2e/detectors.spec.ts e2e/smoke.spec.ts' }
-          - { name: phone-main-1, survey: '1', tier: release, ref: '', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=1/2' }
-          - { name: phone-main-2, survey: '1', tier: release, ref: '', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=2/2' }
-          - { name: phone-pr119-1, survey: '1', tier: release, ref: 'origin/claude/nova-music-lab-generative-redesign-3ul4q4', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=1/2' }
-          - { name: phone-pr119-2, survey: '1', tier: release, ref: 'origin/claude/nova-music-lab-generative-redesign-3ul4q4', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=2/2' }
-          - { name: phone-evidence-1, survey: '1', tier: release, ref: 'origin/feat/rooms-evidence-and-sources-gp4dk3', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=1/2' }
-          - { name: phone-evidence-2, survey: '1', tier: release, ref: 'origin/feat/rooms-evidence-and-sources-gp4dk3', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=2/2' }
-          - { name: phone-listening-1, survey: '1', tier: release, ref: 'origin/feat/rooms-who-is-listening-vpotnt', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=1/2' }
-          - { name: phone-listening-2, survey: '1', tier: release, ref: 'origin/feat/rooms-who-is-listening-vpotnt', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=2/2' }
-          - { name: phone-memory-1, survey: '1', tier: release, ref: 'origin/feat/rooms-time-and-memory-18xc97', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=1/2' }
-          - { name: phone-memory-2, survey: '1', tier: release, ref: 'origin/feat/rooms-time-and-memory-18xc97', tests: 'e2e/screens.spec.ts --project=mobile-chromium --shard=2/2' }
+          - { name: hang-he-1, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: hang-he-2, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: hang-he-3, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: hang-he-4, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: journey, tests: 'e2e/smoke.spec.ts --project=mobile-chromium -g "a guest can name" --repeat-each=20' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
