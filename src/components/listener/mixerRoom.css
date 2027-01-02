@@ -33,6 +33,8 @@
   text-align: end;
 }
 
+.mixer-channel__score::before { content: attr(data-score); }
+
 .mixer-channel__slot {
   position: relative;
   display: block;

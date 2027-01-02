@@ -31,8 +31,9 @@ export default function MixerDesk({ label, names, scores, selected, onSelect }: 
           onClick={() => onSelect(key)}
           style={{ '--mixer-level': scores[key] / 100, '--mixer-delay': `${index * 60}ms` } as CSSProperties}
         >
-          <span className="mixer-channel__name">{names[key]}</span>{' '}
-          <span className="mixer-channel__score">{scores[key]}</span>
+          <span className="mixer-channel__name">{names[key]}</span>
+          {/* Drawn by the stylesheet: the button is called by its name, and the score is its reading. */}
+          <span className="mixer-channel__score" data-score={scores[key]} />
           <span className="mixer-channel__slot" aria-hidden="true">
             <span className="mixer-channel__light" />
             <span className="mixer-channel__travel"><span className="mixer-channel__cap studio-steel" /></span>

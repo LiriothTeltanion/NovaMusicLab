@@ -278,32 +278,32 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
               const note = getCountryNote(station.country, lang);
               const story = firstOf.get(station.country);
               const details = isPersonalArchive ? [visitorOriginLabel] : note ? [note.lang, ...note.scenes] : copy.noNote;
-              const artistId = `dial-artist-${station.country.replace(/\W+/g, '-')}`;
               return (
-                <button
-                  key={station.country}
-                  type="button"
-                  data-testid="cultural-country-card"
-                  onClick={() => setSelected(selected === station.country ? null : station.country)}
-                  aria-pressed={selected === station.country}
-                  aria-label={[name, station.plays.toLocaleString(locale), ...details].join(' · ')}
-                  aria-describedby={story ? artistId : undefined}
-                  className="dial-card min-h-32 min-w-0 w-full text-start"
-                >
+                <div key={station.country} className="dial-card" data-chosen={selected === station.country}>
                   <span className="dial-card__art" aria-hidden="true">
                     {story
                       ? <ArtistRecord story={story} pixels={200} disc="peek" />
                       : <span className="dial-card__flag"><FlagArt country={station.country} size={72} title={name} /></span>}
                   </span>
-                  <span className="lst-name dial-card__name">
-                    <span aria-hidden="true"><FlagArt country={station.country} size={20} title={name} /></span> {name}
+                  {/* Covers the whole card, and holds only the words it is called by. */}
+                  <button
+                    type="button"
+                    data-testid="cultural-country-card"
+                    onClick={() => setSelected(selected === station.country ? null : station.country)}
+                    aria-pressed={selected === station.country}
+                    aria-label={[name, station.plays.toLocaleString(locale), ...details].join(' · ')}
+                    className="dial-card__button min-h-32 min-w-0 w-full text-start"
+                  >
+                    <span className="lst-name dial-card__name">{name}</span>
+                  </button>
+                  <span className="lst-small dial-card__plays">
+                    <FlagArt country={station.country} size={20} title={name} />
+                    <span className="min-w-0">
+                      {playsOf(station.plays, lang)}
+                      {story && <bdi dir="auto" className="block">{story.name}</bdi>}
+                    </span>
                   </span>
-                  {/* The button's own name already says the plays. */}
-                  <span className="lst-small" aria-hidden="true">
-                    {playsOf(station.plays, lang)}
-                    {story && <bdi id={artistId} dir="auto" className="block">{story.name}</bdi>}
-                  </span>
-                </button>
+                </div>
               );
             })}
           </div>
