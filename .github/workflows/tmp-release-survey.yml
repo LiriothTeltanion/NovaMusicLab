@@ -19,14 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: as-ci, ci: 'true', tests: '' }
-          - { name: strict, ci: '', strict: '1', tests: 'e2e/visitor.spec.ts e2e/controls.spec.ts' }
-          - { name: release-1, ci: '', tier: release, tests: '--shard=1/3' }
-          - { name: release-2, ci: '', tier: release, tests: '--shard=2/3' }
-          - { name: release-3, ci: '', tier: release, tests: '--shard=3/3' }
-          - { name: evidence-content, survey: '1', ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/content.spec.ts' }
-          - { name: listening-content, survey: '1', ref: origin/feat/rooms-who-is-listening-vpotnt, tests: 'e2e/content.spec.ts' }
-          - { name: listening-screens, survey: '1', ref: origin/feat/rooms-who-is-listening-vpotnt, tests: 'e2e/screens.spec.ts -g "dashboard|personality|cultural|insights|report"', tier: release }
+          - { name: memory-screens-1, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/screens.spec.ts --shard=1/2' }
+          - { name: memory-screens-2, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/screens.spec.ts --shard=2/2' }
+          - { name: memory-motion, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/motion.spec.ts' }
+          - { name: memory-keys, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/keyboard.spec.ts e2e/controls.spec.ts' }
+          - { name: memory-visitor, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/visitor.spec.ts' }
+          - { name: memory-content, survey: '1', tier: release, ref: origin/feat/rooms-time-and-memory-18xc97, tests: 'e2e/content.spec.ts' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
