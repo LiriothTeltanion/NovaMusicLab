@@ -66,6 +66,7 @@ test('restoring a synthetic visitor archive keeps the notice within the real vie
   await page.addInitScript(() => {
     localStorage.setItem('nml_lang', 'he');
     localStorage.setItem('nml_tour_seen', 'true');
+    localStorage.setItem('nml_experience_depth', 'deep-dive');
   });
   await page.goto('/?media=local#/upload');
   const fixture = 'Lantern Harbor,Low Tide Signals,Breakwater,01 Mar 2024 10:00\nPaper Satellites,Orbit Drafts,Fold One,02 Mar 2024 11:00';
@@ -79,5 +80,8 @@ test('restoring a synthetic visitor archive keeps the notice within the real vie
   const toast = page.locator('.nova-restore-toast').first();
   await expect(toast).toBeVisible();
   await expect(toast).toHaveCSS('position', 'fixed');
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+  await page.goto('/?media=local&restored=2#/spotify-vs-lastfm');
+  await expect(page.getByTestId('source-reconciliation-waterfall')).toBeVisible();
   expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
 });
