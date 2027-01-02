@@ -67,6 +67,27 @@ describe('EraExplorer visual identity', () => {
     expect(screen.getByText(/No representa BPM ni audio acústico/i)).toBeInTheDocument();
   });
 
+  const creditedTo = (source: MusicDnaData) => {
+    renderExplorer(source);
+    return screen.getByTestId('era-anthem-credit').textContent;
+  };
+  const withAnthem = (title: string, owners: string[]): MusicDnaData => ({
+    ...data,
+    yearly_eras: data.yearly_eras.map((era, index, all) => (index === all.length - 1 ? { ...era, top_track: title } : era)),
+    obsessions: [],
+    top_tracks: owners.map(artist => ({ ...data.top_tracks[0], artist, title })),
+  });
+
+  it('credits the song of the year to the artist who made it, not to the artist of the year', () => {
+    expect(creditedTo(withAnthem('Borrowed Song', ['Somebody Else']))).toBe('Somebody Else');
+  });
+
+  it('leaves the credit out when the archive cannot say whose song it is', () => {
+    renderExplorer(withAnthem('Shared Title', ['First Band', 'Second Band']));
+    expect(screen.getAllByText('Shared Title').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('era-anthem-credit')).not.toBeInTheDocument();
+  });
+
   it('switches poster, artist and anthem from the timeline controls', async () => {
     const user = userEvent.setup();
     renderExplorer();
