@@ -126,19 +126,19 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
         <div className="studio-spread__copy">
           <p className="studio-headline">{openingHeadline}</p>
           <p className="studio-body">{copy.intro}</p>
-          <div className="otd-keys" role="group" aria-label={copy.eyebrow}>
-            <button type="button" className="otd-key studio-steel tm-focus" onClick={() => step(-1)} aria-label={copy.previousDay}>
+          <div className="tm-keys" role="group" aria-label={copy.eyebrow}>
+            <button type="button" className="tm-key studio-steel tm-focus" onClick={() => step(-1)} aria-label={copy.previousDay}>
               <ChevronLeft className="nova-mirror-rtl" aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="otd-key otd-key--today studio-steel tm-focus"
+              className="tm-key tm-key--today studio-steel tm-focus"
               onClick={() => setCalendar({ day: today, turn: 'back' })}
               disabled={isToday}
             >
               {copy.today}
             </button>
-            <button type="button" className="otd-key studio-steel tm-focus" onClick={() => step(1)} aria-label={copy.nextDay}>
+            <button type="button" className="tm-key studio-steel tm-focus" onClick={() => step(1)} aria-label={copy.nextDay}>
               <ChevronRight className="nova-mirror-rtl" aria-hidden="true" />
             </button>
           </div>

@@ -187,6 +187,36 @@
   outline-offset: 4px;
 }
 
+/* ── Transport keys ──────────────────────────────────────────────────────── */
+.tm-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border-radius: 0.8rem;
+  background: var(--studio-well);
+}
+
+.tm-key {
+  display: inline-grid;
+  min-inline-size: 3.25rem;
+  min-block-size: 3rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: #0a1220;
+  font-weight: 700;
+  transition: translate var(--motion-feedback) var(--motion-ease);
+}
+
+.tm-key--today { padding-inline: 1.4rem; }
+.tm-key:active:not(:disabled) { translate: 0 2px; }
+
+.tm-key:disabled {
+  background: color-mix(in srgb, var(--studio-steel) 20%, transparent);
+  color: var(--type-ink-muted);
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tm-record__month { animation: none; }
 }

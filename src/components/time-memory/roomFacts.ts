@@ -58,10 +58,16 @@ export function songCredit(
   likelyArtist?: string,
   day?: string,
 ): EraAnthem {
-  const artist = findTrackOwner(data, title, { artist: likelyArtist, day })?.artist ?? null;
+  const tracks = data.top_tracks ?? [];
+  const owner = findTrackOwner(
+    { top_tracks: tracks, obsessions: data.obsessions ?? [] },
+    title,
+    { artist: likelyArtist, day },
+  );
+  const artist = owner?.artist ?? null;
   const plays = artist === null
     ? undefined
-    : data.top_tracks.find(track => trackKey(track.artist, track.title) === trackKey(artist, title))?.plays;
+    : tracks.find(track => trackKey(track.artist, track.title) === trackKey(artist, title))?.plays;
   return { title, artist, plays: plays ?? null };
 }
 
@@ -85,12 +91,16 @@ const KNOWN = (value: string | undefined): string | null => (
   value && !/^(unknown|unclassified|n\/a|-)$/i.test(value.trim()) ? value : null
 );
 
-/** Everything the public data can say about one artist. Never fills a gap. */
+/**
+ * Everything the public data can say about one artist. Never fills a gap, also
+ * when an imported archive lacks a whole list.
+ */
 export function artistFacts(data: MusicDnaData, name: string): ArtistFacts {
   const key = nameKey(name);
-  const index = data.top_artists.findIndex(artist => nameKey(artist.name) === key);
-  const entry: TopArtist | undefined = data.top_artists[index];
-  const total = data.core_metrics.total_plays;
+  const ranking = data.top_artists ?? [];
+  const index = ranking.findIndex(artist => nameKey(artist.name) === key);
+  const entry: TopArtist | undefined = ranking[index];
+  const total = data.core_metrics?.total_plays ?? 0;
 
   return {
     name: entry?.name ?? name,
@@ -103,10 +113,10 @@ export function artistFacts(data: MusicDnaData, name: string): ArtistFacts {
       .filter(era => nameKey(era.top_artist) === key)
       .map(era => era.year)
       .sort((a, b) => a - b),
-    records: data.top_albums
+    records: (data.top_albums ?? [])
       .filter(album => nameKey(album.artist) === key)
       .sort((a, b) => b.plays - a.plays),
-    songs: data.top_tracks
+    songs: (data.top_tracks ?? [])
       .filter(track => nameKey(track.artist) === key)
       .sort((a, b) => b.plays - a.plays),
     card: artistCard(name),
