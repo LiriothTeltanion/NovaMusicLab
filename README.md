@@ -50,6 +50,11 @@ Explore Kevin Cusnir / Lirioth Teltanion's real public listening archive, or imp
 
 ## ⚡ Try it in 30 seconds
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/first-spin-still.svg">
+  <img src="./assets/readme/studio/first-spin.svg" width="100%" alt="First spin. A turntable stylus traces the grooves of a cyan-label record.">
+</picture>
+
 1. Open the [live flagship](https://liriothteltanion.github.io/NovaMusicLab/) and enter the museum.
 2. Start in **Explore**, the visual default; switch to **Guided** whenever you want simpler language and essential context.
 3. Open **Artists** to browse the complete Atlas by listens, A–Z, letter or search.
@@ -146,6 +151,11 @@ The project is built around five commitments:
 ---
 
 ## 🪞 Two museum modes
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/two-sides-still.svg">
+  <img src="./assets/readme/studio/two-sides.svg" width="100%" alt="Side A and Side B. Two cassettes keep the public exhibit and private archive separate.">
+</picture>
 
 | Mode | Purpose | Data boundary |
 |---|---|---|
@@ -296,6 +306,11 @@ Read the full [privacy threat model](./docs/architecture/PRIVACY_THREAT_MODEL.md
 
 ## 🧠 Evidence contract
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/signal-check-still.svg">
+  <img src="./assets/readme/studio/signal-check.svg" width="100%" alt="Signal check. Two analog meters introduce the distinction between observations and interpretations.">
+</picture>
+
 Every analytical or narrative output should be classified as one of:
 
 - **Observed** — directly supported by normalized archive events.
@@ -306,6 +321,11 @@ Every analytical or narrative output should be classified as one of:
 The project deliberately rejects plausible-looking fabricated numbers. Data reconciliation, source coverage, media identities and public-bundle privacy are enforced through scripts and tests.
 
 ## 🎨 Living Artist Atlas and Living Sonic Cartography
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/on-stage-still.svg">
+  <img src="./assets/readme/studio/on-stage.svg" width="100%" alt="On stage. A chrome microphone catches the light before the artist atlas.">
+</picture>
 
 The generated artist manifest currently contains **100 artist records** and **295 provenance-aware visual assets**. Artist aliases, MusicBrainz/Wikidata identifiers, countries, genres, releases, members and official links remain separate from private play counts. Each image record carries its source, license-review state, attribution, focal point and cache/privacy policy; after the reviewed Wikimedia Commons metadata pass, **6 assets remain visibly queued for license review** rather than being mislabeled as reusable.
 
@@ -353,6 +373,11 @@ The interface uses a shared **Living Sonic Cartography** registry for room palet
 ---
 
 ## 🧩 Architecture
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/signal-path-still.svg">
+  <img src="./assets/readme/studio/signal-path.svg" width="100%" alt="Signal path. Three patch cables connect studio modules, like the steps from source files to rooms.">
+</picture>
 
 ```mermaid
 flowchart LR
@@ -551,6 +576,11 @@ The production museum is deployed through GitHub Pages from the verified `main` 
 ---
 
 ## What I learned
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/studio/rewind-still.svg">
+  <img src="./assets/readme/studio/rewind.svg" width="100%" alt="Rewind. A tape recorder turns as the builder looks back on the project.">
+</picture>
 
 - Every music service exports different fields. I label values as observed, derived or inferred, so a chart cannot claim data the file does not have.
 - Local-first is not the same as offline. The privacy table lists each external request and what leaves the device.
