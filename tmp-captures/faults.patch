@@ -1,0 +1,1117 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 7ae102d..618e09e 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -25,6 +25,7 @@ import {
+   type DatasetStorageFailure,
+ } from './utils/datasetStorage';
+ import { applyGenreAssignments } from './utils/genreAssignments';
++import { localizeProjectLabel } from './utils/projectLabel';
+ import {
+   buildDeepLink,
+   buildShareUrl,
+@@ -538,6 +539,12 @@ type PersistenceNotice =
+   | { kind: 'clear-success-fallback' }
+   | { kind: 'clear-failure'; failure: DatasetStorageFailure };
+ 
++/**
++ * Correcting a genre saves a copy of the public museum in this browser. The
++ * copy is still Kevin's archive, so being saved does not make it the visitor's.
++ */
++const isPublicMuseum = (data: MusicDnaData) => data.narrative_scope === 'flagship';
++
+ function unexpectedRestoreFailure(): DatasetStorageFailure {
+   return {
+     ok: false,
+@@ -644,7 +651,9 @@ function AppInner({ boot }: { boot: AppBoot }) {
+   const [showMobileUtilities, setShowMobileUtilities] = useState(false);
+   const [copyLinkStatus, setCopyLinkStatus] = useState<CopyLinkStatus>('idle');
+   const [storedMeta, setStoredMeta] = useState<{ savedAt: string; sourceLabel: string } | null>(boot.storedMeta);
+-  const [isPersonalArchive, setIsPersonalArchive] = useState(Boolean(boot.storedMeta));
++  const [isPersonalArchive, setIsPersonalArchive] = useState(
++    () => Boolean(boot.storedMeta) && !isPublicMuseum(boot.data),
++  );
+   const [initialLocalVisitorProfile] = useState(loadLocalVisitorProfileResult);
+   const [localVisitorName, setLocalVisitorName] = useState(
+     () => initialLocalVisitorProfile.profile?.displayName ?? '',
+@@ -667,6 +676,8 @@ function AppInner({ boot }: { boot: AppBoot }) {
+   const mobileUtilitiesButtonRef = useRef<HTMLButtonElement>(null);
+   const mobileUtilitiesPanelRef = useRef<HTMLDivElement>(null);
+   const previousTabRef = useRef<Tab>(activeTab);
++  /** The last address this app wrote or opened. Null until the first one. */
++  const knownAddressRef = useRef<string | null>(null);
+   const copyResetTimerRef = useRef<number | null>(null);
+   const persistenceRevisionRef = useRef(0);
+   const datasetOperationRef = useRef<{
+@@ -908,36 +919,22 @@ function AppInner({ boot }: { boot: AppBoot }) {
+     icon: item.icon,
+   })), [menuItems, navGroups]);
+ 
+-  useEffect(() => {
+-    syncDeepLinkHistory(
+-      window.history,
+-      window.location.hash,
+-      previousTabRef.current,
+-      deepLinkState,
+-    );
+-    previousTabRef.current = activeTab;
+-  }, [activeTab, deepLinkState]);
++  const openAddress = useCallback(() => {
++    const next = parseDeepLink(window.location.hash);
++    const canonicalHash = buildDeepLink(next);
+ 
+-  useEffect(() => {
+-    const applyHash = () => {
+-      const next = parseDeepLink(window.location.hash);
+-      const canonicalHash = buildDeepLink(next);
+-
+-      if (window.location.hash !== canonicalHash) {
+-        window.history.replaceState(null, '', canonicalHash);
+-      }
+-
+-      setShowThemes(false);
+-      setShowMobileUtilities(false);
+-      setActiveTab(next.tab);
+-      setTopSubTab(next.topSubTab);
+-      setSelectedArtistName(next.selectedArtistName);
+-      setSelectedAlbumKey(next.selectedAlbumKey);
+-      setSelectedTrackKey(next.selectedTrackKey);
+-    };
++    if (window.location.hash !== canonicalHash) {
++      window.history.replaceState(null, '', canonicalHash);
++    }
++    knownAddressRef.current = canonicalHash;
+ 
+-    window.addEventListener('hashchange', applyHash);
+-    return () => window.removeEventListener('hashchange', applyHash);
++    setShowThemes(false);
++    setShowMobileUtilities(false);
++    setActiveTab(next.tab);
++    setTopSubTab(next.topSubTab);
++    setSelectedArtistName(next.selectedArtistName);
++    setSelectedAlbumKey(next.selectedAlbumKey);
++    setSelectedTrackKey(next.selectedTrackKey);
+   }, [
+     setActiveTab,
+     setSelectedAlbumKey,
+@@ -946,6 +943,29 @@ function AppInner({ boot }: { boot: AppBoot }) {
+     setTopSubTab,
+   ]);
+ 
++  useEffect(() => {
++    // An address can arrive while the archive is still loading, or just before
++    // its `hashchange` event. It is newer than the room on screen, so the room
++    // follows the address instead of writing over it.
++    const address = window.location.hash;
++    const isNewer = knownAddressRef.current === null
++      ? buildDeepLink(parseDeepLink(address)) !== currentDeepLink
++      : address !== knownAddressRef.current;
++    if (isNewer) {
++      openAddress();
++      return;
++    }
++
++    syncDeepLinkHistory(window.history, address, previousTabRef.current, deepLinkState);
++    previousTabRef.current = activeTab;
++    knownAddressRef.current = window.location.hash;
++  }, [activeTab, currentDeepLink, deepLinkState, openAddress]);
++
++  useEffect(() => {
++    window.addEventListener('hashchange', openAddress);
++    return () => window.removeEventListener('hashchange', openAddress);
++  }, [openAddress]);
++
+   useEffect(() => {
+     const activeItem = menuItems.find(item => item.id === activeTab);
+     if (!activeItem) return;
+@@ -1067,7 +1087,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
+     const revision = ++persistenceRevisionRef.current;
+     setBaseMusicData(newData);
+     setGenreAssignments(restoredGenreAssignments);
+-    setIsPersonalArchive(true);
++    setIsPersonalArchive(!isPublicMuseum(newData));
+     // The newly active archive differs from any previously persisted record.
+     // Clear its persistence badge until this exact write has completed.
+     setStoredMeta(null);
+@@ -1113,7 +1133,6 @@ function AppInner({ boot }: { boot: AppBoot }) {
+ 
+     setBaseMusicData(nextBaseData);
+     setGenreAssignments(nextAssignments);
+-    setIsPersonalArchive(true);
+     setStoredMeta(null);
+     setPersistenceNotice(null);
+     const revision = ++persistenceRevisionRef.current;
+@@ -1165,7 +1184,6 @@ function AppInner({ boot }: { boot: AppBoot }) {
+       defaultData = await loadDefaultDataset();
+     } catch {
+       if (revision === persistenceRevisionRef.current && isDatasetOperationCurrent(operation)) {
+-        setIsPersonalArchive(true);
+         setPersistenceNotice({ kind: 'clear-success-fallback' });
+       }
+       return result;
+@@ -1224,7 +1242,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
+         es: `Museo de ${normalizedLocalVisitorName}`,
+         he: `המוזיאון של ${normalizedLocalVisitorName}`,
+       })
+-    : storedMeta?.sourceLabel ?? filteredData.project;
++    : storedMeta?.sourceLabel ?? localizeProjectLabel(filteredData.project, lang);
+   const languageUi = languageUiFor(lang);
+   const skipToContentLabel = pickLanguage(lang, {
+     en: 'Skip to museum content',
+diff --git a/src/components/AIAssistant.tsx b/src/components/AIAssistant.tsx
+index 77a672a..9f84e14 100644
+--- a/src/components/AIAssistant.tsx
++++ b/src/components/AIAssistant.tsx
+@@ -5,6 +5,7 @@ import { MusicDnaData } from '../types';
+ import { useApp, type Lang } from '../context/AppContext';
+ import { directionFor, localeFor, pickLanguage } from '../utils/i18n';
+ import { localizeGenreName } from '../utils/localizedDatasetText';
++import { localizeProjectLabel } from '../utils/projectLabel';
+ import { useExperienceDepth } from '../context/ExperienceContext';
+ 
+ interface AIAssistantProps {
+@@ -381,12 +382,13 @@ export default function AIAssistant({ data }: AIAssistantProps) {
+   const copy = pickLanguage(lang, ASSISTANT_COPY);
+   const locale = localeFor(lang);
+   const isRtl = directionFor(lang) === 'rtl';
++  const archiveTitle = localizeProjectLabel(data.project, lang);
+ 
+   const [messages, setMessages] = useState<Message[]>(() => [
+     {
+       id: 'welcome',
+       sender: 'assistant',
+-      text: copy.welcome(data.project),
++      text: copy.welcome(archiveTitle),
+       timestamp: new Date(),
+     },
+   ]);
+@@ -413,10 +415,10 @@ export default function AIAssistant({ data }: AIAssistantProps) {
+       const isResetMessage = previous[0].id === 'welcome-reset';
+       return [{
+         ...previous[0],
+-        text: isResetMessage ? copy.conversationCleared : copy.welcome(data.project),
++        text: isResetMessage ? copy.conversationCleared : copy.welcome(archiveTitle),
+       }];
+     });
+-  }, [copy, data.project]);
++  }, [archiveTitle, copy]);
+ 
+   const saveKey = (key: string) => {
+     setApiKey(key.trim());
+diff --git a/src/components/ArtistAvatar.tsx b/src/components/ArtistAvatar.tsx
+index 90ab073..776a7b2 100644
+--- a/src/components/ArtistAvatar.tsx
++++ b/src/components/ArtistAvatar.tsx
+@@ -15,6 +15,7 @@ import {
+   subscribeArtistPhotoMap,
+ } from './artistPhotoMap';
+ import { optimizeRemoteImageUrl } from '../utils/remoteImage';
++import { ownEntry } from '../utils/ownEntry';
+ import { hashSeed } from '../utils/seededRandom';
+ 
+ type ArtistMeta = Record<string, { genre: string; country: string }>;
+@@ -61,7 +62,7 @@ export function getArtistPrimaryImageCandidate(name: string): ArtistPrimaryImage
+   const key = name.normalize('NFC').trim().toLowerCase();
+   // Curated first, matching what ArtistAvatar puts on screen, so an exported
+   // poster shows the same face the visitor was looking at.
+-  const curated = OPEN_PRIMARY_IMAGES[key];
++  const curated = ownEntry(OPEN_PRIMARY_IMAGES, key);
+   if (curated) return { url: curated, source: 'wikimedia' };
+   // Nothing bundled answers, so the long tail is worth fetching. This read is
+   // synchronous and may miss on the first call; callers inside React pair it
+@@ -83,7 +84,7 @@ export function getArtistPrimaryImageUrl(name: string, size: number): string | n
+  */
+ export function getOpenKnowledgeArtistImageUrl(name: string, size: number): string | null {
+   const key = name.normalize('NFC').trim().toLowerCase();
+-  const source = OPEN_PRIMARY_IMAGES[key];
++  const source = ownEntry(OPEN_PRIMARY_IMAGES, key);
+   return source ? optimizeRemoteImageUrl(source, size) : null;
+ }
+ 
+@@ -113,8 +114,8 @@ export default function ArtistAvatar({
+   const key = name.normalize('NFC').trim().toLowerCase();
+   // Re-renders every avatar together the moment the wide map lands.
+   React.useSyncExternalStore(subscribeArtistPhotoMap, artistPhotoMapVersion, artistPhotoMapVersion);
+-  const meta = META[key];
+-  const memberPhoto = MEMBER_ENRICHMENT[key]?.photo || MEMBER_IMAGES[key];
++  const meta = ownEntry(META, key);
++  const memberPhoto = ownEntry(MEMBER_ENRICHMENT, key)?.photo || ownEntry(MEMBER_IMAGES, key);
+   // Bundled sources first: they paint a real face on the first frame instead of
+   // fading one in. Reaching the wide index costs a ~150 KB gzip fetch, so it is
+   // only worth starting once nothing bundled answers for this artist. The hero
+@@ -124,7 +125,7 @@ export default function ArtistAvatar({
+   // A member and a solo artist may be namesakes. Never try a generic
+   // artist gallery to fill an explicitly disputed member portrait.
+   const initialsOnly = bandMember && quarantine;
+-  const bundledSrc = quarantine ? undefined : overrideSrc || memberPhoto || OPEN_PRIMARY_IMAGES[key];
++  const bundledSrc = quarantine ? undefined : overrideSrc || memberPhoto || ownEntry(OPEN_PRIMARY_IMAGES, key);
+   if (!bundledSrc && !initialsOnly) ensureArtistPhotoMap();
+   const originalSrc = initialsOnly ? undefined : bundledSrc || lookupArtistPhoto(key)?.thumb;
+   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
+diff --git a/src/components/EmotionalMap.tsx b/src/components/EmotionalMap.tsx
+index 0fd1b0d..0dfa5b0 100644
+--- a/src/components/EmotionalMap.tsx
++++ b/src/components/EmotionalMap.tsx
+@@ -23,6 +23,7 @@ import {
+   type EmotionalMoodKey,
+ } from '../engines/emotionalEngine';
+ import { directionFor, localeFor } from '../utils/i18n';
++import { localizeMoodReading } from '../utils/localizedDatasetText';
+ import {
+   layoutEmotionalScatterPoints,
+   type EmotionalScatterCoordinate,
+@@ -1219,7 +1220,7 @@ export default function EmotionalMap({ data }: EmotionalMapProps) {
+                   </div>
+                   <p className="text-xs text-white font-bold leading-relaxed">{mood.title[lang]}</p>
+                   <p className="text-xs text-gray-400 leading-relaxed">{mood.description[lang]}</p>
+-                  <p className="text-[11px] text-gray-500 leading-relaxed">{artist.type}</p>
++                  <p className="text-[11px] text-gray-500 leading-relaxed">{localizeMoodReading(artist.type, lang)}</p>
+                   <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-gray-500">
+                     <span>{t.emotionalMap.positivityName}: {Math.round(artist.valence * 100)}%</span>
+                     <span>{t.emotionalMap.energyAxis}: {Math.round(artist.energy * 100)}%</span>
+diff --git a/src/components/EmotionalTimeline.tsx b/src/components/EmotionalTimeline.tsx
+index b2483a4..10eedce 100644
+--- a/src/components/EmotionalTimeline.tsx
++++ b/src/components/EmotionalTimeline.tsx
+@@ -10,6 +10,7 @@ import {
+ import ArtistAvatar from './ArtistAvatar';
+ import MoodBadge, { MOOD_ICONS } from './MoodBadge';
+ import { directionFor, localeFor } from '../utils/i18n';
++import { localizeEraLabel } from '../utils/localeText';
+ 
+ interface EmotionalTimelineProps {
+   data: MusicDnaData;
+@@ -108,7 +109,7 @@ export default function EmotionalTimeline({ data }: EmotionalTimelineProps) {
+         aria-label={copy.title}
+         dir="ltr"
+       >
+-        {yearMoods.map(({ era, mood, profile }) => (
++        {yearMoods.map(({ era, mood }) => (
+           <button
+             key={era.year}
+             type="button"
+@@ -126,7 +127,7 @@ export default function EmotionalTimeline({ data }: EmotionalTimelineProps) {
+           >
+             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: mood.color }} aria-hidden="true" />
+             <span className="text-xs font-black font-mono">{era.year}</span>
+-            <span className="sr-only">{profile.moodKey}</span>
++            <span className="sr-only">{mood.shortLabel[lang]}</span>
+           </button>
+         ))}
+       </div>
+@@ -146,7 +147,7 @@ export default function EmotionalTimeline({ data }: EmotionalTimelineProps) {
+                 <span className="text-xl font-black font-mono" style={{ color: selected.mood.color }}>{selected.era.year}</span>
+                 <MoodBadge moodKey={selected.profile.moodKey} size="sm" />
+               </div>
+-              <p className="mt-1 break-words text-sm font-black text-white"><bdi dir="auto">{selected.era.era_label}</bdi></p>
++              <p className="mt-1 break-words text-sm font-black text-white"><bdi dir="auto">{localizeEraLabel(selected.era.era_label, lang)}</bdi></p>
+             </div>
+           </div>
+           <div className="min-w-0 sm:text-end">
+diff --git a/src/components/EraExplorer.tsx b/src/components/EraExplorer.tsx
+index 43ce266..c4ac7dd 100644
+--- a/src/components/EraExplorer.tsx
++++ b/src/components/EraExplorer.tsx
+@@ -13,6 +13,7 @@ import {
+ } from 'lucide-react';
+ import type { MusicDnaData } from '../types';
+ import { useApp } from '../context/AppContext';
++import { useContinuousMotion } from '../hooks/useContinuousMotion';
+ import ArtistAvatar from './ArtistAvatar';
+ import CoverArt from './CoverArt';
+ import SectionNarrative from './SectionNarrative';
+@@ -314,17 +315,17 @@ function SignalBar({
+   );
+ }
+ 
+-function EraMotifArt({ identity, reducedMotion }: { identity: EraVisualIdentity; reducedMotion: boolean }) {
+-  const commonTransition = reducedMotion
+-    ? { duration: 0 }
+-    : { duration: 28, repeat: Infinity, ease: 'linear' as const };
++/** Ends an endless movement at its resting pose, without easing back to it. */
++const AT_REST = { duration: 0 } as const;
++
++function EraMotifArt({ identity, moving }: { identity: EraVisualIdentity; moving: boolean }) {
+ 
+   const motifContent: Record<EraMotif, React.ReactNode> = {
+     orbit: (
+       <>
+         <motion.g
+-          animate={reducedMotion ? undefined : { rotate: 360 }}
+-          transition={commonTransition}
++          animate={moving ? { rotate: 360 } : { rotate: 0 }}
++          transition={moving ? { duration: 28, repeat: Infinity, ease: 'linear' } : AT_REST}
+           style={{ transformOrigin: '595px 180px' }}
+         >
+           {[68, 112, 164].map((radius, index) => (
+@@ -359,8 +360,10 @@ function EraMotifArt({ identity, reducedMotion }: { identity: EraVisualIdentity;
+               rx="4"
+               fill={index % 3 === 0 ? identity.palette.secondary : identity.palette.primary}
+               fillOpacity={0.08 + (index % 4) * 0.025}
+-              animate={reducedMotion ? undefined : { scaleY: [0.72, 1, 0.78] }}
+-              transition={{ duration: 2.4 + (index % 4) * 0.35, repeat: Infinity, ease: 'easeInOut', delay: index * 0.06 }}
++              animate={moving ? { scaleY: [0.72, 1, 0.78] } : { scaleY: 1 }}
++              transition={moving
++                ? { duration: 2.4 + (index % 4) * 0.35, repeat: Infinity, ease: 'easeInOut', delay: index * 0.06 }
++                : AT_REST}
+               style={{ transformOrigin: `${74 + index * 41}px 350px` }}
+             />
+           );
+@@ -371,8 +374,8 @@ function EraMotifArt({ identity, reducedMotion }: { identity: EraVisualIdentity;
+     prism: (
+       <>
+         <motion.g
+-          animate={reducedMotion ? undefined : { x: [0, 12, 0], y: [0, -8, 0] }}
+-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
++          animate={moving ? { x: [0, 12, 0], y: [0, -8, 0] } : { x: 0, y: 0 }}
++          transition={moving ? { duration: 8, repeat: Infinity, ease: 'easeInOut' } : AT_REST}
+         >
+           <polygon points="560,55 790,235 516,348" fill={identity.palette.primary} fillOpacity="0.055" stroke={identity.palette.primary} strokeOpacity="0.18" />
+           <polygon points="560,55 516,348 405,192" fill={identity.palette.secondary} fillOpacity="0.055" stroke={identity.palette.secondary} strokeOpacity="0.16" />
+@@ -384,8 +387,8 @@ function EraMotifArt({ identity, reducedMotion }: { identity: EraVisualIdentity;
+     grid: (
+       <>
+         <motion.g
+-          animate={reducedMotion ? undefined : { y: [0, 36] }}
+-          transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
++          animate={moving ? { y: [0, 36] } : { y: 0 }}
++          transition={moving ? { duration: 5, repeat: Infinity, ease: 'linear' } : AT_REST}
+           opacity="0.16"
+         >
+           {Array.from({ length: 12 }, (_, index) => (
+@@ -422,6 +425,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
+   const touchOriginRef = useRef<{ x: number; y: number } | null>(null);
+   const { lang, t } = useApp();
+   const reducedMotion = Boolean(useReducedMotion());
++  const posterMoves = useContinuousMotion() && !reducedMotion;
+   const copy = pickLanguage(lang, VISUAL_COPY);
+   const locale = localeFor(lang);
+   const isRtl = directionFor(lang) === 'rtl';
+@@ -745,7 +749,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
+               maskImage: 'linear-gradient(to bottom, black, transparent 94%)',
+             }}
+           />
+-          <EraMotifArt identity={identity} reducedMotion={reducedMotion} />
++          <EraMotifArt identity={identity} moving={posterMoves} />
+           <div
+             aria-hidden="true"
+             className="pointer-events-none absolute -right-2 -top-10 select-none font-mono text-[9rem] font-black leading-none text-white/[0.025] sm:text-[13rem] lg:text-[17rem]"
+@@ -806,13 +810,13 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
+                     aria-hidden="true"
+                     className="absolute inset-[4%] rounded-full border border-dashed"
+                     style={{ borderColor: identity.palette.primarySoft, boxShadow: `0 0 64px ${identity.palette.primarySoft}` }}
+-                    animate={reducedMotion ? undefined : { rotate: 360 }}
+-                    transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
++                    animate={posterMoves ? { rotate: 360 } : { rotate: 0 }}
++                    transition={posterMoves ? { duration: 36, repeat: Infinity, ease: 'linear' } : AT_REST}
+                   />
+                   <motion.div
+                     className="absolute inset-0 flex items-center justify-center"
+-                    animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [-1.2, 1.2, -1.2] }}
+-                    transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
++                    animate={posterMoves ? { y: [0, -7, 0], rotate: [-1.2, 1.2, -1.2] } : { y: 0, rotate: 0 }}
++                    transition={posterMoves ? { duration: 7, repeat: Infinity, ease: 'easeInOut' } : AT_REST}
+                   >
+                     <div
+                       className="relative rounded-[1.2rem] border border-white/15 bg-black/30 p-2.5 shadow-2xl backdrop-blur-sm sm:rounded-[1.4rem] sm:p-3"
+diff --git a/src/components/StatsDeepDive.tsx b/src/components/StatsDeepDive.tsx
+index 2e34e3f..82dec2b 100644
+--- a/src/components/StatsDeepDive.tsx
++++ b/src/components/StatsDeepDive.tsx
+@@ -18,6 +18,7 @@ import {
+   getWeekdayNames,
+   getWeekdayTotals,
+ } from '../utils/analytics';
++import { archiveYears } from '../utils/archiveYears';
+ import { buildGenreDistribution, getDatasetCoverage } from '../utils/chartIntegrity';
+ import SectionNarrative from './SectionNarrative';
+ import YearlyErasTable from './YearlyErasTable';
+@@ -218,7 +219,7 @@ export default function StatsDeepDive({ data }: StatsDeepDiveProps) {
+         <div className="flex items-center gap-3 mb-5">
+           <Calendar className="w-5 h-5" style={{ color: tc.c1 }} />
+           <h3 className="type-section type-strong">
+-            {t.statsDeepDive.heatmapTitle} (2015–2026)
++            {t.statsDeepDive.heatmapTitle} <bdi dir="ltr">{archiveYears(data)}</bdi>
+           </h3>
+           {monthlyActivity.estimated && (
+             <span className="type-label rounded-full border px-2 py-0.5"
+@@ -433,7 +434,7 @@ export default function StatsDeepDive({ data }: StatsDeepDiveProps) {
+       {/* ── Genre Evolution Area Chart ── */}
+       <div className="nova-surface nova-surface--analysis rounded-3xl p-4 sm:p-6">
+         <ChartFrame
+-          title={`📈 ${t.statsDeepDive.genreEvolutionTitle}`}
++          title={`📈 ${t.statsDeepDive.genreEvolutionTitle} ${archiveYears(data)}`.trim()}
+           subtitle={`${activeYearMetric.label} · ${activeYearMetric.unit}${coverage.maxDate ? ` · ${pickLanguage(lang, { en: 'observed through', es: 'observado hasta', he: 'נצפה עד' })} ${coverage.maxDate}` : ''}`}
+           summary={pickLanguage(lang, {
+             en: `${peakMetricRow.year} has the highest ${activeYearMetric.label.toLowerCase()} value in this view: ${fmtNum(peakMetricRow[yearMetric])}${yearMetric === 'diversidad' ? '%' : ''}. Metrics use separate scales.`,
+diff --git a/src/components/TopHistorico.tsx b/src/components/TopHistorico.tsx
+index aab7efe..9f2899e 100644
+--- a/src/components/TopHistorico.tsx
++++ b/src/components/TopHistorico.tsx
+@@ -30,6 +30,8 @@ import MediaEmbedHub from './MediaEmbedHub';
+ import { axisProps, ChartCanvas, ChartFrame, gridStroke, SWAP_POSES, SWAP_TRANSITION, useChartAnimation } from './chartKit';
+ import { localizeEraLabel } from '../utils/localeText';
+ import { localizeGenreName } from '../utils/localizedDatasetText';
++import { archiveYears } from '../utils/archiveYears';
++import { ownEntry } from '../utils/ownEntry';
+ import { externalUrlProvider, isBandcampSearchUrl, toSafeExternalUrl } from '../utils/externalUrl';
+ import { buildArtistMediaProfile, getCuratedArtistMedia } from '../utils/mediaLinks';
+ import { getArtistBandMembers, getOfflineArtistKnowledge } from '../utils/offlineArtistKnowledge';
+@@ -2172,7 +2174,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
+                     // NFC-normalize like ArtistAvatar does: a bare toLowerCase
+                     // leaves an NFD name (macOS exports) showing a photo but
+                     // silently losing its age/birthdate tooltip.
+-                    const enrichment = MEMBER_ENRICHMENT[member.name.normalize('NFC').trim().toLowerCase()];
++                    const enrichment = ownEntry(MEMBER_ENRICHMENT, member.name.normalize('NFC').trim().toLowerCase());
+                     return (
+                       <div key={member.name} className="group relative flex items-center gap-2.5 rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-2 transition-all hover:bg-white/[0.07] hover:border-white/15 cursor-help">
+                         <ArtistAvatar bandMember name={member.name} size={28} tooltip={false} />
+@@ -3257,7 +3259,7 @@ export default function TopHistorico({ data }: TopHistoricoProps) {
+             <div className="space-y-6">
+               <div className="nova-surface nova-surface--analysis p-6 rounded-3xl">
+                 <ChartFrame
+-                  title={t.topHistorico.playsByYear}
++                  title={`${t.topHistorico.playsByYear} ${archiveYears(data)}`.trim()}
+                   subtitle={artistCopy.yearlySubtitle(yearCoverage.maxDate)}
+                   summary={artistCopy.yearlySummary(selectedYearMetric.label)}
+                   status={yearCoverage.isPartialYear ? ['exact', 'ytd'] : 'exact'}
+diff --git a/src/components/YearlyErasTable.tsx b/src/components/YearlyErasTable.tsx
+index b0432b6..f482ad3 100644
+--- a/src/components/YearlyErasTable.tsx
++++ b/src/components/YearlyErasTable.tsx
+@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext';
+ import ArtistAvatar from './ArtistAvatar';
+ import { buildArtistMoodProfile, EMOTIONAL_MOOD_TAXONOMY } from '../engines/emotionalEngine';
+ import { localeFor } from '../utils/i18n';
++import { localizeDaypart } from '../utils/localeText';
+ 
+ type SortKey = 'year' | 'plays' | 'unique_artists' | 'unique_tracks' | 'diversity_index';
+ 
+@@ -130,7 +131,7 @@ export default function YearlyErasTable({ eras, selectedYear, onSelectYear }: Ye
+                   tabIndex={onSelectYear ? 0 : undefined}
+                   aria-label={copy.erasTableRowAria(era.year)}
+                   aria-selected={isSelected}
+-                  className={`group outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${onSelectYear ? 'cursor-pointer' : ''}`}
++                  className={`group outline-offset-2 focus-visible:outline-2 ${onSelectYear ? 'cursor-pointer' : ''}`}
+                   style={{ outlineColor: tc.c1 }}
+                 >
+                   <td className="rounded-l-xl border-y border-l px-3 py-2.5 transition-colors"
+@@ -187,7 +188,7 @@ export default function YearlyErasTable({ eras, selectedYear, onSelectYear }: Ye
+                       backgroundColor: isSelected ? `${tc.c1}10` : 'color-mix(in srgb, var(--fg) 2%, transparent)',
+                     }}>
+                     <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--type-ink-muted)]">
+-                      {era.dominant_daypart}
++                      {localizeDaypart(era.dominant_daypart, lang)}
+                     </span>
+                   </td>
+                 </tr>
+diff --git a/src/components/artMaps.ts b/src/components/artMaps.ts
+index 2cda9de..98fccb0 100644
+--- a/src/components/artMaps.ts
++++ b/src/components/artMaps.ts
+@@ -1,3 +1,5 @@
++import { ownEntry } from '../utils/ownEntry';
++
+ type ArtMap = Record<string, { thumb: string; source: string }>;
+ 
+ /**
+@@ -69,6 +71,6 @@ export function artMapsVersion(): number {
+ }
+ 
+ export function lookupArt(kind: 'album' | 'track', key: string) {
+-  if (kind === 'album') return albums?.[key];
+-  return tracks?.[key] ?? albums?.[key];
++  if (kind === 'album') return ownEntry(albums, key);
++  return ownEntry(tracks, key) ?? ownEntry(albums, key);
+ }
+diff --git a/src/components/artist-atlas/BandLineup.tsx b/src/components/artist-atlas/BandLineup.tsx
+index 55a531e..537afa5 100644
+--- a/src/components/artist-atlas/BandLineup.tsx
++++ b/src/components/artist-atlas/BandLineup.tsx
+@@ -1,4 +1,5 @@
+ import { rejectMemberPortrait } from '../../utils/memberPortraitPolicy';
++import { ownEntry } from '../../utils/ownEntry';
+ import { useState } from 'react';
+ import { Users, X } from 'lucide-react';
+ 
+@@ -63,7 +64,7 @@ export default function BandLineup({ band, members, copy, accent }: BandLineupPr
+ 
+       <ul className="artist-atlas__lineup-grid">
+         {current.map(member => {
+-          const enrichment = MEMBER_ENRICHMENT[enrichmentKey(member.name)];
++          const enrichment = ownEntry(MEMBER_ENRICHMENT, enrichmentKey(member.name));
+           const roles = member.roles?.length ? member.roles.join(' · ') : copy.lineupRolesUnknown;
+           return (
+             <li key={member.name}>
+@@ -131,7 +132,7 @@ interface MemberCardProps {
+ }
+ 
+ function MemberCard({ member, band, copy, accent, onClose }: MemberCardProps) {
+-  const enrichment = MEMBER_ENRICHMENT[enrichmentKey(member.name)];
++  const enrichment = ownEntry(MEMBER_ENRICHMENT, enrichmentKey(member.name));
+   const hasPortrait = Boolean(enrichment?.photo) && !rejectMemberPortrait(member.name, enrichment?.photo);
+   // Other bands in the archive that list the same person - the reason a member
+   // is worth clicking at all.
+diff --git a/src/components/artistPhotoMap.ts b/src/components/artistPhotoMap.ts
+index efc6edd..ff11671 100644
+--- a/src/components/artistPhotoMap.ts
++++ b/src/components/artistPhotoMap.ts
+@@ -1,5 +1,7 @@
+ import { useSyncExternalStore } from 'react';
+ 
++import { ownEntry } from '../utils/ownEntry';
++
+ type ArtistImages = Record<string, { thumb: string; source: string }>;
+ 
+ /**
+@@ -56,7 +58,7 @@ export function artistPhotoMapVersion(): number {
+ }
+ 
+ export function lookupArtistPhoto(key: string) {
+-  return wide?.[key];
++  return ownEntry(wide, key);
+ }
+ 
+ /**
+@@ -74,5 +76,5 @@ export function useArtistPhotoMap(): void {
+  * the map has therefore already arrived.
+  */
+ export function peekArtistPhoto(key: string) {
+-  return wide?.[key];
++  return ownEntry(wide, key);
+ }
+diff --git a/src/components/chartKit.tsx b/src/components/chartKit.tsx
+index 631e5f9..12273ce 100644
+--- a/src/components/chartKit.tsx
++++ b/src/components/chartKit.tsx
+@@ -1,7 +1,7 @@
+ import React, { createContext, useContext, useId } from 'react';
+ import { motion, useReducedMotion } from 'framer-motion';
+ import { useApp } from '../context/AppContext';
+-import { localeFor, pickLanguage } from '../utils/i18n';
++import { localeFor, pickLanguage, type Lang } from '../utils/i18n';
+ 
+ /**
+  * Shared premium styling for every Recharts surface in the app, so charts
+@@ -97,6 +97,19 @@ interface ChartFrameProps<Row extends Record<string, unknown>> {
+   className?: string;
+ }
+ 
++/** Headings for tables that only name their fields. */
++const COLUMN_HEADINGS: Record<string, Record<Lang, string>> = {
++  year: { en: 'Year', es: 'Año', he: 'שנה' },
++  metric: { en: 'Metric', es: 'Medida', he: 'מדד' },
++  value: { en: 'Value', es: 'Valor', he: 'ערך' },
++  platform: { en: 'Platform', es: 'Plataforma', he: 'פלטפורמה' },
++  plays: { en: 'Plays', es: 'Reproducciones', he: 'השמעות' },
++  share: { en: 'Share', es: 'Parte del total', he: 'חלק מהסך' },
++  stage: { en: 'Stage', es: 'Etapa', he: 'שלב' },
++  delta: { en: 'Change', es: 'Cambio', he: 'שינוי' },
++  runningTotal: { en: 'Running total', es: 'Total acumulado', he: 'סך מצטבר' },
++};
++
+ interface ChartA11yContextValue {
+   titleId: string;
+   summaryId: string;
+@@ -174,7 +187,8 @@ export function ChartFrame<Row extends Record<string, unknown>>({
+     he: { open: '▦ הצגת הנתונים המדויקים', export: '💾 ייצוא CSV' },
+   });
+   const columns = tableColumns ?? (tableRows?.[0]
+-    ? Object.keys(tableRows[0]).map((key) => ({ key, label: key })) as ChartTableColumn<Row>[]
++    ? Object.keys(tableRows[0])
++      .map((key) => ({ key, label: COLUMN_HEADINGS[key]?.[lang] ?? key })) as ChartTableColumn<Row>[]
+     : []);
+ 
+   const downloadCsv = () => {
+diff --git a/src/components/discovery/reviewedPhoto.ts b/src/components/discovery/reviewedPhoto.ts
+index 8b7c1cd..9619e90 100644
+--- a/src/components/discovery/reviewedPhoto.ts
++++ b/src/components/discovery/reviewedPhoto.ts
+@@ -1,4 +1,5 @@
+ import { getArtistPrimaryImageCandidate, getOpenKnowledgeArtistImageUrl } from '../ArtistAvatar';
++import { ownEntry } from '../../utils/ownEntry';
+ import photoCredits from './primaryPhotoCredits.json';
+ 
+ /** Author and licence of every primary portrait, as the knowledge manifest declares them. */
+@@ -26,7 +27,7 @@ function licenseUrl(license: string): string | null {
+ 
+ /** A real photo of the artist with a declared licence, or null. Never a stand-in. */
+ export function reviewedPhoto(name: string): ReviewedPhoto | null {
+-  const credit = CREDITS[name.normalize('NFC').trim().toLowerCase()];
++  const credit = ownEntry(CREDITS, name.normalize('NFC').trim().toLowerCase());
+   if (!credit) return null;
+   const original = getArtistPrimaryImageCandidate(name)?.url;
+   const file = original && /\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/.exec(original)?.[1];
+diff --git a/src/components/emotion/artistPortraits.ts b/src/components/emotion/artistPortraits.ts
+index 32bee9c..3633336 100644
+--- a/src/components/emotion/artistPortraits.ts
++++ b/src/components/emotion/artistPortraits.ts
+@@ -9,6 +9,7 @@
+  */
+ import index from './artistPortraits.json';
+ import { galaxyKey } from '../../engines/emotionalGalaxy';
++import { ownEntry } from '../../utils/ownEntry';
+ 
+ interface PortraitEntry {
+   /** Folder and file name inside Commons. */
+@@ -75,7 +76,7 @@ function toPortrait(entry: PortraitEntry): ArtistPortrait {
+ 
+ /** Photographs of one artist, best first. Empty when none has been reviewed. */
+ export function artistPortraits(name: string): ArtistPortrait[] {
+-  return (PORTRAITS[galaxyKey(name)] ?? []).map(toPortrait);
++  return (ownEntry(PORTRAITS, galaxyKey(name)) ?? []).map(toPortrait);
+ }
+ 
+ /** Smallest address that still fills `width` CSS pixels on a dense screen. */
+diff --git a/src/components/eras/portraits.ts b/src/components/eras/portraits.ts
+index 8038cd3..25e8703 100644
+--- a/src/components/eras/portraits.ts
++++ b/src/components/eras/portraits.ts
+@@ -1,4 +1,5 @@
+ import rows from './portraits.json';
++import { ownEntry } from '../../utils/ownEntry';
+ 
+ /** A Wikimedia Commons photograph with the author and licence its own page declares. */
+ export interface Portrait {
+@@ -20,11 +21,11 @@ const BASE = 'https://upload.wikimedia.org/wikipedia/commons/';
+ export const portraitKey = (name: string) =>
+   name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+ 
+-export const hasPortrait = (name: string) => Boolean(PORTRAITS[portraitKey(name)]);
++export const hasPortrait = (name: string) => Boolean(ownEntry(PORTRAITS, portraitKey(name)));
+ 
+ /** Artists with several photographs show a different one each year they return. */
+ export function portraitOf(name: string, turn = 0): Portrait | null {
+-  const list = PORTRAITS[portraitKey(name)];
++  const list = ownEntry(PORTRAITS, portraitKey(name));
+   return list?.length ? list[turn % list.length] : null;
+ }
+ 
+diff --git a/src/components/eras/worlds.ts b/src/components/eras/worlds.ts
+index 4af851c..2d61651 100644
+--- a/src/components/eras/worlds.ts
++++ b/src/components/eras/worlds.ts
+@@ -1,4 +1,5 @@
+ import artistMeta from '../../data/artist_meta.json';
++import { ownEntry } from '../../utils/ownEntry';
+ import type { EraSource, EraYear } from './eraYears';
+ import { WORLD_PALETTES, type WorldKey } from './paint/palettes';
+ import type { SceneHour, SceneNumbers } from './paint/toolkit';
+@@ -12,7 +13,7 @@ export function genreOf(data: EraSource, artist: string): string | null {
+   if (!key) return null;
+   const listed = (data.top_artists ?? []).find(row => keyOf(row.name) === key)?.genre;
+   const catalogued = (data.artist_genre_catalog ?? []).find(row => keyOf(row.name) === key)?.automaticGenre;
+-  const genre = [listed, catalogued, META[key]?.genre].find(value => value?.trim() && !/^(unclassified|unknown)$/i.test(value.trim()));
++  const genre = [listed, catalogued, ownEntry(META, key)?.genre].find(value => value?.trim() && !/^(unclassified|unknown)$/i.test(value.trim()));
+   return genre?.trim() ?? null;
+ }
+ 
+diff --git a/src/components/hero/CoverStories.tsx b/src/components/hero/CoverStories.tsx
+index 3615468..bff03f6 100644
+--- a/src/components/hero/CoverStories.tsx
++++ b/src/components/hero/CoverStories.tsx
+@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
+ import { ArrowUpRight } from 'lucide-react';
+ import type { MusicDnaData } from '../../types';
+ import { localeFor, pickLanguage, type Lang } from '../../utils/i18n';
++import { ownEntry } from '../../utils/ownEntry';
+ import { getOpenKnowledgeArtistImageUrl } from '../ArtistAvatar';
+ import { buildCoverIssue, type CoverHeadline, type CoverStory } from './coverIssue';
+ import './CoverStories.css';
+@@ -109,7 +110,7 @@ export default function CoverStories({ data, lang, onOpenArtist }: CoverStoriesP
+     ? null
+     : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: issue.share < 10 ? 1 : 0 }).format(issue.share / 100);
+   const list = (values: readonly string[]) => new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(values.map(isolate));
+-  const factsOf = (name: string): PortraitFacts | undefined => facts[name.normalize('NFC').trim().toLowerCase()];
++  const factsOf = (name: string): PortraitFacts | undefined => ownEntry(facts, name.normalize('NFC').trim().toLowerCase());
+ 
+   const details = (item: CoverStory): ReactNode => {
+     const members = factsOf(item.name)?.members;
+diff --git a/src/components/inner/cityPortraits.ts b/src/components/inner/cityPortraits.ts
+index 34a0762..fc7bc0e 100644
+--- a/src/components/inner/cityPortraits.ts
++++ b/src/components/inner/cityPortraits.ts
+@@ -5,6 +5,7 @@
+  * An artist without an entry has no portrait: the name becomes the picture.
+  */
+ import index from './cityPortraits.json';
++import { ownEntry } from '../../utils/ownEntry';
+ 
+ interface PortraitEntry {
+   /** Folder and file name inside Commons. */
+@@ -68,7 +69,7 @@ function toPortrait(entry: PortraitEntry): CityPortrait {
+ 
+ /** The photograph that fills a wide frame best: landscape before portrait, then the reviewed order. */
+ export function cityPortraitOf(name: string): CityPortrait | null {
+-  const entries = PORTRAITS[name.normalize('NFKC').trim().toLowerCase()] ?? [];
++  const entries = ownEntry(PORTRAITS, name.normalize('NFKC').trim().toLowerCase()) ?? [];
+   const wide = entries.filter(entry => entry.width >= entry.height);
+   const entry = wide[wide.length - 1] ?? entries[0];
+   return entry ? toPortrait(entry) : null;
+diff --git a/src/components/shell/ArchiveCapsule.tsx b/src/components/shell/ArchiveCapsule.tsx
+index 2e142ad..82f1232 100644
+--- a/src/components/shell/ArchiveCapsule.tsx
++++ b/src/components/shell/ArchiveCapsule.tsx
+@@ -25,6 +25,9 @@ interface ArchiveCapsuleProps {
+   version?: string;
+ }
+ 
++/** A day without an hour, also when it was saved as midnight UTC. */
++const DAY_ONLY = /^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.0+)?Z)?$/;
++
+ function formatArchiveDate(value: string | null, lang: Lang, unavailable: string): string {
+   if (!value) return unavailable;
+   const date = new Date(value);
+@@ -34,6 +37,8 @@ function formatArchiveDate(value: string | null, lang: Lang, unavailable: string
+     year: 'numeric',
+     month: 'short',
+     day: 'numeric',
++    // West of Greenwich, midnight UTC still belongs to the day before.
++    timeZone: DAY_ONLY.test(value) ? 'UTC' : undefined,
+   });
+ }
+ 
+diff --git a/src/context/AppContext.tsx b/src/context/AppContext.tsx
+index 9e6ebaf..22ace52 100644
+--- a/src/context/AppContext.tsx
++++ b/src/context/AppContext.tsx
+@@ -97,23 +97,7 @@ export const STRINGS = {
+       bestSession:    'Mejor sesión',
+     },
+     sections: {
+-      topArtists:       'Top 10 Artistas Históricos',
+-      genreDna:         'ADN de Géneros',
+-      hourDensity:      'Mapa de Densidad Horaria',
+-      hourRhythm:       'Ritmo de Escucha por Hora',
+-      yearlyEvolution:  'Evolución Musical 2015–2026',
+-      topHistoric:      'Top Histórico',
+-      musicalEras:      'Línea de Tiempo Musical',
+-      emotionalMap:     'Mapa Emocional Galáctico',
+-      personalityTitle: 'Perfil de Personalidad Musical',
+-      obsessionsTitle:  'Obsesiones Musicales & Loops',
+-      culturalTitle:    'ADN Cultural & Geográfico',
+-      innerTitle:       'Tu Universo Interior',
+-      artistTitle:      'Tu Perfil Artístico: Si Fueras Artista',
+-      insightsTitle:    'Lo que Revelan tus Datos',
+-      compareTitle:     'Observatorio de Fuentes',
+-      reportTitle:      'Tu Vida en Canciones',
+-      uploadTitle:      'Subir archivos reales',
++      uploadTitle: 'Subir archivos reales',
+     },
+     deepNarratives: {
+       dashboard: {
+@@ -407,7 +391,7 @@ export const STRINGS = {
+     },
+     achievements: {
+       title:        'Logros & Récords',
+-      subtitle:     (count: number) => `${count} logros desbloqueados en 11 años`,
++      subtitle:     (count: number) => `${count} logros desbloqueados`,
+       filterAll:    'Todos',
+       tiers: {
+         bronze:     'Bronce',
+@@ -466,7 +450,7 @@ export const STRINGS = {
+       heatmapMore: 'Más',
+       heatmapFooter: 'Horizontal: 24 horas · Vertical: días de la semana',
+       hourlyRhythmTitle: 'Ritmo de Escucha por Hora del Día',
+-      evolutionTitle: 'Evolución Musical 2015–2026',
++      evolutionTitle: 'Evolución Musical',
+       uniqueArtistsLegend: 'Nombres de artista distintos',
+     },
+     innerWorld: {
+@@ -517,7 +501,7 @@ export const STRINGS = {
+       kpiObsessionDesc: 'Tasa de repetición',
+       kpiPeakYear: 'Año Cumbre',
+       kpiPeakYearDesc: (plays: string) => `${plays} reproducciones`,
+-      heatmapTitle: 'Mapa de Actividad 11 Años',
++      heatmapTitle: 'Mapa de Actividad',
+       estimatedMonths: 'meses estimados',
+       less: 'Menos',
+       more: 'Más',
+@@ -529,7 +513,7 @@ export const STRINGS = {
+       plays: 'Reproducciones',
+       weekdayPatternTitle: 'Patrón por Día de la Semana',
+       genreTreemapTitle: 'Treemap de Géneros (por plays)',
+-      genreEvolutionTitle: 'Evolución de Plays & Descubrimiento 2015–2026',
++      genreEvolutionTitle: 'Evolución de Plays & Descubrimiento',
+       uniqueArtists: 'Nombres de artista distintos',
+       diversityPct: 'Diversidad %',
+       erasTableTitle: 'Tabla de Eras Anuales',
+@@ -825,7 +809,7 @@ export const STRINGS = {
+       top20Chart: 'Top 20 — Gráfico',
+       genreTreemap: 'Treemap de Géneros',
+       genreBreakdown: 'Desglose por Géneros',
+-      playsByYear: 'Reproducciones por Año (2015–2026)',
++      playsByYear: 'Reproducciones por Año',
+       playsLegend: 'Reproducciones',
+       uniqueArtistsLegend: 'Nombres de artista distintos',
+       resultsCount: (count: number) => `${count} resultados`,
+@@ -1447,23 +1431,7 @@ export const STRINGS = {
+       bestSession:    'Best session',
+     },
+     sections: {
+-      topArtists:       'Top 10 All-Time Artists',
+-      genreDna:         'Genre DNA',
+-      hourDensity:      'Hourly Density Map',
+-      hourRhythm:       'Listening Rhythm by Hour',
+-      yearlyEvolution:  'Musical Evolution 2015–2026',
+-      topHistoric:      'All-Time Top',
+-      musicalEras:      'Musical Timeline',
+-      emotionalMap:     'Galactic Emotional Map',
+-      personalityTitle: 'Musical Personality Profile',
+-      obsessionsTitle:  'Musical Obsessions & Loops',
+-      culturalTitle:    'Cultural & Geographic DNA',
+-      innerTitle:       'Your Inner Universe',
+-      artistTitle:      'Your Artist Profile: If You Were an Artist',
+-      insightsTitle:    'What Your Data Reveals',
+-      compareTitle:     'Source Observatory',
+-      reportTitle:      'Your Life in Songs',
+-      uploadTitle:      'Upload real files',
++      uploadTitle: 'Upload real files',
+     },
+     deepNarratives: {
+       dashboard: {
+@@ -1759,7 +1727,7 @@ export const STRINGS = {
+     },
+     achievements: {
+       title:        'Achievements & Records',
+-      subtitle:     (count: number) => `${count} unlocked achievements across 11 years`,
++      subtitle:     (count: number) => `${count} unlocked achievements`,
+       filterAll:    'All',
+       tiers: {
+         bronze:     'Bronze',
+@@ -1818,7 +1786,7 @@ export const STRINGS = {
+       heatmapMore: 'More',
+       heatmapFooter: 'Horizontal: 24 hours · Vertical: days of the week',
+       hourlyRhythmTitle: 'Listening Rhythm by Hour',
+-      evolutionTitle: 'Musical Evolution 2015–2026',
++      evolutionTitle: 'Musical Evolution',
+       uniqueArtistsLegend: 'Distinct artist names',
+     },
+     innerWorld: {
+@@ -1869,7 +1837,7 @@ export const STRINGS = {
+       kpiObsessionDesc: 'Repetition rate',
+       kpiPeakYear: 'Peak Year',
+       kpiPeakYearDesc: (plays: string) => `${plays} plays`,
+-      heatmapTitle: '11-Year Activity Heatmap',
++      heatmapTitle: 'Activity Heatmap',
+       estimatedMonths: 'estimated months',
+       less: 'Less',
+       more: 'More',
+@@ -1881,7 +1849,7 @@ export const STRINGS = {
+       plays: 'Plays',
+       weekdayPatternTitle: 'Day-of-Week Pattern',
+       genreTreemapTitle: 'Genre Treemap (by plays)',
+-      genreEvolutionTitle: 'Plays & Artist Discovery 2015–2026',
++      genreEvolutionTitle: 'Plays & Artist Discovery',
+       uniqueArtists: 'Distinct artist names',
+       diversityPct: 'Diversity %',
+       erasTableTitle: 'Yearly Eras Table',
+@@ -2177,7 +2145,7 @@ export const STRINGS = {
+       top20Chart: 'Top 20 — Chart',
+       genreTreemap: 'Genre Treemap',
+       genreBreakdown: 'Genre Breakdown Bar',
+-      playsByYear: 'Plays by Year (2015–2026)',
++      playsByYear: 'Plays by Year',
+       playsLegend: 'Plays',
+       uniqueArtistsLegend: 'Distinct artist names',
+       resultsCount: (count: number) => `${count} results`,
+diff --git a/src/i18n/heStrings.ts b/src/i18n/heStrings.ts
+index 6736b40..16bc9d1 100644
+--- a/src/i18n/heStrings.ts
++++ b/src/i18n/heStrings.ts
+@@ -73,23 +73,7 @@ export const HE_STRINGS = {
+       bestSession:    "סשן ההאזנה המוביל",
+     },
+     sections: {
+-      topArtists:       "10 האמנים המובילים בכל הזמנים",
+-      genreDna:         "דנ״א של הז׳אנרים",
+-      hourDensity:      "מפת צפיפות לפי שעה",
+-      hourRhythm:       "קצב ההאזנה לפי שעה",
+-      yearlyEvolution:  "אבולוציה מוזיקלית 2015–2026",
+-      topHistoric:      "המובילים בכל הזמנים",
+-      musicalEras:      "ציר זמן מוזיקלי",
+-      emotionalMap:     "מפה רגשית גלקטית",
+-      personalityTitle: "פרופיל אישיות מוזיקלית",
+-      obsessionsTitle:  "אובססיות ולופים מוזיקליים",
+-      culturalTitle:    "דנ״א תרבותי וגיאוגרפי",
+-      innerTitle:       "היקום הפנימי שלך",
+-      artistTitle:      "פרופיל האמן שלך: אם היית אמן",
+-      insightsTitle:    "מה הנתונים שלך מגלים",
+-      compareTitle:     "מצפה מקורות",
+-      reportTitle:      "החיים שלך בשירים",
+-      uploadTitle:      "העלה את הקבצים האמיתיים שלך",
++      uploadTitle: "העלה את הקבצים האמיתיים שלך",
+     },
+     deepNarratives: {
+       dashboard: {
+@@ -383,7 +367,7 @@ export const HE_STRINGS = {
+     },
+     achievements: {
+       title:        "הישגים ושיאים",
+-      subtitle:     (count: number) => `פתחת ${count} הישגים לאורך 11 שנים`,
++      subtitle:     (count: number) => `פתחת ${count} הישגים`,
+       filterAll:    "הכל",
+       tiers: {
+         bronze:     "ברונזה",
+@@ -442,7 +426,7 @@ export const HE_STRINGS = {
+       heatmapMore: "עוד",
+       heatmapFooter: "אופקי: 24 שעות · אנכי: ימי השבוע",
+       hourlyRhythmTitle: "קצב ההאזנה לפי שעה",
+-      evolutionTitle: "אבולוציה מוזיקלית 2015–2026",
++      evolutionTitle: "אבולוציה מוזיקלית",
+       uniqueArtistsLegend: "שמות אמנים מובחנים",
+     },
+     innerWorld: {
+@@ -493,7 +477,7 @@ export const HE_STRINGS = {
+       kpiObsessionDesc: "שיעור חזרות",
+       kpiPeakYear: "שנת שיא",
+       kpiPeakYearDesc: (plays: string) => `${plays} השמעות`,
+-      heatmapTitle: "מפת פעילות לאורך 11 שנים",
++      heatmapTitle: "מפת פעילות",
+       estimatedMonths: "חודשים משוערים",
+       less: "פחות",
+       more: "עוד",
+@@ -505,7 +489,7 @@ export const HE_STRINGS = {
+       plays: "השמעות",
+       weekdayPatternTitle: "דפוס לפי יום בשבוע",
+       genreTreemapTitle: "מפת עץ של ז׳אנרים (לפי השמעות)",
+-      genreEvolutionTitle: "השמעות וגילוי אמנים 2015–2026",
++      genreEvolutionTitle: "השמעות וגילוי אמנים",
+       uniqueArtists: "שמות אמנים מובחנים",
+       diversityPct: "גיוון %",
+       erasTableTitle: "טבלת תקופות שנתית",
+@@ -801,7 +785,7 @@ export const HE_STRINGS = {
+       top20Chart: "תרשים 20 המובילים",
+       genreTreemap: "מפת עץ של ז׳אנרים",
+       genreBreakdown: "התפלגות הז׳אנרים",
+-      playsByYear: "השמעות לפי שנה (2015–2026)",
++      playsByYear: "השמעות לפי שנה",
+       playsLegend: "השמעות",
+       uniqueArtistsLegend: "שמות אמנים מובחנים",
+       resultsCount: (count: number) => `${count} תוצאות`,
+diff --git a/src/utils/archiveYears.ts b/src/utils/archiveYears.ts
+new file mode 100644
+index 0000000..b2e961f
+--- /dev/null
++++ b/src/utils/archiveYears.ts
+@@ -0,0 +1,13 @@
++import type { MusicDnaData } from '../types';
++
++/**
++ * The years an archive covers, ready to follow a title: `(2015–2026)`, `(2024)`
++ * for a single year, and nothing when no year is known.
++ */
++export function archiveYears(data: Pick<MusicDnaData, 'yearly_eras'>): string {
++  const years = data.yearly_eras.map(era => era.year).filter(Number.isFinite);
++  if (years.length === 0) return '';
++  const first = Math.min(...years);
++  const last = Math.max(...years);
++  return first === last ? `(${first})` : `(${first}–${last})`;
++}
+diff --git a/src/utils/artistGallery.ts b/src/utils/artistGallery.ts
+index 7ad25ef..d4c6b66 100644
+--- a/src/utils/artistGallery.ts
++++ b/src/utils/artistGallery.ts
+@@ -1,5 +1,6 @@
+ import galleryData from '../data/artist_gallery.json';
+ import { hashSeed } from './seededRandom';
++import { ownEntry } from './ownEntry';
+ 
+ export interface GalleryPhoto {
+   url: string;
+@@ -14,7 +15,7 @@ const galleryKey = (name: string) => name.normalize('NFC').trim().toLowerCase();
+ 
+ /** All known photos for an artist (empty array when none). */
+ export function getArtistGallery(name: string): GalleryPhoto[] {
+-  return GALLERY[galleryKey(name)] ?? [];
++  return ownEntry(GALLERY, galleryKey(name)) ?? [];
+ }
+ 
+ /**
+diff --git a/src/utils/localizedDatasetText.ts b/src/utils/localizedDatasetText.ts
+index 46ef3ab..18d3853 100644
+--- a/src/utils/localizedDatasetText.ts
++++ b/src/utils/localizedDatasetText.ts
+@@ -1,4 +1,5 @@
+ import { localeFor, pickLanguage, type Lang } from './i18n';
++export { localizeProjectLabel } from './projectLabel';
+ import type {
+   PersonalityMatrix,
+   SourceSummary,
+@@ -307,21 +308,26 @@ export function localizeCountryName(country: string, lang: Lang) {
+   return country;
+ }
+ 
+-export function localizeProjectLabel(project: string, lang: Lang) {
+-  if (lang === 'en') return project.replace('Datos Importados', 'Imported Data');
+-  if (lang === 'he') {
+-    return project
+-      .replace('Datos Importados', 'נתונים מיובאים')
+-      .replace('Imported Data', 'נתונים מיובאים');
+-  }
+-  return project.replace('Imported Data', 'Datos Importados');
+-}
+-
+ /** Localizes only synthetic genre buckets while preserving real genre names. */
+ export function localizeGenreName(genre: string, lang: Lang) {
+   return GENERIC_GENRE_LABELS[genre]?.[lang] ?? genre;
+ }
+ 
++const MOOD_READING_LABELS: Record<string, Record<Lang, string>> = {
++  'Cathartic melancholy': { es: 'Melancolía catártica', en: 'Cathartic melancholy', he: 'מלנכוליה קתרטית' },
++  'Neon nostalgia': { es: 'Nostalgia de neón', en: 'Neon nostalgia', he: 'נוסטלגיית ניאון' },
++  'Catharsis / force': { es: 'Catarsis / fuerza', en: 'Catharsis / force', he: 'קתרזיס / עוצמה' },
++  'Lyrical introspection': { es: 'Introspección lírica', en: 'Lyrical introspection', he: 'התבוננות פנימית לירית' },
++  'Focus / calm': { es: 'Foco / calma', en: 'Focus / calm', he: 'ריכוז / רוגע' },
++  'Dopamine / brightness': { es: 'Dopamina / brillo', en: 'Dopamine / brightness', he: 'דופמין / בהירות' },
++  'Unclassified mood': { es: 'Ánimo sin clasificar', en: 'Unclassified mood', he: 'מצב רוח לא מסווג' },
++};
++
++/** Localizes the readings of `inferMoodCoordinates`, and keeps a genre when it stands in for one. */
++export function localizeMoodReading(reading: string, lang: Lang) {
++  return MOOD_READING_LABELS[reading]?.[lang] ?? localizeGenreName(reading, lang);
++}
++
+ /** Localizes descriptive platform families while preserving product brands. */
+ export function localizePlatformName(platform: string, lang: Lang) {
+   return PLATFORM_FAMILY_LABELS[platform]?.[lang] ?? platform;
+diff --git a/src/utils/ownEntry.ts b/src/utils/ownEntry.ts
+new file mode 100644
+index 0000000..5c5b83a
+--- /dev/null
++++ b/src/utils/ownEntry.ts
+@@ -0,0 +1,13 @@
++/**
++ * Reads one entry of a name-keyed table, and only an entry the table really has.
++ *
++ * Every plain object already answers to `constructor`, `toString` and a few
++ * more words. Those are also band names, so `table[name]` can hand back a
++ * function where a room expects a photo, a genre or a list.
++ */
++export function ownEntry<T>(
++  table: Readonly<Record<string, T>> | null | undefined,
++  name: string,
++): T | undefined {
++  return table && Object.hasOwn(table, name) ? table[name] : undefined;
++}
+diff --git a/src/utils/projectLabel.ts b/src/utils/projectLabel.ts
+new file mode 100644
+index 0000000..5230032
+--- /dev/null
++++ b/src/utils/projectLabel.ts
+@@ -0,0 +1,15 @@
++import type { Lang } from './i18n';
++
++/**
++ * Localizes the descriptive part of an archive's title. It lives on its own
++ * because the shell needs it and must not load every dataset label with it.
++ */
++export function localizeProjectLabel(project: string, lang: Lang) {
++  if (lang === 'en') return project.replace('Datos Importados', 'Imported Data');
++  if (lang === 'he') {
++    return project
++      .replace('Datos Importados', 'נתונים מיובאים')
++      .replace('Imported Data', 'נתונים מיובאים');
++  }
++  return project.replace('Imported Data', 'Datos Importados');
++}
