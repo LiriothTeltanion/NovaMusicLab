@@ -20,6 +20,26 @@
         }
       })();
     </script>
+    <!-- Local media mode is a document policy, installed before React or any
+         image can load. Changing it requires a new document; no provider
+         request gets a head start while an archive is restored. -->
+    <script id="nova-local-media-prepaint">
+      (() => {
+        const chosen = new URLSearchParams(location.search).get('media');
+        let localOnly = chosen === 'local';
+        try {
+          if (chosen === 'local' || chosen === 'online') localStorage.setItem('nml_media_policy', chosen);
+          localOnly = chosen === 'local' || (chosen !== 'online' && localStorage.getItem('nml_media_policy') === 'local');
+        } catch { /* explicit URL still works without storage */ }
+        document.documentElement.dataset.mediaPolicy = localOnly ? 'local' : 'online';
+        if (localOnly) {
+          const policy = document.createElement('meta');
+          policy.httpEquiv = 'Content-Security-Policy';
+          policy.content = "img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob:; frame-src 'none'; font-src 'self' data:; object-src 'none'; worker-src 'self' blob:;";
+          document.head.appendChild(policy);
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />

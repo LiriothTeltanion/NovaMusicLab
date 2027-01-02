@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
-import { coverFileFor, coverUrl } from './coverFiles';
+import { coverFileFor, coverUrl, type CoverFile } from './coverFiles';
 import { COVER_HEIGHT, COVER_WIDTH, RIDGE_BASE, fitName, type FittedName } from './geometry';
 import type { EraIssue } from './issues';
 import { COVER_PIXELS, coversVersion, paintedCover, requestCover, subscribeCovers } from './posterStore';
@@ -53,35 +53,36 @@ function useFittedName(name: string): FittedName {
 export interface EraCoverProps {
   issue: EraIssue;
   isPublicMuseum: boolean;
-  headline: string;
+  /** Left out when the page beside the cover already says it. */
+  headline?: string;
   /** Secondary cover lines: an artist and the fact that brings them here. */
   lines?: ReadonlyArray<{ name: string; fact: string }>;
-  /** `large` shows everything; `stand` the name and the headline; `small` the name alone. */
-  size: 'large' | 'stand' | 'small';
+  /** `large` shows everything; `small` the name alone. */
+  size: 'large' | 'small';
+  /** Fills the box it is given instead of keeping its own 2:3. */
+  bleed?: boolean;
   /** Painted before the rest of the shelf. */
   urgent?: boolean;
   className?: string;
 }
 
 /** The painted ground: a file of the public museum, or a drawing made here from the archive. */
-function CoverGround({ issue, isPublicMuseum, size, urgent }: Pick<EraCoverProps, 'issue' | 'isPublicMuseum' | 'size' | 'urgent'>) {
-  const [broken, setBroken] = useState(false);
-  const file = broken ? null : coverFileFor(issue.year, issue.fingerprint, isPublicMuseum);
+function CoverGround({ issue, file, urgent, onBroken }: { issue: EraIssue; file: CoverFile | null; urgent?: boolean; onBroken: () => void }) {
   useSyncExternalStore(subscribeCovers, coversVersion, coversVersion);
   useEffect(() => { if (!file) requestCover(issue, urgent); }, [file, issue, urgent]);
-  const small = size !== 'large';
   if (file) {
     return (
       <picture>
-        {file.avif && <source type="image/avif" srcSet={coverUrl(issue.year, small, 'avif')} />}
+        {file.avif && <source type="image/avif" srcSet={coverUrl(issue.year, 'avif')} />}
         <img
-          src={coverUrl(issue.year, small, 'webp')}
-          width={small ? file.width / 2 : file.width}
-          height={small ? file.height / 2 : file.height}
+          src={coverUrl(issue.year, 'webp')}
+          width={file.width}
+          height={file.height}
           alt=""
+          loading={urgent ? 'eager' : 'lazy'}
           decoding="async"
           draggable={false}
-          onError={() => setBroken(true)}
+          onError={onBroken}
         />
       </picture>
     );
@@ -91,17 +92,18 @@ function CoverGround({ issue, isPublicMuseum, size, urgent }: Pick<EraCoverProps
 }
 
 /** Months as a ridge, its loudest month as the source of light, and one bar per week. */
-function CoverEvidence({ issue, size }: { issue: EraIssue; size: EraCoverProps['size'] }) {
+function CoverEvidence({ issue, size, plate }: { issue: EraIssue; size: EraCoverProps['size']; plate: boolean }) {
   const id = useId();
   const { ridge, palette, weeks, numbers } = issue;
   const loudestWeek = Math.max(0, ...weeks);
   return (
-    <svg className="era-cover__evidence" viewBox={`0 0 ${COVER_WIDTH} ${COVER_HEIGHT}`} aria-hidden="true" focusable="false">
+    <svg className="era-cover__evidence" viewBox={`0 0 ${COVER_WIDTH} ${COVER_HEIGHT}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
+        {/* An illustrated plate has a foreground of its own, so the mountain lets it show through. */}
         <linearGradient id={`${id}ground`} x1="0" y1="860" x2="0" y2="1290" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={palette.dark} stopOpacity="0.9" />
-          <stop offset="0.5" stopColor={palette.deep} stopOpacity="0.94" />
-          <stop offset="1" stopColor={palette.deep} stopOpacity="0.98" />
+          <stop offset="0" stopColor={palette.dark} stopOpacity={plate ? 0.5 : 0.9} />
+          <stop offset="0.5" stopColor={palette.deep} stopOpacity={plate ? 0.74 : 0.94} />
+          <stop offset="1" stopColor={palette.deep} stopOpacity={plate ? 0.92 : 0.98} />
         </linearGradient>
         <linearGradient id={`${id}beam`} x1="0" y1="260" x2="0" y2={ridge.peak?.y ?? RIDGE_BASE} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor={palette.light} stopOpacity="0" />
@@ -138,7 +140,7 @@ function CoverEvidence({ issue, size }: { issue: EraIssue; size: EraCoverProps['
         <rect x="0" y="1030" width={COVER_WIDTH} height={COVER_HEIGHT - 1030} fill={`url(#${id}ground)`} fillOpacity="0.7" />
       )}
       {size === 'large' && loudestWeek > 0 && (
-        <g transform="translate(690 1352)">
+        <g className="era-cover__barcode">
           <rect x="-14" y="-12" width="278" height="110" rx="5" fill={palette.light} />
           {weeks.map((plays, index) => (plays > 0
             ? <rect key={index} x={index * 4.72} y="0" width={0.7 + (plays / loudestWeek) * 3.7} height="86" fill={palette.deep} />
@@ -153,8 +155,10 @@ function CoverEvidence({ issue, size }: { issue: EraIssue; size: EraCoverProps['
  * One issue: painted ground, the year's evidence and real text on top. The same
  * component serves the stand, the opening page and the shelf.
  */
-function EraCover({ issue, isPublicMuseum, headline, lines = [], size, urgent, className = '' }: EraCoverProps) {
+function EraCover({ issue, isPublicMuseum, headline, lines = [], size, bleed = false, urgent, className = '' }: EraCoverProps) {
   const name = useFittedName(issue.artist || String(issue.year));
+  const [broken, setBroken] = useState(false);
+  const file = broken ? null : coverFileFor(issue.year, issue.fingerprint, isPublicMuseum);
   const { palette } = issue;
   const inks = {
     '--cover-deep': palette.deep,
@@ -166,14 +170,14 @@ function EraCover({ issue, isPublicMuseum, headline, lines = [], size, urgent, c
     '--cover-name': name.size / 10,
   } as React.CSSProperties;
   return (
-    <div className={`era-cover era-cover--${size} nova-on-dark ${className}`} style={inks}>
-      <div className="era-cover__ground"><CoverGround issue={issue} isPublicMuseum={isPublicMuseum} size={size} urgent={urgent} /></div>
-      <CoverEvidence issue={issue} size={size} />
+    <div className={`era-cover era-cover--${size} ${bleed ? 'era-cover--bleed' : ''} nova-on-dark ${className}`} style={inks}>
+      <div className="era-cover__ground"><CoverGround issue={issue} file={file} urgent={urgent} onBroken={() => setBroken(true)} /></div>
+      <CoverEvidence issue={issue} size={size} plate={file?.kind === 'plate'} />
       <svg className="era-cover__masthead" viewBox="0 -4 896 208" aria-hidden="true" focusable="false"><path d={MASTHEAD} fillRule="evenodd" /></svg>
       <p className="era-cover__year">{issue.year}</p>
       <div className="era-cover__foot">
         <p className="era-cover__name" dir="ltr">{name.lines.map((line, index) => <span key={index}>{line}</span>)}</p>
-        {size !== 'small' && <p className="era-cover__headline" dir="auto">{headline}</p>}
+        {size !== 'small' && headline && <p className="era-cover__headline" dir="auto">{headline}</p>}
         {size === 'large' && lines.length > 0 && (
           <ul className="era-cover__lines">
             {lines.map(line => <li key={line.name}><bdi>{line.name}</bdi><span>{line.fact}</span></li>)}

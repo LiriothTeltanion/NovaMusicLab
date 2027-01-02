@@ -1,1 +1,26 @@
-{}
+{
+ "2015": {
+  "kind": "plate",
+  "width": 720,
+  "height": 1080,
+  "avif": true
+ },
+ "2016": {
+  "kind": "plate",
+  "width": 720,
+  "height": 1080,
+  "avif": true
+ },
+ "2017": {
+  "kind": "plate",
+  "width": 720,
+  "height": 1080,
+  "avif": true
+ },
+ "2018": {
+  "kind": "plate",
+  "width": 720,
+  "height": 1080,
+  "avif": true
+ }
+}

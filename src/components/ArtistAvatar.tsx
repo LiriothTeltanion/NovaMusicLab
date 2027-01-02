@@ -60,7 +60,7 @@ export function getArtistPrimaryImageCandidate(name: string): ArtistPrimaryImage
   const key = name.normalize('NFC').trim().toLowerCase();
   // Curated first, matching what ArtistAvatar puts on screen, so an exported
   // poster shows the same face the visitor was looking at.
-  const curated = OPEN_PRIMARY_IMAGES[key];
+  const curated = Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined;
   if (curated) return { url: curated, source: 'wikimedia' };
   // Nothing bundled answers, so the long tail is worth fetching. This read is
   // synchronous and may miss on the first call; callers inside React pair it
@@ -82,7 +82,7 @@ export function getArtistPrimaryImageUrl(name: string, size: number): string | n
  */
 export function getOpenKnowledgeArtistImageUrl(name: string, size: number): string | null {
   const key = name.normalize('NFC').trim().toLowerCase();
-  const source = OPEN_PRIMARY_IMAGES[key];
+  const source = Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined;
   return source ? optimizeRemoteImageUrl(source, size) : null;
 }
 
@@ -112,7 +112,7 @@ export default function ArtistAvatar({
   const key = name.normalize('NFC').trim().toLowerCase();
   // Re-renders every avatar together the moment the wide map lands.
   React.useSyncExternalStore(subscribeArtistPhotoMap, artistPhotoMapVersion, artistPhotoMapVersion);
-  const meta = META[key];
+  const meta = Object.hasOwn(META, key) ? META[key] : undefined;
   // Bundled sources first: they paint a real face on the first frame instead of
   // fading one in. Reaching the wide index costs a ~150 KB gzip fetch, so it is
   // only worth starting once nothing bundled answers for this artist. The hero
@@ -125,12 +125,12 @@ export default function ArtistAvatar({
   const ownSrc = overrideSrc || memberPhotoUrl(name);
   const bundledSrc = rejectMemberPortrait(name, ownSrc)
     ? undefined
-    : ownSrc || (byName ? OPEN_PRIMARY_IMAGES[key] : undefined);
+    : ownSrc || (byName && Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined);
   if (!bundledSrc && byName) ensureArtistPhotoMap();
   const originalSrc = bundledSrc || (byName ? lookupArtistPhoto(key)?.thumb : undefined);
   const galleryAllowed = fallbackToGallery && byName;
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
-  const localSrc = bandMember ? undefined : localPortraitFor(optimizedSrc);
+  const localSrc = localPortraitFor(optimizedSrc);
   const initialStage = localSrc ? 'local' : originalSrc ? 'optimized' : 'gallery-loading';
   const [stage, setStage] = useState<'local' | 'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
     initialStage,

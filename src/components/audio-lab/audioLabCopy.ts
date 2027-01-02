@@ -42,7 +42,6 @@ export interface AudioLabCopy {
   finished: string;
 
   tempo: string;
-  beatsPerMinute: string;
   key: string;
   loudness: string;
   loudnessCaption: string;
@@ -57,6 +56,7 @@ export interface AudioLabCopy {
   notesCaption: string;
 
   tableTitle: string;
+  tableStereo: string;
   tableReading: string;
   tableValue: string;
   tableCertainty: string;
@@ -83,6 +83,12 @@ export interface AudioLabCopy {
   duration: string;
   durationPending: string;
   preview: string;
+  channels: string;
+  sampleRate: string;
+  rpm: string;
+  unplayable: string;
+  folded: string;
+  resampled: string;
 }
 
 export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
@@ -154,7 +160,6 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     finished: 'Analysis finished.',
 
     tempo: 'Tempo',
-    beatsPerMinute: 'beats per minute',
     key: 'Key',
     loudness: 'Loudness',
     loudnessCaption: 'Loudness over the song, in LUFS, averaged over 3 seconds.',
@@ -168,7 +173,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     balance: 'Where the energy is',
     notesCaption: 'How much each note sounds. The notes of the scale are the lit ones.',
 
-    tableTitle: 'Every reading, in numbers',
+    tableTitle: 'Rhythm, notes and loudness, in numbers',
+    tableStereo: 'Stereo and spectrum, in numbers',
     tableReading: 'Reading',
     tableValue: 'Value',
     tableCertainty: 'How sure',
@@ -188,8 +194,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     trustTitle: 'How far to trust it',
     trust: [
       'Loudness and true peak follow the broadcast standards (ITU-R BS.1770 and EBU R128) and are measured on every sample.',
-      'Tempo and key are estimates. On 45 mixes whose project tempo is known, the 37 readings marked firm or likely were right. Of the 8 marked as a guess, 4 were right and 4 came out at double the real tempo.',
-      'Key is the weakest reading: it only knows major and minor, and gives one key for the whole song.',
+      'Tempo is an estimate. On 45 mixes whose project tempo is known, the 37 readings marked firm or likely were right. Of the 8 marked as a guess, 4 were right and 4 came out at double the real tempo.',
+      'Key is the weakest reading, and it is wrong often. On 40 songs and takes that already carried a key label, it agreed with the label 12 times, disagreed 12 times and could not decide 16 times. It only knows major and minor, and gives one key for the whole song.',
     ],
 
     fileTitle: 'Selected local file',
@@ -199,6 +205,12 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     duration: 'Duration',
     durationPending: 'Reading metadata…',
     preview: 'Local audio preview',
+    channels: 'Channels',
+    sampleRate: 'Sample rate',
+    rpm: 'rpm',
+    unplayable: 'This browser could measure the file but cannot play it.',
+    folded: 'The surround channels were folded to stereo before measuring.',
+    resampled: 'The browser changed the sample rate to open this file, so the peaks can differ slightly from the original.',
   },
   es: {
     title: 'Inspecciona un audio local',
@@ -268,7 +280,6 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     finished: 'Análisis terminado.',
 
     tempo: 'Tempo',
-    beatsPerMinute: 'pulsos por minuto',
     key: 'Tonalidad',
     loudness: 'Sonoridad',
     loudnessCaption: 'Sonoridad a lo largo de la canción, en LUFS, promediada cada 3 segundos.',
@@ -282,7 +293,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     balance: 'Dónde está la energía',
     notesCaption: 'Cuánto suena cada nota. Las notas de la escala son las encendidas.',
 
-    tableTitle: 'Todas las lecturas, en números',
+    tableTitle: 'Ritmo, notas y sonoridad, en números',
+    tableStereo: 'Estéreo y espectro, en números',
     tableReading: 'Lectura',
     tableValue: 'Valor',
     tableCertainty: 'Seguridad',
@@ -302,8 +314,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     trustTitle: 'Hasta dónde fiarse',
     trust: [
       'La sonoridad y el pico real siguen las normas de radiodifusión (ITU-R BS.1770 y EBU R128) y se miden en cada muestra.',
-      'El tempo y la tonalidad son estimaciones. En 45 mezclas cuyo tempo de proyecto se conoce, las 37 lecturas marcadas como firmes o probables acertaron. De las 8 marcadas como suposición, 4 acertaron y 4 dieron el doble del tempo real.',
-      'La tonalidad es la lectura más débil: solo conoce mayor y menor, y da una sola para toda la canción.',
+      'El tempo es una estimación. En 45 mezclas cuyo tempo de proyecto se conoce, las 37 lecturas marcadas como firmes o probables acertaron. De las 8 marcadas como suposición, 4 acertaron y 4 dieron el doble del tempo real.',
+      'La tonalidad es la lectura más débil y se equivoca a menudo. En 40 canciones y tomas que ya llevaban una etiqueta de tonalidad, coincidió con ella 12 veces, la contradijo 12 y no supo decidir 16. Solo conoce mayor y menor, y da una sola para toda la canción.',
     ],
 
     fileTitle: 'Archivo local seleccionado',
@@ -313,6 +325,12 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     duration: 'Duración',
     durationPending: 'Leyendo metadatos…',
     preview: 'Preescucha de audio local',
+    channels: 'Canales',
+    sampleRate: 'Frecuencia de muestreo',
+    rpm: 'rpm',
+    unplayable: 'Este navegador pudo medir el archivo, pero no puede reproducirlo.',
+    folded: 'Los canales envolventes se redujeron a estéreo antes de medir.',
+    resampled: 'El navegador cambió la frecuencia de muestreo para abrir este archivo, así que los picos pueden variar un poco respecto al original.',
   },
   he: {
     title: 'בדיקת קובץ אודיו מקומי',
@@ -379,7 +397,6 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     finished: 'הניתוח הסתיים.',
 
     tempo: 'קצב',
-    beatsPerMinute: 'פעימות בדקה',
     key: 'סולם',
     loudness: 'עוצמה',
     loudnessCaption: 'העוצמה לאורך השיר, ב־LUFS, בממוצע של 3 שניות.',
@@ -393,7 +410,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     balance: 'היכן נמצאת האנרגיה',
     notesCaption: 'כמה נשמע כל צליל. צלילי הסולם הם המוארים.',
 
-    tableTitle: 'כל הקריאות, במספרים',
+    tableTitle: 'קצב, צלילים ועוצמה, במספרים',
+    tableStereo: 'סטריאו וספקטרום, במספרים',
     tableReading: 'קריאה',
     tableValue: 'ערך',
     tableCertainty: 'מידת הביטחון',
@@ -413,8 +431,8 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     trustTitle: 'עד כמה אפשר לסמוך',
     trust: [
       'העוצמה והשיא האמיתי נמדדים בכל דגימה לפי תקני השידור (ITU-R BS.1770 ו־EBU R128).',
-      'הקצב והסולם הם הערכות. ב־45 מיקסים שקצב הפרויקט שלהם ידוע, 37 הקריאות שסומנו יציבות או סבירות היו נכונות. מתוך 8 שסומנו כהשערה, 4 היו נכונות ו־4 יצאו כפולות מהקצב האמיתי.',
-      'הסולם הוא הקריאה החלשה ביותר: הוא מכיר רק מז׳ור ומינור, ונותן סולם אחד לכל השיר.',
+      'הקצב הוא הערכה. ב־45 מיקסים שקצב הפרויקט שלהם ידוע, 37 הקריאות שסומנו יציבות או סבירות היו נכונות. מתוך 8 שסומנו כהשערה, 4 היו נכונות ו־4 יצאו כפולות מהקצב האמיתי.',
+      'הסולם הוא הקריאה החלשה ביותר, והוא טועה לעיתים קרובות. ב־40 שירים והקלטות שכבר הייתה להם תווית סולם, הקריאה הסכימה עם התווית 12 פעמים, סתרה אותה 12 פעמים ולא הצליחה להכריע 16 פעמים. היא מכירה רק מז׳ור ומינור, ונותנת סולם אחד לכל השיר.',
     ],
 
     fileTitle: 'הקובץ המקומי שנבחר',
@@ -424,5 +442,11 @@ export const AUDIO_LAB_COPY: Record<Lang, AudioLabCopy> = {
     duration: 'משך',
     durationPending: 'קריאת נתונים…',
     preview: 'תצוגה מקדימה של אודיו מקומי',
+    channels: 'ערוצים',
+    sampleRate: 'תדר דגימה',
+    rpm: 'סל״ד',
+    unplayable: 'הדפדפן הזה הצליח למדוד את הקובץ, אבל אינו יכול לנגן אותו.',
+    folded: 'ערוצי הסראונד קופלו לסטריאו לפני המדידה.',
+    resampled: 'הדפדפן שינה את תדר הדגימה כדי לפתוח את הקובץ, ולכן השיאים עשויים להיות שונים מעט מהמקור.',
   },
 };

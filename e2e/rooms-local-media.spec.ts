@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+test('local media starts before the museum, survives reload, and allows local portraits', async ({ page, baseURL }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('nml_lang', 'en');
+    localStorage.setItem('nml_tour_seen', 'true');
+  });
+  const thirdParty: string[] = [];
+  await page.route('**/*', async route => {
+    const url = route.request().url();
+    if (/^https?:/.test(url) && new URL(url).origin !== new URL(baseURL!).origin) {
+      thirdParty.push(url);
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto('/?media=local');
+  await expect(page.locator('html')).toHaveAttribute('data-media-policy', 'local');
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /frame-src 'none'/);
+  await expect(page.getByTestId('hero-first-viewport')).toBeVisible();
+
+  await expect.poll(() => page.locator('.nova-hero__satellite img, .nova-hero__portrait img').evaluateAll(images =>
+    images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0).length,
+  )).toBe(5);
+
+  // A direct CDN URL is rejected before a network request is sent.
+  const blocked = await page.evaluate(async () => {
+    try { await fetch('https://example.test/probe'); return false; } catch { return true; }
+  });
+  expect(blocked).toBe(true);
+
+  await page.goto('/#/eras');
+  await expect(page.locator('html')).toHaveAttribute('data-media-policy', 'local');
+  await expect(page.getByTestId('era-issue')).toBeVisible();
+  await expect(page.getByTestId('era-poster')).toBeVisible();
+  await expect(page.locator('.artist-record').first()).toBeVisible();
+  expect(thirdParty).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+});
+
+test('audio lab retains the local file boundary and synthetic comparison controls', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('nml_lang', 'en');
+    localStorage.setItem('nml_tour_seen', 'true');
+  });
+  await page.goto('/?media=local#/audio-lab');
+  await expect(page.getByText('Not run')).toHaveCount(4);
+  await expect(page.getByText('The file is not uploaded', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try a synthetic track' })).toBeVisible();
+  await expect(page.locator('button').filter({ hasText: 'Choose audio' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try a synthetic track' }).click();
+  await expect(page.getByRole('heading', { name: 'Synthetic track', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Put another track beside it' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Clear file' })).toBeVisible();
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+});

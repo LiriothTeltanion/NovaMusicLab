@@ -28,4 +28,5 @@ export interface ListeningDone {
 export type ListeningResponse =
   | { type: 'progress'; work: ListeningWork; share: number }
   | ListeningDone
-  | { type: 'failed'; failure: ListeningFailure; seconds: number | null };
+  /** `seconds` is the length of the file and `limitSeconds` the longest one like it that fits, when that is the problem. */
+  | { type: 'failed'; failure: ListeningFailure; seconds: number | null; limitSeconds: number | null };

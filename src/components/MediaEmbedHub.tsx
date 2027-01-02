@@ -146,6 +146,7 @@ export default function MediaEmbedHub({ profile }: MediaEmbedHubProps) {
   const [provider, setProvider] = useState<MediaProvider>(profile.spotify.embedUrl ? 'spotify' : 'youtube');
   const copy = COPY[lang];
   const active = provider === 'spotify' ? profile.spotify : profile.youtube;
+  const localMediaOnly = document.documentElement.dataset.mediaPolicy === 'local';
   const accent = providerColor(provider);
   const hasAnyVerified = profile.spotify.verified || profile.youtube.verified;
 
@@ -269,11 +270,11 @@ export default function MediaEmbedHub({ profile }: MediaEmbedHubProps) {
                 })}
               </div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">
-                {active.embedUrl ? copy.verifiedEmbed : copy.legalFallback}
+                {active.embedUrl && !localMediaOnly ? copy.verifiedEmbed : copy.legalFallback}
               </span>
             </div>
 
-            {active.embedUrl ? (
+            {active.embedUrl && !localMediaOnly ? (
               <div className="relative bg-[#050812] p-2">
                 <div className="absolute start-4 top-4 z-10 rounded-full px-2.5 py-1 text-[10px] font-mono font-black uppercase tracking-widest"
                   style={{ color: accent, backgroundColor: '#030712cc', border: `1px solid ${accent}40` }}>

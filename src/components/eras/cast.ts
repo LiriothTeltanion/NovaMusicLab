@@ -1,9 +1,10 @@
+import { findTrackOwner } from '../records/trackOwner';
 import type { EraSource, EraYear } from './eraYears';
 
 /** One dated or counted reason why an artist belongs to a year. */
 export type CastProof =
   | { kind: 'lead' }
-  /** The year's top song carries no artist in the archive; the name comes from an exact, unambiguous title match. */
+  /** The year's top song carries no artist in the archive; `findTrackOwner` says who it belongs to. */
   | { kind: 'song'; title: string }
   | { kind: 'repeat'; title: string; count: number; date: string }
   | { kind: 'marathon'; minutes: number; songs: number; date: string }
@@ -20,15 +21,9 @@ export interface CastMember {
 const keyOf = (value: string) => value.normalize('NFC').trim().toLowerCase();
 
 /** Artist of a year's top song, only when the archive leaves no doubt. */
-export function artistOfTopSong(data: EraSource, year: EraYear): string | null {
-  const title = keyOf(year.era.top_track ?? '');
-  if (!title) return null;
-  const names = new Map<string, string>();
-  for (const row of data.top_tracks ?? []) if (keyOf(row.title) === title) names.set(keyOf(row.artist), row.artist);
-  for (const row of data.obsessions ?? []) if (keyOf(row.track) === title) names.set(keyOf(row.artist), row.artist);
-  const lead = keyOf(year.era.top_artist ?? '');
-  if (names.has(lead)) return names.get(lead) ?? null;
-  return names.size === 1 ? [...names.values()][0] : null;
+export function singerOf(data: EraSource, year: EraYear): string | null {
+  const archive = { top_tracks: data.top_tracks ?? [], obsessions: data.obsessions ?? [] };
+  return findTrackOwner(archive, year.era.top_track ?? '')?.artist ?? null;
 }
 
 /**
@@ -50,7 +45,7 @@ export function castOf(data: EraSource, year: EraYear, limit = 3, hasPortrait: (
   };
 
   add(year.era.top_artist, 1000, { kind: 'lead' });
-  const singer = artistOfTopSong(data, year);
+  const singer = singerOf(data, year);
   if (singer) add(singer, 500, { kind: 'song', title: year.era.top_track });
   const inYear = (day: string) => Number(day.slice(0, 4)) === year.year;
   for (const row of data.obsessions ?? []) {

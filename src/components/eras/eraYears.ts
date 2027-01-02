@@ -28,7 +28,7 @@ export interface EraYear {
   activeMonths: number;
   /** 0 to 11, or null without monthly data. */
   peakMonth: number | null;
-  /** ISO day of the first or last record when it falls inside this year. */
+  /** ISO day of the first or last record when it cuts this year short, even by a few days. */
   startsOn: string | null;
   endsOn: string | null;
   /** The record opens after January or closes before December. */
@@ -77,8 +77,8 @@ export function buildEraYears(data: EraSource): EraYear[] {
   const years: EraYear[] = [];
   for (const era of eras) {
     const row = table.get(era.year);
-    const startsOn = span && yearOf(span.from) === era.year ? span.from : null;
-    const endsOn = span && yearOf(span.through) === era.year ? span.through : null;
+    const startsOn = span && yearOf(span.from) === era.year && !span.from.endsWith('-01-01') ? span.from : null;
+    const endsOn = span && yearOf(span.through) === era.year && !span.through.endsWith('-12-31') ? span.through : null;
     const first = startsOn ? monthOf(startsOn) : 0;
     const last = endsOn ? monthOf(endsOn) : 11;
     const months = Array.from({ length: 12 }, (_, month) => (row && month >= first && month <= last ? row[month] : null));
