@@ -124,6 +124,7 @@ export default function MuseumPoster({ data, isPersonalArchive = false }: Museum
       <div className="mx-auto w-full max-w-[440px]">
         <div
           ref={posterRef}
+          data-fixed-type=""
           className="nova-on-dark relative aspect-[3/4] overflow-hidden rounded-3xl border border-white/15"
           style={{ backgroundColor: '#04070e' }}
         >
@@ -183,7 +184,7 @@ export default function MuseumPoster({ data, isPersonalArchive = false }: Museum
                   <div className="mt-1.5 space-y-1">
                     {topMoods.map(item => (
                       <div key={item.mood.key} className="flex items-center gap-2">
-                        <span className="w-16 truncate text-[9px] font-mono font-bold" style={{ color: item.mood.color }}>
+                        <span className="w-14 truncate text-[9px] font-mono font-bold" style={{ color: item.mood.color }}>
                           {item.mood.shortLabel[lang]}
                         </span>
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">

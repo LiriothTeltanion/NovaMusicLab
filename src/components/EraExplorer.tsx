@@ -288,12 +288,12 @@ function SignalBar({
   const reduceMotion = useReducedMotion();
   return (
     <div className="min-w-0 rounded-xl border border-white/10 bg-black/20 p-2.5 backdrop-blur-sm sm:rounded-2xl sm:p-3.5">
-      <div className="mb-2 flex min-h-10 flex-col items-start justify-between gap-1 sm:min-h-0 sm:flex-row sm:items-center sm:gap-3">
-        <span className="flex min-w-0 items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.1em] text-gray-300 sm:gap-2 sm:text-[10px] sm:tracking-[0.14em]">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-gray-300 sm:tracking-[0.14em]">
           {icon}
-          <span className="line-clamp-2 sm:truncate">{label}</span>
+          <span className="sm:truncate">{label}</span>
         </span>
-        <span className="font-mono text-base font-black leading-none text-white sm:text-sm">{value}</span>
+        <span className="font-mono text-sm font-black leading-none text-white">{value}</span>
       </div>
       <div
         role="progressbar"
@@ -795,7 +795,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
                 </div>
               </div>
 
-              <div className="order-3 grid grid-cols-3 gap-2 sm:gap-3 lg:order-none">
+              <div className="order-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3 lg:order-none">
                 <SignalBar label={copy.pulse} value={identity.energy} color={identity.palette.primary} icon={<Gauge className="h-3.5 w-3.5 shrink-0" />} />
                 <SignalBar label={copy.exploration} value={identity.exploration} color={identity.palette.secondary} icon={<Compass className="h-3.5 w-3.5 shrink-0" />} />
                 <SignalBar label={copy.intensity} value={identity.intensity} color={identity.palette.accent} icon={<Waves className="h-3.5 w-3.5 shrink-0" />} />
