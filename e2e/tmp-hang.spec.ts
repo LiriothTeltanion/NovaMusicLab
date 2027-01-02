@@ -1,38 +1,33 @@
 import { expect, test } from '@playwright/test';
 import { measureLayout } from './support/layout';
-import { openScreen, prepareVisit, stayOffline, wakeWholePage } from './support/museum';
+import { openScreen, prepareVisit, stayOffline } from './support/museum';
 
 // Temporary: finds out what the page is doing when it stops answering.
-const SCREEN = (process.env.HANG_SCREEN ?? 'quality') as 'quality';
-const LANG = (process.env.HANG_LANG ?? 'he') as 'he';
+const SCREEN = 'quality';
+const [LANG, THEME, HIDE] = (process.env.HANG ?? 'he:daylight').split(':') as ['he', string, string | undefined];
 for (let round = 0; round < 24; round += 1) {
-  test(`round ${round}`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile-chromium');
+  test(`round ${round}`, async ({ page }) => {
     test.setTimeout(70_000);
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Debugger.enable');
-    const scripts = new Map<string, string>();
-    cdp.on('Debugger.scriptParsed', ({ scriptId, url }) => scripts.set(scriptId, url.split('/').pop() ?? ''));
     await stayOffline(page);
-    await prepareVisit(page, { lang: LANG, depth: 'deep-dive', theme: LANG === 'he' ? 'daylight' : undefined });
+    await prepareVisit(page, { lang: LANG, depth: 'deep-dive', theme: THEME || undefined });
     await openScreen(page, SCREEN);
+    if (HIDE) await page.addStyleTag({ content: HIDE });
+    let last = '';
+    page.on('console', message => { if (message.text().startsWith('AT ')) last = message.text(); });
     const started = Date.now();
-    const done = wakeWholePage(page).then(() => true, () => false);
-    const finished = await Promise.race([done, new Promise<boolean>(resolve => setTimeout(() => resolve(false), 20_000))]);
+    const done = page.evaluate(async () => {
+      for (let top = 0; top < document.documentElement.scrollHeight && top < 40_000; top += 675) {
+        const near = [...document.querySelectorAll('[data-testid="museum-room-main"] section, [data-testid="museum-room-main"] table, [data-testid="museum-room-main"] h2, [data-testid="museum-room-main"] h3')]
+          .filter(item => { const box = item.getBoundingClientRect(); return box.bottom > 0 && box.top < window.innerHeight; }).map(item => `${item.tagName}:${(item.textContent ?? '').slice(0, 24)}`).slice(-4).join(' / ');
+        console.log(`AT ${top} of ${document.documentElement.scrollHeight} ${near}`);
+        window.scrollTo({ top, behavior: 'instant' });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+    }).then(() => true, () => false);
+    const finished = await Promise.race([done, new Promise<boolean>(resolve => setTimeout(() => resolve(false), 12_000))]);
     process.stdout.write(`\nHANG | ${round} | ${finished ? 'fine' : 'STUCK'} | ${Date.now() - started} ms`);
     if (finished) { await measureLayout(page); return; }
-    for (let sample = 0; sample < 4; sample += 1) {
-      const paused = new Promise<string>(resolve => {
-        cdp.once('Debugger.paused', ({ callFrames }) => resolve(callFrames.slice(0, 12).map(frame =>
-          `${frame.functionName || '(anonymous)'}@${scripts.get(frame.location.scriptId) ?? ''}:${frame.location.lineNumber + 1}:${frame.location.columnNumber ?? 0}`).join(' < ')));
-      });
-      void cdp.send('Debugger.pause').catch(() => undefined);
-      const stack = await Promise.race([paused, new Promise<string>(resolve => setTimeout(() => resolve('no answer: not in a script'), 5_000))]);
-      process.stdout.write(`\nHANG | ${round} | sample ${sample} | ${stack}`);
-      await Promise.race([cdp.send('Debugger.resume').catch(() => undefined), new Promise(resolve => setTimeout(resolve, 1_500))]);
-    }
-    const where = await Promise.race([page.evaluate(() => `${window.scrollY} of ${document.documentElement.scrollHeight}, ${document.visibilityState}`), new Promise<string>(resolve => setTimeout(() => resolve('no answer'), 4_000))]);
-    process.stdout.write(`\nHANG | ${round} | at ${where}`);
+    process.stdout.write(`\nHANG | ${round} | last ${last}`);
     expect(finished).toBe(true);
   });
 }

@@ -19,8 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: switch-phone, tests: 'e2e/tmp-switch.spec.ts --project=mobile-chromium' }
-          - { name: switch-computer, tests: 'e2e/tmp-switch.spec.ts --project=desktop-chromium' }
+          - { name: journey, tests: 'e2e/tmp-switch.spec.ts --project=mobile-chromium' }
+          - { name: freeze-he-light, hang: 'he:daylight', tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: freeze-he-dark, hang: 'he:', tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: freeze-en-light, hang: 'en:daylight', tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: freeze-en-dark, hang: 'en:', tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
+          - { name: freeze-he-computer, hang: 'he:daylight', tests: 'e2e/tmp-hang.spec.ts --project=desktop-chromium' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -53,6 +57,7 @@ jobs:
           NML_E2E_STRICT: ${{ matrix.strict }}
           NML_E2E_TIER: ${{ matrix.tier }}
           NML_E2E_INVENTORY: ${{ matrix.inventory }}
+          HANG: ${{ matrix.hang }}
           TESTS: ${{ matrix.tests }}
         # shellcheck disable=SC2086
         run: eval "npx playwright test $TESTS --reporter=list --trace=off --retries=0"
