@@ -1,0 +1,425 @@
+/* On This Day: a desk calendar on steel rings, and what each leaf kept. */
+
+/* ── Desk: the leaf and the record of the date ───────────────────────────── */
+.otd-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: clamp(0.9rem, 2.4cqi, 2rem);
+  align-items: start;
+}
+
+.otd-leaf {
+  position: relative;
+  margin-block-start: 1.1rem;
+  perspective: 1100px;
+  container-type: inline-size;
+}
+
+.otd-leaf__heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.otd-leaf__face {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  aspect-ratio: 4 / 5;
+  padding: 15% 6% 8%;
+  border-radius: 0.35rem 0.35rem 0.6rem 0.6rem;
+  background: linear-gradient(180deg, #f4f8fd, #d9e4f1);
+  /* Edges of the leaves that are still under this one. */
+  box-shadow:
+    0 4px 0 -1px #b8c7da,
+    0 8px 0 -2px #93a6bf,
+    0 34px 50px -30px rgb(0 0 0 / 0.9);
+  color: #0a1a33;
+  text-align: center;
+  transform-origin: 50% 0;
+}
+
+.otd-leaf__month {
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 11cqi, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.otd-leaf__day {
+  align-self: center;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 58cqi;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+}
+
+.otd-leaf__weekday {
+  color: #33475f;
+  font-size: clamp(0.75rem, 7.5cqi, 1.125rem);
+  line-height: 1.15;
+}
+
+.otd-leaf__face--before {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+/* Forward: the old leaf lifts over the rings. Back: the earlier one falls on top. */
+.otd-leaf[data-turn='forward'] .otd-leaf__face--before {
+  animation: otd-leaf-over 620ms var(--motion-ease) both;
+}
+
+.otd-leaf[data-turn='back'] .otd-leaf__face--before { z-index: -1; visibility: hidden; }
+
+.otd-leaf[data-turn='back'] .otd-leaf__face--now {
+  animation: otd-leaf-over 620ms var(--motion-ease) reverse both;
+}
+
+@keyframes otd-leaf-over {
+  to { transform: rotateX(112deg); }
+}
+
+.otd-leaf__rings {
+  position: absolute;
+  inset-block-start: -0.95rem;
+  inset-inline: 24%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.otd-leaf__rings > span {
+  inline-size: clamp(0.55rem, 5cqi, 0.9rem);
+  block-size: clamp(2rem, 17cqi, 3rem);
+  border-radius: 999px;
+  box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.7);
+}
+
+.otd-memory {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.otd-memory .tm-cover { filter: drop-shadow(0 26px 28px rgb(0 0 0 / 0.45)); }
+
+.otd-memory figcaption {
+  color: var(--type-ink-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ── Transport keys ──────────────────────────────────────────────────────── */
+.otd-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border-radius: 0.8rem;
+  background: var(--studio-well);
+}
+
+.otd-key {
+  display: inline-grid;
+  min-inline-size: 3.25rem;
+  min-block-size: 3rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: #0a1220;
+  font-weight: 700;
+  transition: translate var(--motion-feedback) var(--motion-ease);
+}
+
+.otd-key--today { padding-inline: 1.4rem; }
+.otd-key:active:not(:disabled) { translate: 0 2px; }
+
+.otd-key:disabled {
+  background: color-mix(in srgb, var(--studio-steel) 20%, transparent);
+  color: var(--type-ink-muted);
+  cursor: default;
+}
+
+/* ── One date through the years ──────────────────────────────────────────── */
+.otd-title {
+  color: var(--type-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.otd-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  color: var(--type-ink-strong);
+  font-weight: 600;
+}
+
+.otd-total span {
+  color: var(--type-ink-muted);
+  font-weight: 400;
+}
+
+.otd-years {
+  display: grid;
+  gap: 0.9rem;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.otd-years > li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'leader year plays'
+    'leader bar bar';
+  gap: 0.35rem 0.9rem;
+  align-items: center;
+}
+
+.otd-years__bar {
+  grid-area: bar;
+  display: block;
+  block-size: 0.85rem;
+  border-radius: 0.2rem;
+  background: var(--studio-well);
+}
+
+.otd-years__bar > span {
+  display: block;
+  inline-size: calc(var(--otd-share) * 100%);
+  block-size: 100%;
+  border-radius: 0.2rem;
+  background: linear-gradient(90deg, #587497, #86a3c6);
+  transform-origin: left;
+  animation: otd-grow-inline 640ms var(--motion-ease) both;
+  animation-delay: calc(var(--otd-order) * 36ms);
+}
+
+[dir='rtl'] .otd-years__bar > span { transform-origin: right; }
+
+li[data-loudest] .otd-years__bar > span { background: var(--studio-lead); }
+
+@keyframes otd-grow-inline { from { transform: scaleX(0); } }
+@keyframes otd-grow-block { from { transform: scaleY(0); } }
+
+.otd-years__plays {
+  grid-area: plays;
+  color: var(--type-ink-muted);
+}
+
+.otd-years__count {
+  color: var(--type-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.otd-years__year {
+  grid-area: year;
+  color: var(--type-ink-strong);
+  font-weight: 700;
+}
+
+.otd-years__year small {
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.otd-years__leader {
+  grid-area: leader;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@container nova-room (min-width: 56rem) {
+  .otd-years {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    gap: clamp(0.5rem, 1.1cqi, 1rem);
+    align-items: start;
+  }
+
+  .otd-years > li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 15rem auto auto;
+    grid-template-areas: 'bar' 'year' 'leader';
+  }
+
+  .otd-years__bar,
+  .otd-years__plays { grid-area: bar; }
+
+  .otd-years__bar {
+    display: grid;
+    block-size: 100%;
+    align-items: end;
+  }
+
+  .otd-years__bar > span {
+    inline-size: 100%;
+    block-size: calc(var(--otd-share) * 82%);
+    background: linear-gradient(0deg, #4a6488, #86a3c6);
+    transform-origin: bottom;
+    animation-name: otd-grow-block;
+  }
+
+  /* The figure stands on top of its column. */
+  .otd-years__plays {
+    align-self: end;
+    justify-self: center;
+    padding-block-end: calc(var(--otd-share) * 12.3rem + 0.3rem);
+    text-align: center;
+  }
+
+  .otd-years__year {
+    display: grid;
+    justify-items: center;
+  }
+}
+
+/* ── What the date kept, and its neighbours ──────────────────────────────── */
+.otd-kept,
+.otd-first,
+.otd-nearest ul {
+  display: grid;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.otd-kept {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.75rem;
+}
+
+.otd-kept li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  align-items: center;
+  color: var(--type-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.otd-kept li > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.otd-nearest,
+.otd-upcoming {
+  display: grid;
+  gap: 1rem;
+  inline-size: 100%;
+  margin-block-start: 1rem;
+}
+
+.otd-nearest ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.otd-nearest__card {
+  display: grid;
+  gap: 0.2rem;
+  inline-size: 100%;
+  color: var(--type-ink-muted);
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.otd-nearest__card .tm-cover {
+  margin-block-end: 0.5rem;
+  transition: translate var(--motion-navigation) var(--motion-ease);
+}
+
+.otd-nearest__card:hover .tm-cover { translate: 0 -4px; }
+
+.otd-nearest__date {
+  color: var(--type-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.otd-nearest__song {
+  margin-block-start: 0.35rem;
+  color: var(--type-ink-strong);
+  unicode-bidi: plaintext;
+}
+
+@container nova-room (min-width: 44rem) {
+  .otd-nearest ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container nova-room (min-width: 64rem) {
+  .otd-nearest ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ── First listens ───────────────────────────────────────────────────────── */
+.otd-first {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.otd-first__card {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  color: var(--type-ink-muted);
+  text-align: start;
+}
+
+.otd-first__facts {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── How sure the archive is ─────────────────────────────────────────────── */
+.otd-evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.otd-evidence > span {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: var(--studio-steel);
+}
+
+.otd-evidence[data-evidence='observed'] > span { background: var(--studio-lead); }
+
+.otd-evidence[data-evidence='unavailable'] > span {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--studio-steel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otd-leaf__face--before { display: none; }
+  .otd .otd-leaf__face--now,
+  .otd .otd-years__bar > span { animation: none; }
+  .otd-nearest__card .tm-cover { transition: none; }
+}
+
+[data-motion='static'] .otd-leaf__face--before { display: none; }
+
+[data-motion='static'] .otd .otd-leaf__face--now,
+[data-motion='static'] .otd .otd-years__bar > span { animation: none; }
