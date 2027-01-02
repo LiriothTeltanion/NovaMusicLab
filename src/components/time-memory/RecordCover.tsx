@@ -14,6 +14,8 @@ interface RecordCoverProps {
   className?: string;
   /** Hides the picture from assistive tech when the text beside it says the same. */
   decorative?: boolean;
+  /** Picture that came with the data, used instead of the museum's own. */
+  src?: string;
 }
 
 /** Both artwork maps answer before a cover is declared missing. */
@@ -30,11 +32,14 @@ export default function RecordCover({
   size,
   className = '',
   decorative = false,
+  src,
 }: RecordCoverProps) {
   ensureArtMaps('album');
   ensureArtMaps('track');
   const version = useSyncExternalStore(subscribeArtMaps, artMapsVersion, artMapsVersion);
-  const missing = version >= ALL_MAPS_LOADED && !lookupArt(kind, trackKey(artist, title));
+  const missing = !src
+    && version >= ALL_MAPS_LOADED
+    && !lookupArt(kind, trackKey(artist, title));
 
   return (
     <span
@@ -51,7 +56,7 @@ export default function RecordCover({
           <span aria-hidden="true">{title}</span>
         </span>
       ) : (
-        <CoverArt artist={artist} title={title} kind={kind} size={size} />
+        <CoverArt artist={artist} title={title} kind={kind} size={size} overrideSrc={src || undefined} />
       )}
     </span>
   );
