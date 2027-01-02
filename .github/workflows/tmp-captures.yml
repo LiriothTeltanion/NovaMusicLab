@@ -1,0 +1,45 @@
+# Temporary: measures and photographs the six rooms of this branch. Removed before hand-over.
+name: Temporary room captures
+
+on:
+  push:
+    branches: [feat/rooms-evidence-and-sources-gp4dk3]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tmp-room-captures
+  cancel-in-progress: true
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Measure and photograph the rooms
+        if: always()
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4180 --strictPort > /tmp/preview.log 2>&1 &
+          for i in {1..40}; do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
+          node tmp-captures/capture.mjs; code=$?
+          kill %1; exit $code
+      - name: Run the browser checks with readable failures
+        if: always()
+        run: npx playwright test --reporter=github
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-captures
+          path: tmp-captures/out
+          retention-days: 1
