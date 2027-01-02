@@ -23,9 +23,9 @@ function measure() {
     const style = getComputedStyle(node);
     if (!box.width || !box.height || style.visibility === 'hidden' || node.closest('.sr-only, [aria-hidden="true"]')) continue;
     const size = parseFloat(style.fontSize);
-    if (size < 12) { small.set(size, (small.get(size) ?? 0) + 1); if (samples.length < 4) samples.push(`small ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
-    if (box.left < -1 || box.right > width + 1) { outside += 1; if (samples.length < 4) samples.push(`out ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
-    if (style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) { clipped += 1; if (samples.length < 4) samples.push(`cut ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
+    if (size < 12) { small.set(size, (small.get(size) ?? 0) + 1); if (samples.length < 2) samples.push(`small ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
+    if (box.left < -1 || box.right > width + 1) { outside += 1; if (samples.length < 5) samples.push(`out ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
+    if (style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) { clipped += 1; if (samples.length < 5) samples.push(`cut ${node.className} ${node.textContent.trim().slice(0, 30)}`); }
   }
   const stage = document.querySelector('[data-testid="neopolis-stage"]');
   const heading = root.querySelector('h3')?.getBoundingClientRect();
