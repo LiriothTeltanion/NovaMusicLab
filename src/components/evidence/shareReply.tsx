@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
-import { AlertCircle, CheckCircle2, Copy, Send, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Send, ShieldCheck } from 'lucide-react';
 import type { Lang } from '../../utils/i18n';
+import { CopyMark } from './marks';
 import { noteText, shareWords, type SharePerspective, type ShareStatus } from './shareCopy';
 import { buildWhatsAppUrl } from './shareLinks';
 import './evidence.css';
@@ -95,7 +96,7 @@ export default function ShareReply({ lang, title, shareUrl, status, onCopy }: Sh
             aria-describedby={note ? undefined : `${id}-locked`}
             onClick={() => onCopy(text)}
           >
-            <Copy aria-hidden="true" />
+            <CopyMark aria-hidden="true" />
             {words.copyFeedback}
           </button>
           {note ? (

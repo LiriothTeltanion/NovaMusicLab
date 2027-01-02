@@ -56,24 +56,26 @@ function QualityRecord({ checks, cover, focus, pointed, description }: QualityRe
         ))}
       </svg>
 
-      <span className="qual-record__window">
-        <svg className="qual-record__arcs" viewBox={viewBox} aria-hidden="true">
-          {checks.map((check, index) => (check.ratio > 0 ? (
-            <circle
-              key={check.id}
-              className="qual-record__arc"
-              data-check={check.id}
-              data-focus={check.id === focus}
-              data-dim={pointed !== null && pointed !== check.id}
-              cx={CENTER}
-              cy={CENTER}
-              r={radii[index]}
-              pathLength={100}
-              strokeDasharray={`${check.ratio * 100} 100`}
-              transform={`rotate(-90 ${CENTER} ${CENTER})`}
-            />
-          ) : null))}
-        </svg>
+      <span className="qual-record__light">
+        <span className="qual-record__window">
+          <svg className="qual-record__arcs" viewBox={viewBox} aria-hidden="true">
+            {checks.map((check, index) => (check.ratio > 0 ? (
+              <circle
+                key={check.id}
+                className="qual-record__arc"
+                data-check={check.id}
+                data-focus={check.id === focus}
+                data-dim={pointed !== null && pointed !== check.id}
+                cx={CENTER}
+                cy={CENTER}
+                r={radii[index]}
+                pathLength={100}
+                strokeDasharray={`${check.ratio * 100} 100`}
+                transform={`rotate(-90 ${CENTER} ${CENTER})`}
+              />
+            ) : null))}
+          </svg>
+        </span>
       </span>
 
       <span className="qual-record__shade"><span className="qual-record__lamp" /></span>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, GitMerge, Minus } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { MusicDnaData } from '../types';
 import {
   deriveSourceSummary,
@@ -18,6 +18,7 @@ import { localeFor, pickLanguage } from '../utils/i18n';
 import TwoDecksFigure from './evidence/TwoDecksFigure';
 import { artistHeadline, isolate, readArtistStory } from './evidence/stories';
 import { ArtistPhoto, LevelBar, LinerNotes, useOpenArtist } from './evidence/kit';
+import { JoinMark, NoneMark } from './evidence/marks';
 import { readTwoDecks } from './evidence/twoDecks';
 import { useArrival } from './evidence/useArrival';
 import { StudioNumber, StudioRoom, StudioSleeve, StudioSpread } from './studio';
@@ -469,7 +470,7 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
       <ul className="ev-pair__list">
         {side.facts.map(([has, label]) => (
           <li key={label} data-has={has}>
-            {has ? <Check aria-hidden="true" /> : <Minus aria-hidden="true" />}
+            {has ? <Check aria-hidden="true" /> : <NoneMark aria-hidden="true" />}
             <span>{label}</span>
           </li>
         ))}
@@ -656,7 +657,7 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
           <div className="ev-pair__side">
             <StudioNumber
               value={matchRate / 100}
-              format={{ style: 'percent', maximumFractionDigits: 0 }}
+              format={{ style: 'percent', maximumFractionDigits: 2 }}
               label={spoken.match}
               unavailable="—"
             />
@@ -738,7 +739,7 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
               </table>
             </div>
             <p className="ev-note flex items-start gap-2">
-              <GitMerge className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <JoinMark className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {pickLanguage(lang, {
                 en: 'This is a parser/format guide, not a field-presence receipt or a platform quality ranking.',
                 es: 'Es una guía del parser y del formato, no un recibo de campos presentes ni un ranking de calidad entre plataformas.',

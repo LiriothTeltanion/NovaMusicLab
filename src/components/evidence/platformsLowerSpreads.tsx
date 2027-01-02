@@ -1,8 +1,10 @@
-import { Check, CornerDownRight, EqualApproximately, Minus, type LucideIcon } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
+import { Check } from 'lucide-react';
 import { ChartCanvas } from '../chartKit';
 import type { TopAlbum } from '../../types';
 import { CoverTile, LevelBar } from './kit';
 import type { ShelfStyle } from './platformsShelf';
+import { AboutMark, FollowsMark, NoneMark } from './marks';
 import { useArrival } from './useArrival';
 import './platforms.css';
 
@@ -95,11 +97,11 @@ export function PlatformsDesk({ lines }: { lines: readonly DeskLine[] }) {
 
 export type ConfidenceKind = 'exact' | 'estimated' | 'inferred' | 'unavailable';
 
-const STATE_ICONS: Record<ConfidenceKind, LucideIcon> = {
+const STATE_ICONS: Record<ConfidenceKind, ComponentType<SVGProps<SVGSVGElement>>> = {
   exact: Check,
-  estimated: EqualApproximately,
-  inferred: CornerDownRight,
-  unavailable: Minus,
+  estimated: AboutMark,
+  inferred: FollowsMark,
+  unavailable: NoneMark,
 };
 
 export interface TrustRow {

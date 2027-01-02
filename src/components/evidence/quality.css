@@ -188,6 +188,15 @@
   opacity: 0.26;
 }
 
+/* Cuts the light at the record. Without it the wider window below would make a
+ * phone scroll sideways. */
+.qual-record__light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* A quarter wider than the record, so its soft edge ends outside of it. */
 .qual-record__window {
   position: absolute;

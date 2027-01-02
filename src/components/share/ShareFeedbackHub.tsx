@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, ChevronDown, Copy, MessageCircle, Share2 } from 'lucide-react';
+import { AlertCircle, ChevronDown, Share2 } from 'lucide-react';
 import shareTotals from '../../data/share_metrics.json';
 import { directionFor } from '../../utils/i18n';
 import { localizeCountryName, localizeGenreName } from '../../utils/localizedDatasetText';
@@ -7,6 +7,7 @@ import ArtistAvatar from '../ArtistAvatar';
 import { useArtistFacts } from '../evidence/artistFacts';
 import type { ShareCard } from '../evidence/shareCard';
 import { artistLine, shareWords, sleeveNote, type ShareStatus } from '../evidence/shareCopy';
+import { CopyMark, MessageMark } from '../evidence/marks';
 import { buildWhatsAppUrl, copyText, normalizeShareUrl } from '../evidence/shareLinks';
 import ShareReply, { ShareState } from '../evidence/shareReply';
 import ShareSleeve from '../evidence/shareSleeve';
@@ -163,7 +164,7 @@ export default function ShareFeedbackHub({
                   rel="noopener noreferrer"
                   className={canShare ? 'ev-button' : 'ev-button ev-button--lead'}
                 >
-                  <MessageCircle aria-hidden="true" />
+                  <MessageMark aria-hidden="true" />
                   {words.whatsapp}
                 </a>
                 <button
@@ -171,7 +172,7 @@ export default function ShareFeedbackHub({
                   className="ev-button"
                   onClick={() => { void copy(validShareUrl, { spot: 'invitation', status: 'copied-link' }); }}
                 >
-                  <Copy aria-hidden="true" />
+                  <CopyMark aria-hidden="true" />
                   {words.copyLink}
                 </button>
               </div>
