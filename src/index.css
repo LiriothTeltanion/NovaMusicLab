@@ -979,7 +979,7 @@ bdi {
     letter-spacing: 0.06em;
   }
 
-  .truncate:is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], :has(> [class~='text-[10px]'])):not([data-fixed-type] *) {
+  .truncate:is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]'], :has(> [class~='text-[10px]'])):not([data-fixed-type] *) {
     overflow: visible;
     white-space: normal;
     overflow-wrap: anywhere;
