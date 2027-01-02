@@ -1,0 +1,458 @@
+/* Who is listening: the shared materials of five rooms.
+ *
+ * Every colour comes from the active theme, so the fourteen palettes and both
+ * modes keep working. Only the record itself has fixed colours, because vinyl
+ * is black in any light. The --studio-* names are the shared look-sheet tokens;
+ * when that sheet is present its values win over the fallbacks here. */
+.lst {
+  --lst-lead: var(--studio-lead, var(--c1));
+  --lst-ink: var(--type-ink-strong);
+  --lst-ink-soft: var(--type-ink-muted);
+  --lst-line: color-mix(in srgb, var(--fg) 15%, transparent);
+  --lst-steel: color-mix(in srgb, var(--studio-steel, #93a4ba) 72%, var(--bg));
+  --lst-steel-dim: color-mix(in srgb, var(--studio-steel, #93a4ba) 30%, var(--bg));
+  --lst-vinyl: var(--studio-vinyl, #0a0e17);
+  --lst-groove: var(--studio-vinyl-ridge, #222c3d);
+  --lst-dir: 1;
+  --lst-gap: clamp(1.25rem, 2.6cqi, 2.5rem);
+  min-width: 0;
+  color: var(--lst-ink);
+}
+
+[dir='rtl'] .lst {
+  --lst-dir: -1;
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────── */
+/* The kit sets the headline; the opening one of a room may go a size up. */
+.studio-headline.lst-headline {
+  max-width: 24ch;
+  overflow-wrap: break-word;
+}
+
+.studio-headline.lst-headline--lead {
+  max-width: 17ch;
+  font-size: clamp(2.1rem, 1.1rem + 4.2cqi, 4.75rem);
+  line-height: 1;
+}
+
+/* A name inside a list or a caption, smaller than the kit's feature size. */
+.lst-name {
+  font-family: var(--font-feature, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.lst-number {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(3.25rem, 1.5rem + 8.6cqi, 8.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.88;
+  letter-spacing: -0.065em;
+}
+
+[dir='rtl'] .lst :is(.studio-headline, .lst-name) {
+  letter-spacing: -0.01em;
+  line-height: 1.14;
+}
+
+.lst-small {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--lst-ink-soft);
+}
+
+/* A chapter name set into its own first line, the way a magazine runs a
+ * heading into the paragraph, so the computed sentence above stays alone. */
+.lst-runin {
+  display: inline;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  color: var(--lst-ink);
+}
+
+.lst-runin::after {
+  content: '. ';
+}
+
+.lst-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lst-line);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--motion-feedback) ease;
+}
+
+.lst-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.lst :is(a, button, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--lst-lead);
+  outline-offset: 4px;
+}
+
+/* ── Spreads ──────────────────────────────────────────────────────────── */
+.lst-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lst-gap);
+  min-width: 0;
+}
+
+@container nova-room (min-width: 56rem) {
+  .lst-spread {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lst-span-4 { grid-column: span 4; }
+  .lst-span-5 { grid-column: span 5; }
+  .lst-span-6 { grid-column: span 6; }
+  .lst-span-7 { grid-column: span 7; }
+  .lst-span-8 { grid-column: span 8; }
+  .lst-span-12 { grid-column: 1 / -1; }
+}
+
+/* The first spread of a room. On a phone the picture comes before the facts. */
+.lst-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'picture' 'facts';
+  gap: clamp(1.75rem, 4cqi, 3rem);
+  min-width: 0;
+}
+
+.lst-front__copy { grid-area: copy; display: grid; gap: 1.1rem; align-content: start; }
+.lst-front__picture { grid-area: picture; }
+.lst-front__facts { grid-area: facts; display: grid; gap: 1.75rem; align-content: start; justify-items: start; }
+.lst-front__facts > :is(.lst-facts, dl) { width: 100%; }
+
+@container nova-room (min-width: 56rem) {
+  .lst-front {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'copy picture' 'facts picture';
+    grid-template-rows: auto 1fr auto;
+    column-gap: clamp(2rem, 5cqi, 4.5rem);
+  }
+}
+
+.lst-spread__head {
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* ── Records ──────────────────────────────────────────────────────────── */
+.lst-sleeve {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  container: lst-sleeve / inline-size;
+}
+
+.lst-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: clamp(2px, 1.4cqi, 6px);
+  background:
+    linear-gradient(155deg, hsl(var(--lst-hue, 205) 62% 40%), hsl(calc(var(--lst-hue, 205) + 16) 70% 17%));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.22) inset,
+    0 0 0 1px rgb(3 8 18 / 0.35),
+    0 0.9cqi 2.6cqi rgb(2 6 14 / 0.4);
+}
+
+.lst-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 420ms var(--motion-ease);
+}
+
+.lst-cover img[data-loaded='true'] {
+  opacity: 1;
+}
+
+/* No artwork on file: the sleeve is set in type instead of a grey box. */
+.lst-cover__type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7cqi;
+  color: #f4f9ff;
+  text-align: start;
+}
+
+.lst-cover__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(0.8rem, 13cqi, 3.2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.lst-cover__artist {
+  overflow: hidden;
+  font-size: clamp(0.75rem, 6cqi, 1.15rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.86;
+}
+
+@container lst-sleeve (max-width: 6.5rem) {
+  .lst-cover__artist { display: none; }
+  .lst-cover__title {
+    font-size: max(0.75rem, 17cqi);
+    -webkit-line-clamp: 3;
+  }
+}
+
+.lst-disc {
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg) 0 1.5%, transparent 1.9%),
+    radial-gradient(circle, hsl(var(--lst-hue, 205) 58% 46%) 0 16.5%, rgb(0 0 0 / 0.5) 17%, transparent 17.6%),
+    conic-gradient(from 205deg, transparent 0 6%, rgb(196 228 255 / 0.2) 13%, transparent 21% 55%, rgb(196 228 255 / 0.15) 63%, transparent 72%),
+    repeating-radial-gradient(circle, var(--lst-groove) 0 0.5px, var(--lst-vinyl) 1.1px 2.6px);
+  box-shadow: 0 1.2cqi 3.4cqi rgb(2 6 14 / 0.5);
+  transform: translateX(0);
+  transition: transform 720ms var(--motion-ease);
+}
+
+.lst-sleeve[data-disc='peek'] .lst-disc {
+  transform: translateX(calc(var(--lst-dir) * 13%));
+}
+
+.lst-sleeve[data-disc='out'] .lst-disc {
+  transform: translateX(calc(var(--lst-dir) * 52%));
+}
+
+.lst-disc__gauge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.lst-disc__gauge circle {
+  fill: none;
+  stroke-width: 1.7;
+}
+
+.lst-disc__track {
+  stroke: rgb(196 228 255 / 0.14);
+}
+
+.lst-disc__share {
+  stroke: var(--lst-lead);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1100ms var(--motion-ease) 260ms;
+}
+
+[data-seen='true'] .lst-disc__share {
+  stroke-dashoffset: calc(1 - var(--lst-share, 0));
+}
+
+[data-mode='light'] .lst-disc__share {
+  stroke: color-mix(in srgb, var(--lst-lead) 55%, #9fe8ff);
+}
+
+/* Records turn only when someone reaches for them, in expressive mode. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='expressive'] :is(button, a):is(:hover, :focus-visible) .lst-disc__spin {
+    animation: lst-spin 3.6s linear infinite;
+  }
+}
+
+@keyframes lst-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Photographs: the kit's frame, with the name until the photo lands ─── */
+.lst-portrait .studio-photo__image {
+  opacity: 0;
+  transition: opacity 520ms var(--motion-ease);
+}
+
+.lst-portrait .studio-photo__image[data-loaded='true'] {
+  opacity: 1;
+}
+
+.lst-portrait__name {
+  align-self: end;
+  justify-self: start;
+  padding: 7%;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.25rem, 0.8rem + 2.2cqi, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ── Lead picture: a person with their record, or the record alone ─────── */
+.lst-picture {
+  position: relative;
+  min-width: 0;
+}
+
+.lst-picture[data-person='true'] .lst-picture__photo {
+  margin-inline-start: 12%;
+}
+
+.lst-picture[data-person='true'] .studio-photo__credit {
+  text-align: end;
+}
+
+.lst-picture[data-person='true'] .lst-picture__record {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  margin-top: -36%;
+}
+
+/* Leaves room beside the sleeve for the disc. */
+.lst-picture[data-person='false'] .lst-picture__record {
+  width: 66%;
+}
+
+.lst-picture__rim {
+  max-width: 36ch;
+  margin-top: 0.9rem;
+}
+
+[data-seen='true'] .lst-picture__photo {
+  animation: lst-arrive 620ms var(--motion-ease) both;
+}
+
+[data-seen='true'] .lst-picture__record .lst-disc {
+  animation: lst-slide-out 900ms var(--motion-ease) 180ms both;
+}
+
+@keyframes lst-arrive {
+  from { opacity: 0.25; transform: translateY(14px); }
+}
+
+@keyframes lst-slide-out {
+  from { transform: translateX(0) rotate(-70deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-seen='true'] :is(.lst-picture__photo, .lst-picture__record .lst-disc) { animation: none; }
+}
+
+[data-motion='static'] [data-seen='true'] :is(.lst-picture__photo, .lst-picture__record .lst-disc) {
+  animation: none;
+}
+
+/* ── Facts ────────────────────────────────────────────────────────────── */
+.lst-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: 1.1rem clamp(1.25rem, 3cqi, 2.5rem);
+  margin: 0;
+}
+
+.lst-facts > div {
+  min-width: 0;
+}
+
+.lst-facts dt {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--lst-ink-soft);
+}
+
+.lst-facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.lst-facts dd small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--lst-ink-soft);
+}
+
+/* ── Figures on the open page ──────────────────────────────────────────── */
+.lst-figure { min-width: 0; padding-top: 0.9rem; border-top: 1px solid var(--lst-line); }
+.lst-figure__value {
+  margin-top: 0.3rem;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.75rem, 1.2rem + 2cqi, 2.9rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.lst-figure__value--small { font-size: clamp(1.5rem, 1.2rem + 0.9cqi, 2rem); }
+.lst-figure__sub { margin-top: 0.5rem; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.lst-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--lst-lead) 46%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--lst-lead) 11%, transparent);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  color: var(--lst-ink);
+  transition: background-color var(--motion-feedback) ease, border-color var(--motion-feedback) ease;
+}
+
+.lst-button:hover {
+  border-color: var(--lst-lead);
+  background: color-mix(in srgb, var(--lst-lead) 19%, transparent);
+}
+
+.lst-button--quiet {
+  border-color: var(--lst-line);
+  background: transparent;
+}
+
+/* ── On paper: dark ink, and pictures that have not faded in yet. ───────── */
+@media print {
+  .lst {
+    --lst-ink: #0a1220;
+    --lst-ink-soft: #3d4a5e;
+    --type-ink-strong: #0a1220;
+    --type-ink-muted: #3d4a5e;
+    --type-ink: #18222f;
+    color: #0a1220;
+  }
+
+  .lst-disc__share { stroke-dashoffset: calc(1 - var(--lst-share, 0)); }
+  .lst-cover img, .studio-photo__image { opacity: 1 !important; }
+}

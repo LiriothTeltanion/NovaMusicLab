@@ -1,0 +1,95 @@
+import { useMemo, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import type { MusicDnaData } from '../../types';
+import { pickLanguage, type Lang } from '../../utils/i18n';
+import ArtistFactSheet from './ArtistFactSheet';
+import ArtistPicture from './ArtistPicture';
+import ArtistRecord from './ArtistRecord';
+import { buildArtistStory, pickArtistHeadline, type ArtistStory } from './artistStory';
+import { playsOf, wordArtistHeadline } from './listenerCopy';
+import { useSeenOnce } from './useSeenOnce';
+import './dashboardRoom.css';
+
+const SHELF_SIZE = 5;
+
+interface DashboardOpeningProps {
+  data: MusicDnaData;
+  lang: Lang;
+  titleId: string;
+  title: string;
+  note: string;
+  openArtistLabel: (name: string) => string;
+  onOpenArtist: (name: string) => void;
+}
+
+const shelfLabel = (lang: Lang) => pickLanguage(lang, {
+  en: 'The five artists played most',
+  es: 'Los cinco artistas más escuchados',
+  he: 'חמשת האמנים המושמעים ביותר',
+});
+
+/**
+ * The room opens with a person, not with a panel of figures: the most played
+ * artist, the record that explains them, and the next four waiting on a shelf.
+ */
+export default function DashboardOpening({
+  data, lang, titleId, title, note, openArtistLabel, onOpenArtist,
+}: DashboardOpeningProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const seen = useSeenOnce(stageRef);
+  const stories = useMemo(
+    () => data.top_artists.slice(0, SHELF_SIZE)
+      .map(artist => buildArtistStory(data, artist.name))
+      .filter((story): story is ArtistStory => story !== null),
+    [data],
+  );
+  const [selectedName, setSelectedName] = useState<string | null>(null);
+  const story = stories.find(row => row.name === selectedName) ?? stories[0];
+
+  const standfirst = (
+    <p className="studio-body">
+      <strong id={titleId} className="lst-runin">{title}</strong>{' '}{note}
+    </p>
+  );
+  if (!story) return standfirst;
+
+  return (
+    <div ref={stageRef} data-seen={seen} className="lst-front lst-opening">
+      <div className="lst-front__copy">
+        <h2 className="studio-headline lst-headline lst-headline--lead" aria-live="polite">
+          {wordArtistHeadline(pickArtistHeadline(story, data.top_tracks.length), lang)}
+        </h2>
+        {standfirst}
+      </div>
+
+      <ArtistPicture key={story.name} story={story} lang={lang} priority={story.rank === 1} className="lst-front__picture" />
+
+      <div className="lst-front__facts">
+        <ArtistFactSheet story={story} lang={lang} />
+        <button type="button" className="lst-button" onClick={() => onOpenArtist(story.name)}>
+          <span className="text-start">{openArtistLabel(story.name)}</span>
+          <ArrowUpRight className="nova-mirror-rtl h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
+      </div>
+
+      <ol className="lst-shelf" aria-label={shelfLabel(lang)}>
+        {stories.map((row, index) => (
+          <li key={row.name} style={{ transitionDelay: `${index * 70}ms` }}>
+            <button
+              type="button"
+              className="lst-shelf__item"
+              aria-pressed={row.name === story.name}
+              onClick={() => setSelectedName(row.name)}
+            >
+              <ArtistRecord story={row} pixels={230} disc="peek" />
+              <span className="lst-shelf__text">
+                <bdi dir="auto" className="lst-name">{row.name}</bdi>{' '}
+                <span className="lst-small">{playsOf(row.plays, lang)}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

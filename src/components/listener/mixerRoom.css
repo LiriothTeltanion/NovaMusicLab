@@ -1,0 +1,156 @@
+/* Personality: a mixing desk. The travel of every fader is its whole scale,
+ * so a cap at a third of the slot is a score of a third. */
+.mixer-desk {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mixer-channel {
+  --mixer-slot: 0.75rem;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  text-align: start;
+  color: var(--lst-ink-soft);
+  transition: color var(--motion-feedback) ease, background-color var(--motion-feedback) ease;
+}
+
+.mixer-channel:hover { color: var(--lst-ink); }
+.mixer-channel[aria-pressed='true'] { color: var(--lst-ink); }
+
+.mixer-channel__name { order: -1; font-size: 0.875rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.mixer-channel__slot { order: 0; }
+
+.mixer-channel__score {
+  order: 1;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.mixer-channel__score::before { content: attr(data-score); }
+
+.mixer-channel__slot {
+  position: relative;
+  display: block;
+  height: var(--mixer-slot);
+  border-radius: 0.3rem;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 20%, transparent) 0 1px, transparent 1px 25%),
+    var(--studio-well);
+  box-shadow: inset 0 1px 3px rgb(0 4 14 / 0.55);
+}
+
+.mixer-channel__light {
+  position: absolute;
+  inset: 3px;
+  border-radius: 2px;
+  background: var(--lst-steel);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms var(--motion-ease) var(--mixer-delay);
+  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+}
+
+[dir='rtl'] .mixer-channel__light { transform-origin: right; }
+.mixer-channel[aria-pressed='true'] .mixer-channel__light { background: var(--lst-lead); }
+
+/* The travel is as long as the slot, so moving it by a share of itself puts
+ * the cap at that share of the scale. */
+.mixer-channel__travel {
+  position: absolute;
+  inset: 0;
+  transform: translateX(0);
+  transition: transform 900ms var(--motion-ease) var(--mixer-delay);
+}
+
+.mixer-channel__cap {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: 0.95rem;
+  height: 1.75rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 3px 8px rgb(0 4 14 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  transform: translate(calc(var(--lst-dir) * -50%), -50%);
+}
+
+.mixer-channel__cap::after {
+  content: '';
+  position: absolute;
+  inset: 18% 45%;
+  border-radius: 1px;
+  background: #0d1626;
+}
+
+[data-seen='true'] .mixer-channel__light { transform: scaleX(var(--mixer-level)); }
+[data-seen='true'] .mixer-channel__travel { transform: translateX(calc(var(--lst-dir) * var(--mixer-level) * 100%)); }
+
+@container nova-room (min-width: 44rem) {
+  .mixer-desk { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+
+  .mixer-channel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0.35rem;
+    text-align: center;
+  }
+
+  .mixer-channel[aria-pressed='true'] { background: color-mix(in srgb, var(--lst-lead) 9%, transparent); }
+  .mixer-channel__name { order: 2; }
+  .mixer-channel__score { order: 0; font-size: 1.6rem; text-align: center; }
+
+  .mixer-channel__slot {
+    order: 1;
+    width: var(--mixer-slot);
+    height: 15rem;
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 20%, transparent) 0 1px, transparent 1px 25%),
+      var(--studio-well);
+  }
+
+  .mixer-channel__light,
+  [dir='rtl'] .mixer-channel__light {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
+  }
+
+  .mixer-channel__cap {
+    inset-block: auto 0;
+    inset-inline-start: 50%;
+    width: 2.6rem;
+    height: 1.15rem;
+    transform: translate(calc(var(--lst-dir) * -50%), 50%);
+  }
+
+  .mixer-channel__cap::after { inset: 45% 14%; }
+
+  [data-seen='true'] .mixer-channel__light { transform: scaleY(var(--mixer-level)); }
+  [data-seen='true'] .mixer-channel__travel { transform: translateY(calc(var(--mixer-level) * -100%)); }
+}
+
+/* ── Who proves a signal ───────────────────────────────────────────────── */
+.mixer-proof { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.mixer-proof > li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.mixer-proof__name { font-size: 1.1rem; }
+
+/* The first artist is the argument, the rest support it. */
+.mixer-proof > li:first-child { grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr); gap: clamp(1rem, 3cqi, 2rem); }
+.mixer-proof > li:first-child .mixer-proof__name { font-size: clamp(1.5rem, 1.1rem + 1.6cqi, 2.4rem); line-height: 1.02; }
+
+.mixer-wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(0.35rem, 1cqi, 0.75rem); }
+.mixer-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem clamp(1.5rem, 4cqi, 3rem); }
+.mixer-notes p + p { margin-top: 0.35rem; }
+
+.mixer-advice { max-width: 26ch; margin: 1.25rem 0 0; font-family: var(--font-feature, var(--font-display)); font-size: clamp(1.25rem, 1.05rem + 1cqi, 1.75rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.mixer-trio { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: repeat(2, auto); gap: clamp(0.5rem, 1.4cqi, 1rem); align-items: start; }
+.mixer-trio > :first-child { grid-row: 1 / -1; }
+.mixer-trio--flip { direction: rtl; }
+[dir='rtl'] .mixer-trio--flip { direction: ltr; }

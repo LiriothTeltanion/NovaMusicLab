@@ -1,0 +1,87 @@
+/* Dashboard: the contents page. Layout only; materials live in listener.css. */
+.lst-opening { grid-template-areas: 'copy' 'picture' 'facts' 'shelf'; }
+
+.lst-shelf {
+  grid-area: shelf;
+  display: grid;
+  /* Two big records and three smaller ones on a phone, one row of five after that. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2.4cqi, 2.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lst-shelf > li { grid-column: span 2; }
+.lst-shelf > li:nth-child(-n + 2) { grid-column: span 3; }
+
+.lst-shelf__item {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 6px;
+  text-align: start;
+}
+
+.lst-shelf__item .lst-sleeve { transition: transform var(--motion-navigation) var(--motion-ease); }
+.lst-shelf__item:is(:hover, :focus-visible) .lst-sleeve,
+.lst-shelf__item[aria-pressed='true'] .lst-sleeve { transform: translateY(-4%); }
+.lst-shelf__item[aria-pressed='false'] .lst-disc { transform: translateX(0); }
+.lst-shelf__item[aria-pressed='false']:is(:hover, :focus-visible) .lst-disc { transform: translateX(calc(var(--lst-dir) * 13%)); }
+
+.lst-shelf__text { display: grid; grid-row: 3; gap: 0.15rem; align-content: start; }
+
+.lst-shelf__item::after {
+  content: '';
+  grid-row: 2;
+  height: 2px;
+  background: var(--lst-line);
+}
+
+.lst-shelf__item[aria-pressed='true']::after { background: var(--lst-lead); }
+
+@container nova-room (min-width: 40rem) {
+  .lst-shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lst-shelf > li:nth-child(n) { grid-column: auto; }
+}
+
+@container nova-room (min-width: 56rem) {
+  .lst-opening { grid-template-areas: 'copy picture' 'facts picture' 'shelf shelf'; }
+}
+
+/* ── The archive in one number ─────────────────────────────────────────── */
+.lst-total { align-items: end; }
+.lst-pulse { display: flex; align-items: flex-end; gap: clamp(3px, 0.8cqi, 10px); height: clamp(4.5rem, 12cqi, 9rem); }
+.lst-pulse > span { flex: 1 1 0; min-width: 0; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--lst-steel), var(--lst-steel-dim)); transform-origin: bottom; }
+.lst-pulse > span[data-peak='true'] { background: var(--lst-lead); }
+
+/* ── Genres as the grooves of one record ───────────────────────────────── */
+.lst-genre-record { position: relative; height: 15rem; }
+.lst-genre-record::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 14.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg) 0 1.6%, transparent 2%),
+    radial-gradient(circle, color-mix(in srgb, var(--lst-lead) 55%, #0b2a44) 0 15%, transparent 15.6%),
+    conic-gradient(from 205deg, transparent 0 6%, rgb(196 228 255 / 0.16) 13%, transparent 21% 55%, rgb(196 228 255 / 0.12) 63%, transparent 72%),
+    repeating-radial-gradient(circle, var(--lst-groove) 0 0.5px, var(--lst-vinyl) 1.1px 2.8px);
+  transform: translate(-50%, -50%);
+}
+.lst-genre-record > * { position: relative; }
+
+/* ── Twelve years, each with the record of whoever led it ──────────────── */
+.lst-years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(0.75rem, 2cqi, 1.5rem); margin: 0; padding: 0; list-style: none; }
+@container nova-room (min-width: 40rem) { .lst-years { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.lst-years > li { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.lst-years__year { font-family: var(--font-feature, var(--font-display)); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lst-years__who { font-size: 0.875rem; line-height: 1.3; overflow-wrap: break-word; }
+
+/* ── Records ───────────────────────────────────────────────────────────── */
+.lst-record-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-content: space-between; min-width: 0; padding-top: 0.9rem; border-top: 1px solid var(--lst-line); }
+.lst-record-row__who { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0.75rem; align-items: center; }
