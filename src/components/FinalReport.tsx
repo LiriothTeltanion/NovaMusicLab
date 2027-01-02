@@ -1,15 +1,26 @@
-import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Headphones, Heart, Printer, Music, Star, Zap } from 'lucide-react';
-import { MusicDnaData } from '../types';
-import CountUp from './CountUp';
+import { useMemo, useRef, type ReactNode } from 'react';
+import { Printer } from 'lucide-react';
+import type { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import { deriveSourceSummary, getNightRatio, getPeakYear, getRecords, getTwoYearPeak } from '../utils/analytics';
-import { buildArchetypes, buildArtistProfile, DEMO_ARCHIVE_ALIAS } from '../utils/identityEngine';
-import MuseumPoster from './MuseumPoster';
-import InterpretiveBoundaryNotice from './InterpretiveBoundaryNotice';
-import SectionNarrative from './SectionNarrative';
 import { directionFor, localeFor, pickLanguage } from '../utils/i18n';
+import { buildArchetypes, buildArtistProfile, DEMO_ARCHIVE_ALIAS } from '../utils/identityEngine';
+import CountUp from './CountUp';
+import InterpretiveBoundaryNotice from './InterpretiveBoundaryNotice';
+import ArtistPicture from './listener/ArtistPicture';
+import ArtistRecord from './listener/ArtistRecord';
+import { buildArtistStory, type ArtistStory } from './listener/artistStory';
+import { linerCopy } from './listener/linerCopy';
+import { formatList, isolate, playsOf } from './listener/listenerCopy';
+import { artistsOfArchetype } from './listener/mixerEvidence';
+import Sleeve from './listener/Sleeve';
+import Turntable from './listener/Turntable';
+import { useActiveChapter } from './listener/useActiveChapter';
+import { useSeenOnce } from './listener/useSeenOnce';
+import MuseumPoster from './MuseumPoster';
+import SectionNarrative from './SectionNarrative';
+import { StudioRoom } from './studio';
+import './listener/linerRoom.css';
 
 interface FinalReportProps {
   data: MusicDnaData;
@@ -17,47 +28,31 @@ interface FinalReportProps {
   isPersonalArchive?: boolean;
 }
 
-const sectionVariants = { animate: { transition: { staggerChildren: 0.15 } } };
-const paraVariants = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
-const bidiIsolate = (value: string) => `\u2068${value}\u2069`;
-
-function SectionHeading({ roman, title, color }: { roman: string; title: string; color: string }) {
-  return (
-    <div className="flex items-center gap-4 pb-3 border-b border-white/5">
-      <bdi dir="ltr" className="font-mono text-3xl font-black opacity-20" style={{ color }}>{roman}</bdi>
-      <h4 className="text-lg md:text-xl font-bold text-white font-mono uppercase tracking-wider"
-          style={{ textShadow: `0 0 20px ${color}40` }}>{title}</h4>
-    </div>
-  );
+interface Chapter {
+  roman: string;
+  title: string;
+  body: ReactNode;
+  quote?: string;
+  /** The record that plays while this chapter is read, and why it is there. */
+  record: ReactNode;
+  caption: string;
+  extra?: ReactNode;
 }
 
-function PullQuote({ text, color = '#00f2fe' }: { text: string; color?: string }) {
-  return (
-    <div className="my-2 ps-5 border-s-4 py-2 rounded-e-xl"
-         style={{ borderInlineStartColor: color, backgroundColor: `${color}08` }}>
-      <p className="text-base md:text-lg font-sans italic font-light leading-relaxed"
-         style={{ color: `${color}dd` }}>{text}</p>
-    </div>
-  );
-}
-
-function InlineStat({ label, value, color = '#00f2fe' }: { label: string; value: string | number; color?: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full font-mono text-sm font-bold mx-0.5"
-          style={{ color, backgroundColor: `${color}15`, border: `1px solid ${color}30` }}>
-      <bdi dir="auto">{value}</bdi>
-      <span className="text-gray-400 font-normal text-xs">{label}</span>
-    </span>
-  );
+/** A figure inside a sentence. The label stays its own element. */
+function Figure({ label, value }: { label: string; value: string | number }) {
+  return <><strong><bdi dir="auto">{value}</bdi></strong> <span>{label}</span></>;
 }
 
 export default function FinalReport({ data, isPersonalArchive = false }: FinalReportProps) {
   const { t, lang } = useApp();
   const locale = localeFor(lang);
   const tr = t.finalReport;
+  const copy = linerCopy(lang);
+  const essayRef = useRef<HTMLDivElement>(null);
+  const coverRef = useRef<HTMLElement>(null);
+  const coverSeen = useSeenOnce(coverRef);
+  const chapter = useActiveChapter(essayRef, '.liner-chapter');
   const m = data.core_metrics;
   const topArtist = data.top_artists[0]?.name ?? pickLanguage(lang, { en: 'Unknown Artist', es: 'Artista Desconocido', he: 'אמן לא ידוע' });
   const topTrack  = data.top_tracks[0]?.title  ?? pickLanguage(lang, { en: 'Unknown Track', es: 'Canción Desconocida', he: 'שיר לא ידוע' });
@@ -99,7 +94,9 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
     .slice(0, 2)
     .map(era => era.year);
   const currentTopTen = data.top_artists.slice(0, 10).map(artist => artist.name.toLowerCase());
-  const closedCapsules = data.yearly_eras.filter(era => !recentYears.includes(era.year));
+  const closedCapsules = data.yearly_eras
+    .filter(era => !recentYears.includes(era.year))
+    .sort((a, b) => a.year - b.year);
   const fadedCapsules = closedCapsules.filter(era => !currentTopTen.includes(era.top_artist.toLowerCase())).length;
   const reportConfidence = source.source_type === 'merged'
     ? 90
@@ -109,149 +106,224 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
         ? 74
         : 62;
 
+  const leader = useMemo(() => buildArtistStory(data, data.top_artists[0]?.name ?? ''), [data]);
+  const origin = useMemo(() => buildArtistStory(data, originArtist), [data, originArtist]);
+  const archetypeStories = useMemo(() => {
+    const name = buildArchetypes(data.top_artists, 'en')[0]?.name;
+    return (name ? artistsOfArchetype(data.top_artists, name) : [])
+      .map(artist => buildArtistStory(data, artist.name))
+      .filter((story): story is ArtistStory => story !== null);
+  }, [data]);
+  const albums = data.top_albums.slice(0, 12);
+  const song = data.top_tracks[0];
+  const album = (artist: string, title: string) => <Sleeve key={`${artist}-${title}`} artist={artist} title={title} pixels={320} decorative />;
+
+  const chapters: Chapter[] = [
+    {
+      roman: tr.s1Roman,
+      title: tr.s1Title,
+      body: (
+        <>
+          {tr.s1Pre} <Figure label={tr.s1ScrobblesLabel} value={m.total_plays.toLocaleString(locale)} />
+          {tr.s1Mid(originYear)} <Figure label={tr.s1HoursLabel} value={Math.round(m.listening_hours).toLocaleString(locale)} />
+          {/* Hebrew brings its own full stop. */}
+          {tr.s1Post.startsWith('.') ? '' : '.'}{tr.s1Post}
+        </>
+      ),
+      quote: tr.s1Quote,
+      record: album(albums[0]?.artist ?? topArtist, albums[0]?.title ?? topArtist),
+      caption: albums[0] ? `${isolate(albums[0].title)}, ${isolate(albums[0].artist)}: ${playsOf(albums[0].plays, lang)}` : '',
+      extra: albums.length > 1 && (
+        <ul className="liner-strip" aria-label={copy.records}>
+          {albums.map(row => (
+            <li key={`${row.artist}-${row.title}`}>
+              <Sleeve artist={row.artist} title={row.title} pixels={140} />
+              <span className="lst-small">{playsOf(row.plays, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      roman: tr.s2Roman,
+      title: tr.s2Title,
+      body: (
+        <>
+          {tr.s2Pre(originYear)} <strong><bdi dir="auto">{originArtist}</bdi></strong> {tr.s2ArtistIntro}{' '}
+          <Figure label={tr.s2StreakLabel} value={records.longest_streak_days || copy.missing} /> {tr.s2Mid(peakPair.label)}{' '}
+          <Figure label={tr.s2CombinedLabel} value={peakPair.plays.toLocaleString(locale)} />.
+        </>
+      ),
+      quote: tr.s2Quote(isolate(topTrack)),
+      record: origin ? <ArtistRecord key={origin.name} story={origin} pixels={320} /> : album(originArtist, originArtist),
+      caption: copy.first(originArtist, originYear),
+    },
+    {
+      roman: tr.s3Roman,
+      title: tr.s3Title,
+      body: (
+        <>
+          {tr.s3Pre} <Figure label={tr.s3ArtistsLabel} value={m.unique_artists.toLocaleString(locale)} />{' '}
+          {tr.s3Mid} <Figure label={tr.s3TracksLabel} value={m.unique_tracks.toLocaleString(locale)} />{' '}
+          {tr.s3ArchetypeIntro} <strong><bdi dir="auto">{heroArchetype}</bdi></strong>.{' '}
+          {tr.s3NightIntro} <strong>{tr.s3NightLabel(nr)}</strong> {tr.s3Post}
+        </>
+      ),
+      quote: tr.s3Quote,
+      record: archetypeStories[1] ?? archetypeStories[0]
+        ? <ArtistRecord key="archetype" story={archetypeStories[1] ?? archetypeStories[0]} pixels={320} />
+        : album(topArtist, topArtist),
+      caption: archetypeStories.length > 1 ? copy.archetype(formatList(archetypeStories.map(story => story.name), lang)) : '',
+    },
+    {
+      roman: tr.s4Roman,
+      title: tr.s4Title,
+      body: <>{tr.s4Pre} <strong><bdi dir="auto">{profile.alias}</bdi></strong> {tr.s4Post(profile.sound)}</>,
+      quote: tr.s4Quote,
+      record: album(profile.alias, profile.alias),
+      caption: copy.alias,
+    },
+    {
+      roman: tr.s5Roman,
+      title: tr.s5Title,
+      body: (
+        <>
+          {tr.s5Pre} <Figure label={tr.s5DaysLabel} value={m.active_days.toLocaleString(locale)} />{' '}
+          {tr.s5Post(isolate(topArtist), isolate(topTrack))}
+        </>
+      ),
+      record: song
+        ? <Sleeve key="song" artist={song.artist} title={song.title} kind="track" pixels={320} decorative />
+        : album(topArtist, topTrack),
+      caption: song ? copy.song(song.title, song.artist) : '',
+    },
+    {
+      roman: tr.s6Roman,
+      title: tr.s6Title,
+      body: (
+        <>
+          {tr.s6Pre} <Figure label={tr.s6CapsulesLabel} value={closedCapsules.length.toLocaleString(locale)} />,{' '}
+          <Figure label={tr.s6WrappedLabel} value={peakYear?.year ?? copy.missing} />,{' '}
+          <Figure label={tr.s6ConfidenceLabel} value={`${reportConfidence}%`} />{' '}
+          {tr.s6Mid(fadedCapsules)} {tr.s6Post}
+        </>
+      ),
+      quote: tr.s6Quote,
+      record: leader ? <ArtistRecord key={`${leader.name}-last`} story={leader} pixels={320} /> : album(topArtist, topArtist),
+      caption: leader ? `${isolate(leader.name)}: ${playsOf(leader.plays, lang)}` : '',
+      extra: closedCapsules.length > 0 && (
+        <ol className="liner-strip" aria-label={copy.capsules}>
+          {closedCapsules.map(era => {
+            const story = buildArtistStory(data, era.top_artist);
+            return (
+              <li key={era.year}>
+                {story
+                  ? <ArtistRecord story={story} pixels={140} />
+                  : <Sleeve artist={era.top_artist} title={era.top_artist} pixels={140} decorative />}
+                <span className="lst-name">{era.year}</span>
+                <bdi dir="auto" className="lst-small">{era.top_artist}</bdi>
+              </li>
+            );
+          })}
+        </ol>
+      ),
+    },
+  ];
+
+  const goTo = (index: number) => {
+    const target = essayRef.current?.querySelectorAll<HTMLElement>('.liner-chapter')[index];
+    target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    target?.querySelector<HTMLElement>('h4')?.focus({ preventScroll: true });
+  };
+  const playing = chapters[Math.min(chapter, chapters.length - 1)];
+
   return (
-    <div className="space-y-8 animate-fade-in max-w-3xl mx-auto" dir={directionFor(lang)}>
-      <div className="flex justify-end">
-        <button onClick={() => window.print()}
-          className="flex items-center gap-2 px-4 py-2 bg-cyberCyan/10 border border-cyberCyan/30 hover:border-cyberCyan text-cyberCyan font-mono text-xs font-bold rounded-xl transition-all print:hidden">
-          <Printer className="w-3.5 h-3.5" />{tr.printButton}
-        </button>
-      </div>
+    <StudioRoom className="lst min-w-0 overflow-x-clip" dir={directionFor(lang)}>
+      <section ref={coverRef} data-seen={coverSeen} className="lst-spread" aria-labelledby="liner-cover">
+        <div className="lst-span-7 grid content-start gap-7">
+          <h3 id="liner-cover" className="studio-headline lst-headline lst-headline--lead">
+            {tr.coverHeadlinePre}<span>{tr.coverHeadlineHighlight(archiveYearSpan)}</span>{' '}{tr.coverHeadlinePost(archiveYearSpan)}
+          </h3>
+          <p className="studio-body">
+            {tr.coverSubtitlePre}<bdi dir="auto" className="font-semibold text-[var(--lst-ink)]">{profile.alias}</bdi>.{' '}
+            {tr.coverBadge.split(' · ').join(', ')}.
+          </p>
+          <dl className="liner-stats">
+            {[
+              { label: tr.statScrobbles, value: m.total_plays },
+              { label: tr.statHours, value: m.listening_hours },
+              { label: tr.statArtists, value: m.unique_artists },
+              { label: tr.statTracks, value: m.unique_tracks },
+            ].map(({ label, value }, index) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd><CountUp target={value} duration={1.6} delay={index * 0.1} /></dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" onClick={() => window.print()} className="lst-button liner-print justify-self-start">
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            <span>{tr.printButton}</span>
+          </button>
+        </div>
+        {leader && <ArtistPicture story={leader} lang={lang} priority className="lst-span-5" />}
+      </section>
 
       <SectionNarrative content={t.deepNarratives.report} accent="c1" />
-      <InterpretiveBoundaryNotice lang={lang} />
 
-      {/* Magazine cover */}
-      <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}
-        className="glass-panel rounded-3xl overflow-hidden">
-        <div className="relative h-52 bg-gradient-to-br from-[#050b14] via-[#0a192f] to-[#7209b7]/40 flex flex-col items-center justify-center text-center p-8 overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 left-1/4 w-56 h-56 rounded-full bg-cyberCyan/8 blur-[70px]" />
-            <div className="absolute bottom-0 right-1/4 w-56 h-56 rounded-full bg-cyberPink/8 blur-[70px]" />
-          </div>
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-center gap-2 text-xs font-mono text-cyberCyan/60 tracking-widest uppercase">
-              <Headphones className="w-3 h-3" /><span>{tr.coverBadge}</span><Headphones className="w-3 h-3" />
-            </div>
-            {/* h3, not h1: the page opens with an h2 title, so a lone h1 down
-                here + h4 sections made screen-reader heading order skip. */}
-            <h3 className="text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
-              {tr.coverHeadlinePre}<span className="bg-gradient-to-r from-cyberCyan to-cyberPink bg-clip-text text-transparent">{tr.coverHeadlineHighlight(archiveYearSpan)}</span>{' '}<br/>{tr.coverHeadlinePost(archiveYearSpan)}
-            </h3>
-            <p className="text-sm text-gray-300 font-light">{tr.coverSubtitlePre}<bdi dir="auto" className="text-cyberCyan font-semibold">{profile.alias}</bdi></p>
+      <div ref={essayRef} className="liner-essay">
+        <div className="liner-side">
+          <div className="liner-side__stay">
+            <Turntable chapter={chapter} chapters={chapters.length}>{playing.record}</Turntable>
+            <p className="lst-small" aria-hidden="true">{playing.caption}</p>
+            <nav aria-label={copy.chapters}>
+              <ol className="liner-track">
+                {chapters.map((row, index) => (
+                  <li key={row.roman}>
+                    <button type="button" aria-label={copy.chapter(row.title)} aria-current={index === chapter} onClick={() => goTo(index)}>
+                      <span dir="ltr">{row.roman}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
           </div>
         </div>
-        <div className="grid grid-cols-4 divide-x divide-white/5 bg-white/2">
-          {[
-            { icon: Music,      label: tr.statScrobbles, val: m.total_plays },
-            { icon: Headphones, label: tr.statHours,     val: m.listening_hours },
-            { icon: Star,       label: tr.statArtists,   val: m.unique_artists },
-            { icon: Zap,        label: tr.statTracks,    val: m.unique_tracks },
-          ].map(({ icon: Icon, label, val }, i) => (
-            <div key={label} className="p-4 flex flex-col items-center text-center">
-              <Icon className="w-4 h-4 text-cyberCyan mb-1 opacity-50" />
-              <p className="text-base font-black text-white font-mono">
-                <CountUp target={val} duration={1.8} delay={0.4 + i * 0.12} />
-              </p>
-              <p className="text-[10px] text-gray-500 font-mono uppercase">{label}</p>
-            </div>
+        <div className="liner-chapters">
+          {chapters.map(row => (
+            <section key={row.roman} className="liner-chapter" aria-labelledby={`liner-${row.roman}`}>
+              <h4 id={`liner-${row.roman}`} tabIndex={-1} className="studio-name">{row.title}</h4>
+              <div className="liner-inline" aria-hidden="true">{row.record}</div>
+              <p className="studio-body">{row.body}</p>
+              {row.caption && <p className="lst-small">{row.caption}</p>}
+              {row.quote && <p className="liner-quote">{row.quote}</p>}
+              {row.extra}
+            </section>
           ))}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Essay */}
-      <motion.div variants={sectionVariants} initial="initial" animate="animate"
-        className="glass-panel p-8 md:p-12 rounded-3xl space-y-10 font-sans font-light text-gray-200 leading-relaxed">
+      <MuseumPoster data={data} isPersonalArchive={isPersonalArchive} />
 
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s1Roman} title={tr.s1Title} color="#00f2fe" />
-          <p className="text-sm md:text-base">
-            {tr.s1Pre}
-            <InlineStat label={tr.s1ScrobblesLabel} value={m.total_plays.toLocaleString(locale)} color="#00f2fe" />
-            {tr.s1Mid(originYear)}{' '}
-            <InlineStat label={tr.s1HoursLabel} value={Math.round(m.listening_hours).toLocaleString(locale)} color="#f72585" />
-            {tr.s1Post}
-          </p>
-          <PullQuote text={tr.s1Quote} color="#00f2fe" />
-        </motion.section>
+      <footer className="grid gap-6">
+        <ol className="liner-thanks" aria-label={copy.thanks}>
+          {data.top_artists.slice(0, 5).map(artist => {
+            const story = buildArtistStory(data, artist.name);
+            return (
+              <li key={artist.name}>
+                {story && <ArtistRecord story={story} pixels={220} />}
+                <bdi dir="auto" className="lst-name">{artist.name}</bdi>
+              </li>
+            );
+          })}
+        </ol>
+        <p>
+          <bdi dir="auto" className="lst-name block text-xl">{profile.alias}</bdi>
+          <span className="lst-small">{tr.footerSubtitle.split(' · ').join(', ')}</span>
+        </p>
+      </footer>
 
-        <div className="h-px bg-gradient-to-r from-transparent via-cyberCyan/20 to-transparent" />
-
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s2Roman} title={tr.s2Title} color="#f72585" />
-          <p className="text-sm md:text-base">
-            {tr.s2Pre(originYear)} <strong className="text-white"><bdi dir="auto">{originArtist}</bdi></strong> {tr.s2ArtistIntro}{' '}
-            <InlineStat label={tr.s2StreakLabel} value={records.longest_streak_days || 'N/D'} color="#fb923c" /> {tr.s2Mid(peakPair.label)}
-            <InlineStat label={tr.s2CombinedLabel} value={peakPair.plays.toLocaleString(locale)} color="#f72585" />.
-          </p>
-          <PullQuote text={tr.s2Quote(bidiIsolate(topTrack))} color="#f72585" />
-        </motion.section>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-cyberPink/20 to-transparent" />
-
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s3Roman} title={tr.s3Title} color="#7209b7" />
-          <p className="text-sm md:text-base">
-            {tr.s3Pre} <InlineStat label={tr.s3ArtistsLabel} value={m.unique_artists.toLocaleString(locale)} color="#7209b7" />
-            {tr.s3Mid} <InlineStat label={tr.s3TracksLabel} value={m.unique_tracks.toLocaleString(locale)} color="#a78bfa" />
-            {tr.s3ArchetypeIntro} <strong className="text-white"><bdi dir="auto">{heroArchetype}</bdi></strong>. {tr.s3NightIntro} <strong className="text-white">{tr.s3NightLabel(nr)}</strong>{' '}
-            {tr.s3Post}
-          </p>
-          <PullQuote text={tr.s3Quote} color="#7209b7" />
-        </motion.section>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-cyberPurple/20 to-transparent" />
-
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s4Roman} title={tr.s4Title} color="#10b981" />
-          <p className="text-sm md:text-base">
-            {tr.s4Pre} <strong className="text-white"><bdi dir="auto">{profile.alias}</bdi></strong> {tr.s4Post(profile.sound)}
-          </p>
-          <PullQuote text={tr.s4Quote} color="#10b981" />
-        </motion.section>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-green-500/20 to-transparent" />
-
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s5Roman} title={tr.s5Title} color="#facc15" />
-          <p className="text-sm md:text-base">
-            {tr.s5Pre}{' '}
-            <InlineStat label={tr.s5DaysLabel} value={m.active_days.toLocaleString(locale)} color="#facc15" />{' '}
-            {tr.s5Post(bidiIsolate(topArtist), bidiIsolate(topTrack))}
-          </p>
-        </motion.section>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-yellow-400/20 to-transparent" />
-
-        <motion.section variants={paraVariants} className="space-y-4">
-          <SectionHeading roman={tr.s6Roman} title={tr.s6Title} color="#4cc9f0" />
-          <p className="text-sm md:text-base">
-            {tr.s6Pre}{' '}
-            <InlineStat label={tr.s6CapsulesLabel} value={closedCapsules.length.toLocaleString(locale)} color="#4cc9f0" />
-            <InlineStat label={tr.s6WrappedLabel} value={peakYear?.year ?? 'N/D'} color="#f72585" />
-            <InlineStat label={tr.s6ConfidenceLabel} value={`${reportConfidence}%`} color="#10b981" />{' '}
-            {tr.s6Mid(fadedCapsules)} {tr.s6Post}
-          </p>
-          <PullQuote text={tr.s6Quote} color="#4cc9f0" />
-        </motion.section>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-cyberCyan/20 to-transparent" />
-
-        <motion.div variants={paraVariants}>
-          <MuseumPoster data={data} isPersonalArchive={isPersonalArchive} />
-        </motion.div>
-
-        <motion.div variants={paraVariants} className="pt-8 border-t border-white/5 flex flex-col items-center space-y-3 text-center">
-          <Heart className="w-6 h-6 text-cyberPink fill-cyberPink animate-pulse-slow" />
-          <p className="font-mono text-sm font-bold text-white tracking-widest">✧ <bdi dir="auto">{profile.alias}</bdi> ✧</p>
-          <p className="text-xs text-gray-500 font-mono">{tr.footerSubtitle}</p>
-          <div className="flex flex-wrap justify-center gap-2 pt-2">
-            {data.top_artists.slice(0, 5).map(a => a.name).map(a => (
-              <span key={a} className="text-[10px] px-2 py-0.5 rounded-full bg-cyberCyan/5 border border-cyberCyan/15 text-gray-400 font-mono"><bdi dir="auto">{a}</bdi></span>
-            ))}
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
+      <InterpretiveBoundaryNotice lang={lang} />
+    </StudioRoom>
   );
 }

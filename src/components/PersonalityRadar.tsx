@@ -51,7 +51,9 @@ export default function PersonalityRadar({ data }: PersonalityRadarProps) {
 
   const leadKey = strongestSignal(matrix);
   const [chosenKey, setChosenKey] = useState<SignalKey | null>(null);
-  const selectedKey = chosenKey ?? leadKey ?? 'sensibilidad_emocional';
+  // The opening already tells the strongest signal, so the desk starts on its
+  // first channel instead of repeating it.
+  const selectedKey = chosenKey ?? SIGNAL_KEYS[0];
   const trait = matrix[selectedKey];
   const leadStory = useMemo(
     () => (leadKey ? buildArtistStory(data, matrix[leadKey].artists[0] ?? '') : null),
@@ -94,7 +96,6 @@ export default function PersonalityRadar({ data }: PersonalityRadarProps) {
         <div className="lst-span-12">
           <MixerDesk
             label={copy.desk}
-            channelLabel={copy.channel}
             names={words.axisLabels}
             scores={scores}
             selected={selectedKey}

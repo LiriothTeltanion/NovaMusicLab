@@ -5,7 +5,6 @@ import './mixerRoom.css';
 
 interface MixerDeskProps {
   label: string;
-  channelLabel: (signal: string, score: number) => string;
   names: Record<SignalKey, string>;
   scores: Record<SignalKey, number>;
   selected: SignalKey;
@@ -16,7 +15,7 @@ interface MixerDeskProps {
  * Seven channels on one scale of 0 to 100. The faders rise to their score the
  * first time the desk is seen; on a narrow room the same desk lies on its side.
  */
-export default function MixerDesk({ label, channelLabel, names, scores, selected, onSelect }: MixerDeskProps) {
+export default function MixerDesk({ label, names, scores, selected, onSelect }: MixerDeskProps) {
   const deskRef = useRef<HTMLDivElement>(null);
   const seen = useSeenOnce(deskRef);
 
@@ -28,7 +27,7 @@ export default function MixerDesk({ label, channelLabel, names, scores, selected
           type="button"
           className="mixer-channel"
           aria-pressed={key === selected}
-          aria-label={channelLabel(names[key], scores[key])}
+          aria-label={`${names[key]} (${scores[key]})`}
           onClick={() => onSelect(key)}
           style={{ '--mixer-level': scores[key] / 100, '--mixer-delay': `${index * 60}ms` } as CSSProperties}
         >

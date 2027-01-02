@@ -1,0 +1,105 @@
+/* Final report: the liner notes inside a gatefold sleeve. */
+.liner-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 1.25rem; margin: 0; }
+.liner-stats dt { font-size: 0.875rem; color: var(--lst-ink-soft); }
+.liner-stats dd { margin: 0; font-family: var(--font-feature, var(--font-display)); font-size: clamp(1.5rem, 1.1rem + 1.6cqi, 2.4rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.liner-stats > :first-child { grid-column: 1 / -1; }
+.liner-stats > :first-child dd { font-size: clamp(3.25rem, 1.5rem + 7.5cqi, 7rem); line-height: 0.9; letter-spacing: -0.06em; }
+
+.liner-essay { display: grid; gap: 3rem; min-width: 0; }
+.liner-chapters { display: grid; gap: clamp(3.5rem, 8cqi, 6.5rem); min-width: 0; }
+.liner-chapter { display: grid; gap: 1.25rem; min-width: 0; scroll-margin-top: 7rem; }
+.liner-chapter .studio-body { font-size: 1.0625rem; line-height: 1.7; }
+.liner-chapter .studio-body strong { font-weight: 700; color: var(--lst-ink); }
+
+.liner-quote {
+  max-width: 26ch;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.4rem, 1.1rem + 1.7cqi, 2.15rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+.liner-side { display: none; }
+.liner-inline { width: min(62%, 16rem); }
+
+@container nova-room (min-width: 56rem) {
+  .liner-essay { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 6cqi, 5rem); }
+  .liner-side { display: block; }
+  .liner-side__stay { position: sticky; top: 7rem; display: grid; gap: 1.25rem; }
+  .liner-inline { display: none; }
+}
+
+/* ── The record that plays the essay ───────────────────────────────────── */
+.liner-deck { position: relative; aspect-ratio: 1; width: 100%; max-width: 25rem; }
+
+.liner-deck__record {
+  position: absolute;
+  inset: 4% 12% 8% 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 205deg, transparent 0 6%, rgb(196 228 255 / 0.2) 13%, transparent 21% 55%, rgb(196 228 255 / 0.15) 63%, transparent 72%),
+    repeating-radial-gradient(circle, var(--lst-groove) 0 0.5px, var(--lst-vinyl) 1.1px 3px);
+  box-shadow: 0 30px 60px -34px rgb(0 4 14 / 0.9);
+}
+
+.liner-deck__label { position: relative; width: 44%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; }
+.liner-deck__label .lst-sleeve { animation: liner-label 520ms var(--motion-ease) both; }
+.liner-deck__label::after { content: ''; position: absolute; inset: 47%; border-radius: 50%; background: var(--bg); }
+
+@keyframes liner-label { from { opacity: 0; transform: rotate(-24deg); } }
+
+.liner-deck__arm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; direction: ltr; filter: drop-shadow(0 6px 8px rgb(0 4 14 / 0.45)); }
+
+/* From the edge of the record to the last grooves before the label. */
+.liner-deck__swing {
+  transform: rotate(calc(10deg + var(--liner-progress) * 17deg));
+  transform-origin: 92px 10px;
+  transition: transform 900ms var(--motion-ease);
+}
+
+.liner-track { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+
+.liner-track button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 50%;
+  font-family: var(--font-feature, var(--font-display));
+  font-weight: 700;
+  color: var(--lst-ink-soft);
+  transition: color var(--motion-feedback) ease, background-color var(--motion-feedback) ease;
+}
+
+.liner-track button:hover { color: var(--lst-ink); }
+.liner-track button[aria-current='true'] { color: var(--lst-ink); background: color-mix(in srgb, var(--lst-lead) 18%, transparent); }
+
+/* ── Record strips ─────────────────────────────────────────────────────── */
+.liner-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.liner-strip .lst-name { display: block; margin-top: 0.5rem; font-size: 0.875rem; }
+.liner-thanks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.liner-thanks .lst-name { display: block; margin-top: 0.7rem; }
+
+/* ── On paper ──────────────────────────────────────────────────────────── */
+@media print {
+  .liner-side,
+  .liner-print { display: none !important; }
+
+  .lst {
+    --lst-ink: #0a1220;
+    --lst-ink-soft: #3d4a5e;
+    --type-ink-strong: #0a1220;
+    --type-ink-muted: #3d4a5e;
+    --type-ink: #18222f;
+    color: #0a1220;
+  }
+
+  .liner-essay { display: block; }
+  .liner-chapter { margin-block: 1.5rem; break-inside: avoid; }
+  .liner-inline { display: block; width: 8rem; }
+  .liner-strip li, .liner-thanks li { break-inside: avoid; }
+  .lst-cover img, .studio-photo__image { opacity: 1 !important; }
+}

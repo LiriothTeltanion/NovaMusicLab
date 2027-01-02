@@ -1,0 +1,155 @@
+/* Hidden insights: four findings, each drawn with the thing it is about. */
+
+/* ── Piles of records ──────────────────────────────────────────────────── */
+.finding-piles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(0.75rem, 3cqi, 2.25rem);
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-pile { --finding-edge: clamp(0.4rem, 1cqi, 0.62rem); }
+.finding-pile .lst-sleeve { width: 92%; margin-inline: auto; }
+
+/* Each edge is one record lying flat: a dark side, a lit rim and a gap. */
+.finding-pile__stack {
+  display: block;
+  height: calc(var(--finding-records) * var(--finding-edge));
+  margin-top: 0.6rem;
+  overflow: hidden;
+}
+
+.finding-pile__stack::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--lst-groove) 0 1px,
+    var(--lst-vinyl) 1px calc(var(--finding-edge) * 0.62),
+    color-mix(in srgb, var(--lst-lead) 62%, var(--lst-steel)) calc(var(--finding-edge) * 0.62) calc(var(--finding-edge) * 0.78),
+    transparent calc(var(--finding-edge) * 0.78) var(--finding-edge)
+  );
+  transform: translateY(100%);
+  transition: transform 900ms var(--motion-ease) var(--finding-delay, 0ms);
+}
+
+[data-seen='true'] .finding-pile__stack::before { transform: none; }
+.finding-pile__text { display: block; margin-top: 0.8rem; }
+
+/* ── The addition behind the total ─────────────────────────────────────── */
+.finding-mix { display: grid; gap: 1.5rem; margin: 0; }
+.finding-mix > div { display: grid; gap: 0.5rem; }
+.finding-mix dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.finding-mix dd { margin: 0; }
+.finding-mix__row { display: flex; gap: 3px; }
+
+.finding-mix__part {
+  flex: 0 1 auto;
+  height: clamp(2.25rem, 5cqi, 3.5rem);
+  border-radius: 0.35rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lst-lead) 74%, #fff), var(--lst-lead));
+}
+
+.finding-mix__part[data-tone='steel'] { background: linear-gradient(180deg, var(--studio-steel-hi), var(--studio-steel)); }
+.finding-mix__part[data-tone='dim'] { background: var(--lst-steel-dim); }
+.finding-mix__part[data-tone='twice'] {
+  background: repeating-linear-gradient(115deg, var(--lst-steel) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 0 0 1px var(--lst-steel);
+}
+
+.finding-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.finding-key li { display: flex; align-items: center; gap: 0.5rem; }
+.finding-key .finding-mix__part { width: 1.1rem; height: 1.1rem; border-radius: 0.2rem; }
+
+/* ── One record, one band per song ─────────────────────────────────────── */
+.finding-groove { display: grid; gap: clamp(1.75rem, 4cqi, 3.5rem); align-items: center; }
+
+.finding-disc {
+  position: relative;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 205deg, transparent 0 6%, rgb(196 228 255 / 0.18) 13%, transparent 21% 55%, rgb(196 228 255 / 0.13) 63%, transparent 72%),
+    repeating-radial-gradient(circle, var(--lst-groove) 0 0.5px, var(--lst-vinyl) 1.1px 3px);
+  box-shadow: 0 30px 60px -34px rgb(0 4 14 / 0.9);
+}
+
+.finding-disc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finding-disc circle { fill: none; }
+
+.finding-disc__band {
+  stroke: var(--lst-lead);
+  stroke-opacity: 0;
+  pointer-events: stroke;
+  transition: stroke-opacity var(--motion-navigation) ease;
+}
+
+.finding-disc__band[data-active='true'] { stroke-opacity: 0.5; }
+.finding-disc__gap { stroke: rgb(196 228 255 / 0.3); stroke-width: 0.005; pointer-events: none; }
+
+.finding-disc__label {
+  position: absolute;
+  inset: 33.5%;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--lst-vinyl);
+}
+
+.finding-disc__label::after {
+  content: '';
+  position: absolute;
+  inset: 47.5%;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.finding-songs { margin: 0; padding: 0; list-style: none; }
+
+.finding-songs button {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.35rem 0;
+  text-align: start;
+  border-bottom: 1px solid var(--lst-line);
+  transition: border-color var(--motion-feedback) ease;
+}
+
+.finding-songs button[aria-pressed='true'] { border-color: var(--lst-lead); }
+.finding-songs button[aria-pressed='true'] .finding-songs__plays { color: var(--lst-ink); font-weight: 600; }
+
+@container nova-room (min-width: 48rem) {
+  .finding-groove { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+
+/* ── A clock of 24 hours ───────────────────────────────────────────────── */
+.finding-dial { position: relative; width: min(100%, 34rem); margin-inline: auto; }
+.finding-dial svg { display: block; width: 100%; height: auto; direction: ltr; }
+.finding-dial__rim { fill: none; stroke: var(--lst-line); stroke-width: 0.6; }
+.finding-dial__hour { fill: var(--lst-steel); transform: scaleY(0); transition: transform 620ms var(--motion-ease); }
+.finding-dial__hour[data-night='true'] { fill: var(--lst-lead); }
+.finding-dial[data-seen='true'] .finding-dial__hour { transform: none; }
+.finding-dial__label { fill: var(--type-ink-muted); font-size: 7.5px; font-variant-numeric: tabular-nums; text-anchor: middle; }
+
+.finding-dial__value {
+  position: absolute;
+  inset: 32%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.finding-dial__value .lst-number { font-size: clamp(2.25rem, 1rem + 5cqi, 4.5rem); }
