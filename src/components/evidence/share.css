@@ -1,0 +1,651 @@
+/* ── The invitation ───────────────────────────────────────────────────────────
+ * A record sleeve that stands for the public museum. Its front is one large
+ * cover beside nine small ones, over three more rows that carry the words in
+ * dark ink. The record stands out of it: upwards on a phone, where the sleeve
+ * needs the whole width, and towards the message on a wide room. */
+.share-room {
+  /* How much of the record stands out, in sides of the sleeve. */
+  --share-out: 0.53;
+  /* Inks of the sleeve. It is a printed object, so a light theme leaves it alone. */
+  --share-blue: hsl(209 76% 32%);
+  --share-ink: color-mix(in srgb, var(--ev-vinyl) 70%, var(--share-blue));
+  --share-print: rgb(242 248 255);
+  --share-warn: color-mix(in srgb, rgb(239 68 68) 62%, var(--fg));
+  --share-field: var(--studio-well);
+  /* Transforms know nothing about direction, so the room tells them. */
+  --share-forward: 1;
+}
+
+.share-room[dir='rtl'] {
+  --share-forward: -1;
+}
+
+[data-mode='light'] .share-room {
+  --share-field: var(--studio-glass-top);
+}
+
+/* The headline face has no Hebrew letters, so they come from the face of the text. */
+:root[lang='he'] .share-room {
+  --font-feature: 'Archivo', var(--font-hebrew);
+}
+
+/* ── Opening: the sentence, the sleeve, the message ───────────────────────── */
+.share-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'card' 'send' 'notes';
+  gap: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+}
+
+.share-open > .studio-headline {
+  grid-area: title;
+  margin: 0;
+}
+
+.share-figure {
+  grid-area: card;
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.share-figure strong {
+  color: var(--ev-ink);
+  font-weight: 650;
+}
+
+.share-send { grid-area: send; }
+.share-notes { grid-area: notes; }
+
+.share-send,
+.share-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.share-send {
+  max-inline-size: 34rem;
+}
+
+/* The credits of the record, under a rule like the small print of a sleeve. */
+.share-notes {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.share-sub {
+  margin: 0;
+  color: var(--ev-ink);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.3rem, 1.2rem + 0.35vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ── Sleeve and record ────────────────────────────────────────────────────── */
+.share-card {
+  position: relative;
+  isolation: isolate;
+  inline-size: min(100%, 26rem);
+  aspect-ratio: 1 / calc(1 + var(--share-out));
+}
+
+.share-sleeve {
+  container: share-sleeve / inline-size;
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 0.35rem;
+  background: linear-gradient(150deg, var(--share-blue), var(--share-ink) 78%);
+  box-shadow: 0 0 1.5rem rgb(2 6 23 / 0.42), var(--studio-glass-shadow);
+  color: var(--share-print);
+}
+
+/* The thin light on a cardboard edge. */
+.share-sleeve::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(214 236 255 / 0.2), inset 0 1px 0 rgb(214 236 255 / 0.34);
+  content: '';
+  pointer-events: none;
+}
+
+.share-record {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 3%;
+  inline-size: 94%;
+  aspect-ratio: 1;
+  transition: transform 1400ms var(--ev-ease) 150ms;
+}
+
+/* As wide as the label of a single, which is what an invitation would be. It is
+   the only part that turns: the light on the vinyl stays where the lamp is, and
+   the corners of a turning disc would reach past the edge of a phone. */
+.share-record__label {
+  position: absolute;
+  inset: 27%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--share-blue), var(--share-ink));
+  box-shadow: 0 0 0 3px var(--ev-vinyl), 0 0 0 4px rgb(214 236 255 / 0.36);
+  transition: transform 1400ms var(--ev-ease) 150ms;
+}
+
+.share-record__label .ev-tile,
+.share-record__label .ev-tile::after {
+  border-radius: 50%;
+}
+
+/* A title cannot be read off a round label that is half inside its sleeve. */
+.share-record__label .ev-tile__type {
+  display: none;
+}
+
+/* The spindle. */
+.share-record__label::after {
+  position: absolute;
+  inset: 0;
+  inline-size: 8%;
+  block-size: 8%;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ev-steel-hi), var(--ev-steel-lo));
+  box-shadow: 0 0 0 2px rgb(6 11 21 / 0.55);
+  content: '';
+}
+
+/* Before the card is in view the record is still inside. It rolls out once. */
+.share-card[data-arrived='false'] .share-record {
+  transform: translateY(59.6%);
+}
+
+.share-card[data-arrived='false'] .share-record__label {
+  transform: rotate(calc(var(--share-forward) * -48deg));
+}
+
+@keyframes share-turn {
+  to { rotate: 360deg; }
+}
+
+/* In the lively museum it turns under the pointer, and while a way to send it is chosen. */
+[data-motion='expressive'] .share-card:hover .share-record__label,
+[data-motion='expressive'] .share-open:has(.share-actions > :is(:hover, :focus-visible)) .share-record__label {
+  animation: share-turn 1.8s linear infinite;
+}
+
+@container nova-room (min-width: 30rem) {
+  .share-card {
+    inline-size: min(100%, 42rem);
+    aspect-ratio: calc(1 + var(--share-out)) / 1;
+  }
+
+  .share-sleeve {
+    inline-size: calc(100% / (1 + var(--share-out)));
+  }
+
+  .share-record {
+    inset-block-start: 3%;
+    inset-inline: auto 0;
+    inline-size: calc(94% / (1 + var(--share-out)));
+  }
+
+  .share-card[data-arrived='false'] .share-record {
+    transform: translateX(calc(var(--share-forward) * -59.6%));
+  }
+}
+
+/* ── Front of the sleeve ──────────────────────────────────────────────────── */
+/* The blocks of colour, and the covers printed over them in the same grid. */
+.share-wall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.share-wall--covers {
+  animation: share-printed 520ms ease both;
+}
+
+@keyframes share-printed {
+  from { opacity: 0; }
+}
+
+.share-wall > :first-child {
+  grid-row: span 3;
+  grid-column: span 3;
+}
+
+/* Printed on the cardboard, not laid on it. */
+.share-wall .ev-tile {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.share-wall .ev-tile::after {
+  content: none;
+}
+
+/* The name of the museum, a word to a line, until a cover takes its place. */
+.share-wall:not(.share-wall--covers) .ev-tile__type {
+  font-family: var(--font-feature, var(--font-display));
+}
+
+.share-wall:not(.share-wall--covers) .ev-tile__type::before {
+  font-size: clamp(1.5rem, 25cqi, 4rem);
+  line-height: 0.95;
+}
+
+/* A title does not fit on a cover this small, so a record without a picture
+   shows how its title starts, set big and cropped by the edge. */
+.share-wall > .ev-tile:not(:first-child) > .ev-tile__type {
+  align-content: center;
+  padding: 0 1.3cqi;
+  font-size: 8cqi;
+  white-space: nowrap;
+}
+
+.share-wall > .ev-tile:not(:first-child) > .ev-tile__type::before {
+  font-size: inherit;
+  line-height: 1;
+}
+
+.share-wall > .ev-tile:not(:first-child) > .ev-tile__type::after {
+  content: none;
+}
+
+/* A picture on its way needs no letters first. They would only flash. */
+.share-wall > .ev-tile:not(:first-child):has(> img) > .ev-tile__type {
+  visibility: hidden;
+}
+
+.share-sleeve__words {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: grid;
+  align-content: space-between;
+  gap: 2.5cqi;
+  min-block-size: 50%;
+  padding: 4.6cqi 5cqi;
+  /* One dark ink over the lower covers. They still show, and every word can be read. */
+  background: color-mix(in srgb, var(--share-ink) 82%, transparent);
+}
+
+.share-sleeve__sentence {
+  margin: 0;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.2rem, 7.6cqi, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* The name of the museum stays on one line, and keeps its own direction. */
+.share-sleeve__name {
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.share-sleeve__credits {
+  margin: 0;
+  color: color-mix(in srgb, var(--share-print) 84%, transparent);
+  font-size: clamp(0.78rem, 3.35cqi, 0.95rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.share-sleeve__credits b {
+  color: var(--share-print);
+  font-weight: 700;
+}
+
+:root[lang='he'] .share-sleeve__sentence {
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+
+/* ── The message, and how to send it ──────────────────────────────────────── */
+.share-message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  min-inline-size: 0;
+  max-inline-size: 34rem;
+  margin: 0;
+}
+
+/* A message as it lands on the other side. The square corner says whose it is:
+   the invitation arrives from the start of the line, the reply goes back. */
+.share-bubble {
+  margin: 0;
+  padding: 0.95rem 1.15rem 1.05rem;
+  border-radius: 1.15rem;
+  border-start-start-radius: 0.25rem;
+  background: var(--studio-glass-top);
+  box-shadow: inset 0 0 0 1px var(--ev-rule);
+  color: var(--ev-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.share-bubble[data-side='reply'] {
+  border-start-start-radius: 1.15rem;
+  border-start-end-radius: 0.25rem;
+  font-size: 1rem;
+}
+
+.share-bubble > * {
+  margin: 0;
+}
+
+.share-bubble > :is(.share-bubble__link, .share-bubble__body, .share-bubble__body + p) {
+  margin-block-start: 0.8rem;
+}
+
+.share-bubble__link {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* A long note is shown up to here. The whole of it is in the field next to it. */
+.share-bubble__body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 14;
+  white-space: pre-wrap;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.share-actions > .ev-button {
+  flex: 1 1 auto;
+  padding-inline: 1rem;
+}
+
+.share-actions svg,
+.share-state svg,
+.share-alert svg {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+/* Sending is what this room is for, so the first way to do it takes the line. */
+.share-send .share-actions > .ev-button--lead {
+  flex-basis: 100%;
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+}
+
+/* The line is kept free, so nothing below it moves when there is news. */
+.share-state {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-block-size: 1.5rem;
+  margin-block: -0.25rem -0.75rem;
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.5rem;
+}
+
+.share-state svg,
+.share-alert svg {
+  margin-block-start: 0.18rem;
+}
+
+.share-state[data-done='false'],
+.share-alert {
+  color: var(--share-warn);
+}
+
+.share-alert {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ── What is on the sleeve, in words ──────────────────────────────────────── */
+.share-lead {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.share-lead .studio-name {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.share-lead p {
+  margin: 0.25rem 0 0;
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.share-records > summary {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+  border-radius: 0.3rem;
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.share-records > summary::-webkit-details-marker {
+  display: none;
+}
+
+.share-records > summary:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.share-records > summary svg {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  color: var(--ev-ink-muted);
+  transition: transform var(--motion-feedback) ease;
+}
+
+.share-records[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.share-records ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  list-style: none;
+}
+
+.share-records li {
+  display: grid;
+  align-content: start;
+  gap: 0.1rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--ev-rule);
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.share-records__title {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ── The reply ────────────────────────────────────────────────────────────── */
+.share-reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'words' 'panel' 'note';
+  gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+}
+
+.share-reply__words {
+  grid-area: words;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.share-reply__note { grid-area: note; }
+
+.share-panel {
+  grid-area: panel;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.15rem;
+}
+
+.share-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.share-field label {
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Sixteen pixels at least, so a phone does not zoom into the field. */
+.share-control {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 54%, transparent);
+  border-radius: 0.75rem;
+  background: var(--share-field);
+  color: var(--ev-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+textarea.share-control {
+  min-block-size: 9rem;
+  resize: vertical;
+}
+
+.share-control::placeholder {
+  color: var(--ev-ink-muted);
+  opacity: 1;
+}
+
+.share-control option {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.share-count {
+  margin: 0;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: end;
+}
+
+.share-privacy {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block-start: 1.15rem;
+  border-block-start: 1px solid var(--ev-rule);
+}
+
+.share-privacy svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  color: var(--ev-ink-muted);
+}
+
+.share-privacy__title {
+  margin: 0;
+  color: var(--ev-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* ── Wider rooms ──────────────────────────────────────────────────────────── */
+@container nova-room (min-width: 40rem) {
+  .share-records ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container nova-room (min-width: 56rem) {
+  .share-open {
+    grid-template-columns: minmax(0, 12fr) minmax(0, 7fr);
+    grid-template-areas:
+      'title title'
+      'card send'
+      'notes notes';
+    column-gap: clamp(2rem, 4cqi, 2.75rem);
+  }
+
+  /* Keeps to the two columns above it: the record under the card, the reason beside. */
+  .share-notes {
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .share-records {
+    grid-column: 1 / -1;
+  }
+
+  /* Twenty-eight records are seven full rows of four. */
+  .share-records ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .share-reply {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      'words panel'
+      'note panel';
+    column-gap: clamp(2rem, 4cqi, 2.75rem);
+  }
+}
