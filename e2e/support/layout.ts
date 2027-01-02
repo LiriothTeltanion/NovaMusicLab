@@ -1,10 +1,17 @@
 import type { Page } from '@playwright/test';
 
+export interface SmallText {
+  /** The header and menus that every room shares, or the room itself. */
+  area: 'shell' | 'room';
+  size: number;
+  example: string;
+}
+
 export interface LayoutFaults {
   /** Pixels the page is wider than the window. */
   overflow: number;
-  /** Visible text drawn under 12 pixels. */
-  tiny: string[];
+  /** Each kind of visible text drawn under 12 pixels, with one example. */
+  tiny: SmallText[];
   /** Visible text whose end (or start, in Hebrew) is cut off with no way to read the rest. */
   cut: string[];
 }
@@ -12,7 +19,7 @@ export interface LayoutFaults {
 /** Measures what a visitor cannot read: text that is too small, cut off, or pushes the page sideways. */
 export async function measureLayout(page: Page): Promise<LayoutFaults> {
   return page.evaluate(() => {
-    const tiny = new Set<string>();
+    const tiny = new Map<string, { area: 'shell' | 'room'; size: number; example: string }>();
     const cut = new Set<string>();
     const label = (element: Element) => {
       const text = (element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -33,7 +40,13 @@ export async function measureLayout(page: Page): Promise<LayoutFaults> {
       // Text inside a drawing is scaled with it, so its real size is the drawn one.
       const scale = element instanceof SVGGraphicsElement ? Math.abs(element.getScreenCTM()?.a ?? 1) : 1;
       const size = Number.parseFloat(style.fontSize) * scale;
-      if (size < 11.9) tiny.add(`${label(element)} (${size.toFixed(1)}px)`);
+      if (size > 0 && size < 11.9) {
+        // Fifty rows of one list are one fault, so text is counted by its style and not by its words.
+        const styled = element.closest('[class]');
+        const area = element.closest('main, [data-testid="hero-first-viewport"]') ? 'room' : 'shell';
+        const kind = `${area} ${element.tagName} ${styled?.getAttribute('class') ?? ''}`;
+        if (!tiny.has(kind)) tiny.set(kind, { area, size: Math.round(size * 10) / 10, example: label(element) });
+      }
 
       for (let holder: Element | null = element; holder && holder !== document.body; holder = holder.parentElement) {
         const holderStyle = getComputedStyle(holder);
@@ -54,6 +67,6 @@ export async function measureLayout(page: Page): Promise<LayoutFaults> {
       }
     }
     const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
-    return { overflow: Math.max(0, pageWidth - window.innerWidth - 1), tiny: [...tiny], cut: [...cut] };
+    return { overflow: Math.max(0, pageWidth - window.innerWidth - 1), tiny: [...tiny.values()], cut: [...cut] };
   });
 }

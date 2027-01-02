@@ -4,6 +4,11 @@ import { expectNoNewFaults } from './support/faults';
 import { INVENTORY_KINDS, takeInventory, type Inventory } from './support/inventory';
 import { SCREENS, openScreen, prepareVisit, stayOffline, wakeWholePage, type Screen } from './support/museum';
 
+/**
+ * Everything the rooms of 223c921 showed, the last 1.6 before the redesign. Four
+ * links are left out on purpose: they led to a singer who only shares part of
+ * his name with a member of Bring Me the Horizon.
+ */
 const BASELINE = new URL('./baseline/museum-1.6.json', import.meta.url);
 const before: Record<string, Inventory> = existsSync(BASELINE)
   ? JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, Inventory>

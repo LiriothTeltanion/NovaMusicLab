@@ -19,15 +19,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: now-screens-1, ref: '', tests: 'e2e/screens.spec.ts --shard=1/2' }
-          - { name: now-screens-2, ref: '', tests: 'e2e/screens.spec.ts --shard=2/2' }
+          - { name: now-screens-1, ref: '', tests: 'e2e/screens.spec.ts --shard=1/2', inventory: print }
+          - { name: now-screens-2, ref: '', tests: 'e2e/screens.spec.ts --shard=2/2', inventory: print }
           - { name: now-motion, ref: '', tests: 'e2e/motion.spec.ts' }
           - { name: now-keyboard, ref: '', tests: 'e2e/keyboard.spec.ts' }
           - { name: now-visitor, ref: '', tests: 'e2e/visitor.spec.ts' }
-          - { name: now-content, ref: '', tests: 'e2e/content.spec.ts', inventory: print }
-          - { name: before-content, ref: 223c921808271fd37154b4a3d32750d9f1e5bac4, tests: 'e2e/content.spec.ts', inventory: print }
-          - { name: before-screens, ref: 223c921808271fd37154b4a3d32750d9f1e5bac4, tests: 'e2e/screens.spec.ts' }
-          - { name: before-visitor, ref: 223c921808271fd37154b4a3d32750d9f1e5bac4, tests: 'e2e/visitor.spec.ts' }
+          - { name: now-content, ref: '', tests: 'e2e/content.spec.ts' }
+          - { name: evidence-screens-1, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/screens.spec.ts --shard=1/2' }
+          - { name: evidence-screens-2, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/screens.spec.ts --shard=2/2' }
+          - { name: evidence-motion, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/motion.spec.ts' }
+          - { name: evidence-keyboard, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/keyboard.spec.ts' }
+          - { name: evidence-visitor, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/visitor.spec.ts' }
+          - { name: evidence-content, ref: origin/feat/rooms-evidence-and-sources-gp4dk3, tests: 'e2e/content.spec.ts' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -45,7 +48,7 @@ jobs:
       - name: Build this version
         if: matrix.ref == ''
         run: npm run build
-      - name: Build the earlier version
+      - name: Build another version
         if: matrix.ref != ''
         env:
           REF: ${{ matrix.ref }}

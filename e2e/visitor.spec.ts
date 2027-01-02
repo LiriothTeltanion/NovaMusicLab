@@ -73,25 +73,32 @@ for (const [name, csv] of [['one song', ONE_SONG], ['awkward names', AWKWARD_NAM
   });
 }
 
-test('a play keeps its date in every time zone', async ({ browser }, testInfo) => {
+test('a play has the date it had where the visitor lives', async ({ browser }, testInfo) => {
   testInfo.setTimeout(120_000);
-  const dates: Record<string, string[]> = {};
+  const wrong: string[] = [];
+  let datesSeen = 0;
   for (const timezoneId of ['Asia/Jerusalem', 'America/Los_Angeles', 'Pacific/Auckland']) {
     const context = await browser.newContext({ timezoneId, serviceWorkers: 'block' });
     const page = await context.newPage();
     await stayOffline(page);
     await enterWithOwnArchive(page, AROUND_MIDNIGHT);
-    await moveToScreen(page, 'dashboard');
-    await wakeWholePage(page);
-    const strings = await readStrings(page, '#root');
-    dates[timezoneId] = [...new Set(strings.flatMap(({ text }) =>
-      text.match(/\b(?:Mar(?:ch)? \d{1,2}(?:, 2024)?|2024-03-\d{2})\b/g) ?? []))].sort();
+    const inThisPlace = new Intl.DateTimeFormat('en-US', { timeZone: timezoneId, day: 'numeric' });
+    const days = [Date.UTC(2024, 2, 15, 0, 10), Date.UTC(2024, 2, 15, 23, 50)].map(moment => inThisPlace.format(moment));
+    for (const screen of ['dashboard', 'pulse', 'obsessions', 'achievements', 'timecapsule'] as const) {
+      await moveToScreen(page, screen);
+      await wakeWholePage(page);
+      const dates = new Set((await readStrings(page, '#root')).flatMap(({ text }) =>
+        text.match(/\b(?:Mar(?:ch)? \d{1,2}(?:, 2024)?|2024-03-\d{2})\b/g) ?? []));
+      datesSeen += dates.size;
+      for (const date of dates) {
+        const day = String(Number(date.replace(/,? ?2024-?(03-)?/, '').match(/\d+/)?.[0]));
+        if (!days.includes(day)) wrong.push(`${screen}: says ${date} in ${timezoneId}, where the plays are from March ${days.join(' and ')}`);
+      }
+    }
     await context.close();
   }
-  const wrong = Object.entries(dates).flatMap(([zone, seen]) =>
-    seen.filter(date => !/15/.test(date)).map(date => `${zone}: both plays are from March 15, the page says ${date}`));
   expectNoNewFaults(testInfo, 'dates', { 'wrong date': wrong });
-  expect(Object.values(dates).some(seen => seen.length > 0), 'the dashboard shows the date of the plays').toBe(true);
+  expect(datesSeen, 'the museum shows the dates of the plays').toBeGreaterThan(0);
 });
 
 test.describe('without a connection', () => {

@@ -28,7 +28,7 @@ export const AWKWARD_NAMES = [
   line('toString', 'constructor', '__proto__', '04 Mar 2024 10:00'),
 ].join('\n');
 
-/** One play just before and one just after midnight, both written in the file's own time. */
+/** Two plays at the two ends of one day. Last.fm writes its exports in UTC, so each country sees its own dates. */
 export const AROUND_MIDNIGHT = [
   line('The Midnight', 'Endless Summer', 'Sunset', '15 Mar 2024 00:10'),
   line('The Midnight', 'Endless Summer', 'Jason', '15 Mar 2024 23:50'),
@@ -67,7 +67,9 @@ export function kevinsFigures(): { meaning: string; written: string[] }[] {
   return figures.filter(({ value }) => value >= 1_000).map(({ meaning, value }) => ({
     meaning,
     written: [...new Set([
-      value.toLocaleString('en-US'), value.toLocaleString('es-ES'), value.toLocaleString('de-DE'), String(value),
+      value.toLocaleString('en-US'), value.toLocaleString('de-DE'),
+      // Without its separator, 2011 plays and the year 2011 look the same.
+      ...(value >= 1900 && value < 2100 ? [] : [String(value)]),
     ])],
   }));
 }

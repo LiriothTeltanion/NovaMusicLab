@@ -38,7 +38,7 @@ export function namesPattern(): RegExp {
 
 const words = (list: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list})(?![\\p{L}\\p{N}])`, 'iu');
 
-const BRANDS = /\b(?:nova|music lab|kevin|cusnir|lirioth|teltanion|neopolis|spotify|last\.fm|youtube|apple|listenbrainz|musicbee|musicbrainz|wikidata|wikipedia|wikimedia|commons|deezer|gemini|google|whatsapp|github|linkedin|android|windows|chromecast)\b/giu;
+const BRANDS = /\b(?:nova|music lab|kevin|cusnir|lirioth|teltanion|neopolis|spotify|last\.fm|youtube|apple|listenbrainz|musicbee|musicbrainz|wikidata|wikipedia|wikimedia|commons|deezer|gemini|google|whatsapp|github|linkedin|android|windows|chromecast)\b|\bCC (?:BY|BY-SA|BY-ND|0)\b/giu;
 
 const SPANISH = words(
   'era de|noche|tarde|madrugada|mañana|datos|importados|canci[oó]n|canciones|escuchas?|reproducciones|'
@@ -52,13 +52,16 @@ const ENGLISH = words(
   + 'Iceland|Italy|Spain|Poland|Russia|Brazil|Japan|New Zealand|South Korea|South Africa',
 );
 
+/** The museum says "plays" in Spanish too, as Spanish-speaking listeners do. */
+const SPANISH_LOANWORDS = /(?<![\p{L}])plays(?![\p{L}])/giu;
+
 /** The strings written in a language the visitor did not choose. */
 export function foreignStrings(strings: PageString[], lang: Lang): string[] {
   const unique = new Map(strings.map(item => [item.text, item]));
   return [...unique.values()].filter(({ text }) => {
     const rest = text.replace(namesPattern(), ' ').replace(BRANDS, ' ');
     if (lang === 'en') return SPANISH.test(rest);
-    if (lang === 'es') return ENGLISH.test(rest);
+    if (lang === 'es') return ENGLISH.test(rest.replace(SPANISH_LOANWORDS, ' '));
     return ENGLISH.test(rest) || SPANISH.test(rest);
   }).map(({ text, from }) => `${from === 'text' ? '' : `[${from}] `}${text.slice(0, 120)}`);
 }

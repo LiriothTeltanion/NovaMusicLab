@@ -27,7 +27,12 @@ async function walkWithTab(page: Page): Promise<KeyboardWalk> {
       && !element.closest('[inert]') && element.checkVisibility({ visibilityProperty: true }));
     const before = new Map(stops.map(element => [element as Element, look(element)]));
     Object.assign(window, { __walk: { before, look, left: new Set(stops as Element[]) } });
-    (document.activeElement as HTMLElement | null)?.blur();
+    // The next Tab starts from where the focus last was, even after it is gone.
+    const top = document.createElement('span');
+    top.tabIndex = -1;
+    document.body.prepend(top);
+    top.focus();
+    top.remove();
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   const invisible = new Set<string>();

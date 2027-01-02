@@ -52,11 +52,25 @@ async function whatMoves(page: Page): Promise<string[]> {
 for (const screen of SCREENS) {
   test(`${screen} is a still picture when the visitor asks for no motion`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The motion rules do not depend on the window size.');
+    testInfo.setTimeout(75_000);
     await stayOffline(page);
 
-    await prepareVisit(page, { motion: 'static' });
+    // Switching off what is already moving is harder than starting still.
+    await prepareVisit(page, { motion: 'expressive' });
     await openScreen(page, screen);
-    await expect(page.locator('.nova-app-root')).toHaveAttribute('data-motion', 'static');
+    await wakeWholePage(page);
+    const root = page.locator('.nova-app-root');
+    const control = page.getByTestId('motion-mode-control');
+    for (let press = 0; press < 2 && await root.getAttribute('data-motion') !== 'static'; press += 1) {
+      await control.evaluate(element => (element as HTMLButtonElement).click());
+    }
+    await expect(root).toHaveAttribute('data-motion', 'static');
+    await page.waitForTimeout(1_200);
+    const afterSwitching = await whatMoves(page);
+
+    await page.reload();
+    await waitForScreen(page, screen);
+    await expect(root).toHaveAttribute('data-motion', 'static');
     await wakeWholePage(page);
     await page.waitForTimeout(600);
     const withStaticMode = await whatMoves(page);
@@ -72,6 +86,7 @@ for (const screen of SCREENS) {
     const withSystemSetting = await whatMoves(page);
 
     expectNoNewFaults(testInfo, screen, {
+      'keeps moving after switching to static': afterSwitching,
       'moves in static mode': withStaticMode,
       'moves with reduced motion': withSystemSetting,
     });

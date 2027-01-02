@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoNewFaults } from './support/faults';
 import { foreignStrings } from './support/languages';
 import { measureLayout } from './support/layout';
+import { newSmallText } from './support/smallText';
 import {
   LANGS, SCREENS, openScreen, prepareVisit, readStrings, stayOffline, wakeWholePage, watchProblems,
 } from './support/museum';
@@ -14,7 +15,7 @@ const BROKEN_VALUE = /\b(?:undefined|NaN|Infinity|Invalid Date|null)\b|\[object 
 
 async function accessibilityFaults(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
-  return violations.flatMap(({ id, nodes }) => nodes.map(node => `${id}: ${node.target.join(' ')}`));
+  return violations.map(({ id, help, nodes }) => `${id}: ${help} (${nodes.length}, first ${nodes[0].target.join(' ')})`);
 }
 
 /** The number in the room menu and the one in the room header name the same chapter. */
@@ -30,6 +31,15 @@ async function chapterNumberFaults(page: Page) {
   return numbers.menu !== null && numbers.header !== null && numbers.menu !== numbers.header
     ? [`the menu says ${numbers.menu} and the header says ${numbers.header}`]
     : [];
+}
+
+/** 360 pixels is still the most common narrow phone. Nothing may stick out there either. */
+async function onNarrowPhone(page: Page, project: string): Promise<Record<string, string[]>> {
+  if (project !== 'mobile-chromium') return {};
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.waitForTimeout(150);
+  const { overflow } = await measureLayout(page);
+  return { 'wider than a 360 pixel phone': overflow > 0 ? [`${overflow}px`] : [] };
 }
 
 for (const screen of SCREENS) {
@@ -55,8 +65,9 @@ for (const screen of SCREENS) {
         'broken value': strings.filter(({ text }) => BROKEN_VALUE.test(text)).map(({ text }) => text.slice(0, 120)),
         'another language': foreignStrings(strings, lang),
         'wider than the window': layout.overflow > 0 ? [`${layout.overflow}px`] : [],
-        'text too small': layout.tiny,
+        'text too small': newSmallText(`${testInfo.project.name} ${screen}`, layout.tiny),
         'text cut off': layout.cut,
+        ...await onNarrowPhone(page, testInfo.project.name),
         'chapter number': await chapterNumberFaults(page),
         accessibility: lang === 'es' ? [] : await accessibilityFaults(page),
       });
