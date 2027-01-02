@@ -79,6 +79,15 @@ describe('InteractiveGlobe', () => {
     expect(canvas).toHaveAttribute('data-dragging', 'false');
   });
 
+  it('brings the chosen country to the middle of the globe', () => {
+    renderGlobe({ selectedCountry: 'Israel' });
+    const [x, y] = screen.getByRole('button', { name: /Israel: 2,400 plays/i })
+      .getAttribute('transform')!.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
+
+    expect(x).toBeCloseTo(0, 3);
+    expect(y).toBeCloseTo(0, 3);
+  });
+
   it('renders a stable wider dossier with a 44px close action and sorted artists', async () => {
     const user = userEvent.setup();
     const onSelectCountry = renderGlobe({ selectedCountry: 'Israel', lang: 'he' });

@@ -110,6 +110,9 @@ const COUNTRY_COORDS: Record<string, { lat: number; lon: number }> = {
 const size = 300;
 const center = size / 2;
 const R = 115; // Globe radius
+// Starts over the Atlantic, with America and Europe both in view.
+const DEFAULT_ROTATION = 0.65;
+const DEFAULT_TILT = -0.5;
 
 // Precomputed unit-sphere basis per vertex: a = cosφ·sinθ, b = cosφ·cosθ, c = sinφ.
 // sin(θ+rot)/cos(θ+rot) expand into multiply-adds of these, so re-projecting the
@@ -148,13 +151,14 @@ export default function InteractiveGlobe({
   const continuousMotion = useContinuousMotion(containerRef);
   
   // Rotation axes: Y (rotation/yaw) and X (tilt/pitch)
-  const [rotation, setRotation] = useState(0);
-  const [tilt, setTilt] = useState(0.2); 
+  const [rotation, setRotation] = useState(DEFAULT_ROTATION);
+  // A negative tilt looks at the northern half, where most of the lights are.
+  const [tilt, setTilt] = useState(DEFAULT_TILT);
   const [isDragging, setIsDragging] = useState(false);
   const [isCentering, setIsCentering] = useState(false);
 
   const targetRotationRef = useRef(0);
-  const targetTiltRef = useRef(0.2);
+  const targetTiltRef = useRef(DEFAULT_TILT);
   const dragStartX = useRef(0);
   const dragStartY = useRef(0);
   const [hoveredCountry, setHoveredCountry] = useState<CountryConfig | null>(null);
@@ -203,7 +207,7 @@ export default function InteractiveGlobe({
     if (coords) {
       // Convert target lat/lon to target angles to bring it to the center front (0, 0, R)
       targetRotationRef.current = -(coords.lon * Math.PI) / 180;
-      targetTiltRef.current = (coords.lat * Math.PI) / 180;
+      targetTiltRef.current = -(coords.lat * Math.PI) / 180;
       if (continuousMotion) {
         setIsCentering(true);
       } else {
@@ -299,7 +303,7 @@ export default function InteractiveGlobe({
 
     setRotation(r => r + deltaX * 0.006);
     // Constrain tilt to prevent flipping over poles.
-    setTilt(t => Math.max(-Math.PI / 3, Math.min(Math.PI / 3, t + deltaY * 0.006)));
+    setTilt(t => Math.max(-Math.PI / 3, Math.min(Math.PI / 3, t - deltaY * 0.006)));
     dragStartX.current = e.clientX;
     dragStartY.current = e.clientY;
   };
@@ -400,8 +404,9 @@ export default function InteractiveGlobe({
     const home = homeCountry ? COUNTRY_COORDS[homeCountry] : undefined;
     if (!home) return [];
     const from = projectPoint(home.lat, home.lon, R);
+    if (from.z < 0) return [];
     return projectedPoints
-      .filter(({ config, visible }) => visible && config.name !== homeCountry)
+      .filter(({ config, z }) => z >= 0 && config.name !== homeCountry)
       .map(({ config, x, y }) => {
         // The midpoint is lifted a quarter above the surface.
         const mid = projectPoint((home.lat + config.lat) / 2, (home.lon + config.lon) / 2, R * 1.25);
@@ -493,7 +498,7 @@ export default function InteractiveGlobe({
                   key={config.name}
                   className="dial-globe__spot"
                   transform={`translate(${x}, ${y})`}
-                  style={{ opacity: isFront ? 1 : 0.18, pointerEvents: isFront ? 'auto' : 'none' }}
+                  style={{ opacity: isFront ? 1 : 0, pointerEvents: isFront ? 'auto' : 'none' }}
                   role="button"
                   tabIndex={isFront ? 0 : -1}
                   aria-label={`${localizeCountryName(config.name, lang)}: ${config.plays.toLocaleString(locale)} ${copy.plays}`}

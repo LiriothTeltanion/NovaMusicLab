@@ -57,7 +57,7 @@
 
 /* From the edge of the record to the last grooves before the label. */
 .liner-deck__swing {
-  transform: rotate(calc(10deg + var(--liner-progress) * 17deg));
+  transform: rotate(calc(5deg + var(--liner-progress) * 19deg));
   transform-origin: 92px 10px;
   transition: transform 900ms var(--motion-ease);
 }
