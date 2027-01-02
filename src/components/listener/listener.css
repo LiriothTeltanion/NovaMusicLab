@@ -442,11 +442,6 @@
   background: transparent;
 }
 
-@media print {
-  .lst-disc__share { stroke-dashoffset: calc(1 - var(--lst-share, 0)); }
-  .lst-cover img, .lst-portrait .studio-photo__image { opacity: 1; }
-}
-
 /* ── On paper: dark ink, and pictures that have not faded in yet. ───────── */
 @media print {
   .lst {
@@ -458,5 +453,6 @@
     color: #0a1220;
   }
 
+  .lst-disc__share { stroke-dashoffset: calc(1 - var(--lst-share, 0)); }
   .lst-cover img, .studio-photo__image { opacity: 1 !important; }
 }
