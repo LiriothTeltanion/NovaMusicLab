@@ -59,6 +59,32 @@ test('audio lab retains the local file boundary and synthetic comparison control
   await expect(page.getByRole('heading', { name: 'Synthetic track', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Put another track beside it' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Clear file' })).toBeVisible();
+  // A deterministic, non-musical PCM test tone; no remote or licensed music.
+  const rate = 22_050;
+  const frames = rate * 2;
+  const wav = Buffer.alloc(44 + frames * 2);
+  wav.write('RIFF');
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(frames * 2, 40);
+  for (let index = 0; index < frames; index++) {
+    wav.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * index / rate) * 3_000), 44 + index * 2);
+  }
+  await page.locator('.audio-lab__comparison input[type=file]').setInputFiles({
+    name: 'synthetic-reference-with-a-long-name.wav',
+    mimeType: 'audio/wav',
+    buffer: wav,
+  });
+  const measured = page.locator('.audio-lab__comparison tbody tr');
+  await expect.poll(() => measured.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
 });
 

@@ -953,7 +953,21 @@
 
 .audio-lab__comparison {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
+}
+
+@media (max-width: 639px) {
+  /* Four measurement columns, including long file names, must remain
+     readable without making the physical phone viewport wider. */
+  .audio-lab__comparison .audio-lab__table {
+    table-layout: fixed;
+  }
+
+  .audio-lab__comparison .audio-lab__table :is(th, td) {
+    padding-inline-end: 0.35rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .audio-lab__comparison .audio-lab__subhead {
