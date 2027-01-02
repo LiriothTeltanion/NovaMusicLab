@@ -19,9 +19,9 @@ jobs:
       matrix:
         include:
           - { name: measures, tests: 'e2e/tmp-listener-measure.spec.ts' }
-          - { name: screens, tests: 'e2e/screens.spec.ts -g "^(dashboard|personality|cultural|insights|report) "' }
-          - { name: content, tests: 'e2e/content.spec.ts -g "^(dashboard|personality|cultural|insights|report) "' }
-          - { name: keyboard-and-motion, tests: 'e2e/keyboard.spec.ts e2e/motion.spec.ts e2e/controls.spec.ts -g "^(dashboard|personality|cultural|insights|report) "' }
+          - { name: screens, tests: 'e2e/screens.spec.ts', only: '^(dashboard|personality|cultural|insights|report) ' }
+          - { name: content, tests: 'e2e/content.spec.ts', only: '^(dashboard|personality|cultural|insights|report) ' }
+          - { name: keyboard-and-motion, tests: 'e2e/keyboard.spec.ts e2e/motion.spec.ts e2e/controls.spec.ts', only: '^(dashboard|personality|cultural|insights|report) ' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,4 +46,6 @@ jobs:
         env:
           CI: ''
           NML_E2E_SURVEY: '1'
-        run: eval "npx playwright test ${{ matrix.tests }} --reporter=list --trace=off --retries=0"
+          TESTS: ${{ matrix.tests }}
+          ONLY: ${{ matrix.only || '.' }}
+        run: npx playwright test $TESTS -g "$ONLY" --reporter=list --trace=off --retries=0
