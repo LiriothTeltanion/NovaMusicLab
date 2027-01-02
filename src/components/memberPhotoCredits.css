@@ -1,0 +1,54 @@
+.member-photo-credits {
+  margin-block-start: 0.6rem;
+  color: var(--type-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* A finger-sized row on phones, as the accessibility guide asks. */
+.member-photo-credits summary {
+  display: list-item;
+  padding-block: 0.85rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.member-photo-credits summary:hover,
+.member-photo-credits li > bdi {
+  color: var(--fg);
+}
+
+.member-photo-credits ul {
+  display: grid;
+  gap: 0.6rem;
+  padding-block-end: 0.4rem;
+}
+
+.member-photo-credits li {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.member-photo-credits li > bdi {
+  font-weight: 700;
+}
+
+.member-photo-credit {
+  color: var(--type-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.member-photo-credit a {
+  display: inline-block;
+  padding-block: 0.2rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.member-photo-credit a:hover {
+  color: var(--fg);
+}

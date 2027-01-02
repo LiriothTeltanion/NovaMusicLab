@@ -81,4 +81,20 @@ describe('BandLineup', () => {
     const card = screen.getByRole('group', { name: 'Zzz Unphotographed Person' });
     expect(within(card).getByText(copy.lineupNoPhoto)).toBeInTheDocument();
   });
+
+  it('credits the photo in the card and never calls it missing beside it', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('nml_lang', 'en');
+    // This photo lives in member_images.json only. The card used to look for it
+    // in member_enrichment.json and say that no portrait was on record.
+    renderLineup([
+      { name: 'Billy Hamilton', roles: ['bass'], begin: '2000', end: null, current: true },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: `${copy.memberOpenHint}: Billy Hamilton` }));
+
+    const card = screen.getByRole('group', { name: 'Billy Hamilton' });
+    expect(within(card).queryByText(copy.lineupNoPhoto)).not.toBeInTheDocument();
+    expect(await within(card).findByRole('link', { name: /^Biha/ })).toBeInTheDocument();
+  });
 });
