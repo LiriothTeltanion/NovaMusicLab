@@ -22,9 +22,18 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
   compiler strips the section unless `--include-first-listens` is passed, so
   the public bundle only gains these exact dates after a manifest review;
   until then the room renders first listens as unavailable.
+- Recorded author, licence, source page and identity evidence for every
+  band-member photo in `member_image_credits.json`, outside the app bundle. A
+  test now fails when a member photo ships without them.
 
 ### Fixed
 
+- Corrected band-member portraits that showed a namesake or an object, such as
+  a footballer, a 1726 church clock or the actor Jordan Fisher in place of
+  Jordan Fish, and four that no longer load. Members without a verified open
+  photo show their initials.
+- Removed birth dates and links that belonged to namesakes from the cards of
+  Jordan Fish, Chris Roberts, Darren White and Jimmy Jay.
 - Preserve keyboard focus and scroll position when a museum room finishes loading after a visitor dismisses the map. A 360 px browser test now delays the dashboard until Escape has returned focus to its trigger.
 
 - Preserved audited release media across same-version documentation-only

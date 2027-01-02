@@ -1,3 +1,6 @@
+import { LiriothSignature, SignalRail } from './components/LiriothSignal';
+import { RoomEtching } from './components/RoomEtching';
+import { crystalIcon } from './components/CrystalIcon';
 import CreatorFooterLinks from './components/CreatorFooterLinks';
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
@@ -50,8 +53,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import CreatorCvLink from './components/CreatorCvLink';
 import NovaMark from './components/NovaMark';
 import NovaWordmark from './components/NovaWordmark';
-import SectionNarrative from './components/SectionNarrative';
-import LocalVisitorProfileCard from './components/visitor/LocalVisitorProfileCard';
+// Upload-room only, inside the room Suspense below: keep both off the landing.
+const SectionNarrative = React.lazy(() => import('./components/SectionNarrative'));
+const LocalVisitorProfileCard = React.lazy(() => import('./components/visitor/LocalVisitorProfileCard'));
 import type {
   DatasetOperationCoordinator,
   DatasetOperationKind,
@@ -75,7 +79,9 @@ import {
 // desktop visitors never download the mobile navigation implementation.
 const MobileNavigationGate = React.lazy(() => import('./components/MobileNavigationGate'));
 const BackToTop = React.lazy(() => import('./components/BackToTop'));
-import ExpeditionConsole from './components/shell/ExpeditionConsole';
+// Absent from the hero, so its search palette and archive capsule stay out of
+// the landing bundle and load with the first room instead.
+const ExpeditionConsole = React.lazy(() => import('./components/shell/ExpeditionConsole'));
 import {
   MUSEUM_HUB_ENTRY_ROOMS,
   MUSEUM_HUB_ROOMS,
@@ -314,7 +320,7 @@ function SidebarMotif({ motif, color, secondary }: { motif: NavIconMotif; color:
 
 function SidebarSignalIcon({ icon: Icon, color, secondary, motif, active, index }: SidebarSignalIconProps) {
   return (
-    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
+    <span className="nova-bezel relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
       <span className="absolute -inset-1 rounded-[inherit] blur-md transition-opacity"
         style={{ background: `linear-gradient(135deg, ${color}55, ${secondary}35)`, opacity: active ? 0.58 : 0.22 }} />
       <span className="absolute inset-0 overflow-hidden rounded-[inherit] border"
@@ -332,14 +338,14 @@ function SidebarSignalIcon({ icon: Icon, color, secondary, motif, active, index 
       <span className="relative z-10 rounded-xl border border-white/15 bg-black/20 p-1.5 backdrop-blur-sm">
         <Icon className="h-3.5 w-3.5" style={{ color, filter: active ? `drop-shadow(0 0 8px ${color})` : `drop-shadow(0 0 5px ${color}75)` }} />
       </span>
-      <span aria-hidden="true" className="absolute -left-1.5 -top-1.5 z-20 hidden h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-black md:flex"
+      {index >= 0 && <span aria-hidden="true" className="nova-serial absolute -left-1.5 -top-1.5 z-20 hidden h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-black md:flex"
         style={{
           color: active ? '#020617' : color,
           backgroundColor: active ? color : 'rgba(2, 6, 23, 0.72)',
           border: `1px solid ${color}55`,
         }}>
         <span className="nova-ordinal-badge" data-ordinal={index + 1} />
-      </span>
+      </span>}
     </span>
   );
 }
@@ -626,6 +632,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
     }
   });
   const effectiveMotionMode: MotionMode = reduceMotion ? 'static' : motionMode;
+  const [isBackdropLive, setIsBackdropLive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(getMuseumSoundEnabled);
   const [baseMusicData, setBaseMusicData] = useState<MusicDnaData>(() => boot.data);
   const [genreAssignments, setGenreAssignments] = useState<GenreAssignment[]>(() => boot.genreAssignments);
@@ -840,6 +847,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
       const visual = MUSEUM_VISUAL_IDENTITY[item.id];
       return {
         ...item,
+        icon: crystalIcon(item.id, item.icon),
         color: visual.palette[0],
         secondary: visual.palette[1],
         motif: visual.navMotif,
@@ -1171,10 +1179,10 @@ function AppInner({ boot }: { boot: AppBoot }) {
   }, [isDatasetOperationCurrent, resolveDatasetOperationIntent]);
 
   const renderNavItem = (item: typeof menuItems[number], group: typeof navGroups[number]) => {
-    const idx = menuItems.findIndex(candidate => candidate.id === item.id);
+    const idx = getMuseumRoomProgress(allRoomNavigationItems, item.id).chapterIndex;
     const active = activeTab === item.id;
     return (
-      <button key={item.id} onClick={() => goToTab(item.id as Tab)}
+      <button key={item.id} data-room={item.id} data-hub={group.id} onClick={() => goToTab(item.id as Tab)}
         aria-current={active ? 'page' : undefined}
         aria-label={`${item.label} - ${group.label}`}
         title={`${item.label} · ${group.label}`}
@@ -1184,7 +1192,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
           color: item.color,
           background: `linear-gradient(135deg, ${item.color}16, ${item.secondary}08)`,
           boxShadow: `0 0 18px ${item.color}22`,
-        } : { borderColor: 'transparent', color: '#6b7280' }}>
+        } : { borderColor: 'transparent', color: '#c0ccdf' }}>
         <span className="absolute inset-y-1 left-1 w-px rounded-full opacity-0 transition-opacity group-hover:opacity-60"
           style={{ backgroundColor: item.color }} />
         <SidebarSignalIcon
@@ -1195,7 +1203,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
           active={active}
           index={idx}
         />
-        <span className="nova-sidebar__label flex-1 text-start leading-tight">{item.label}</span>
+        <span className="nova-sidebar__label flex-1 text-start leading-tight">{item.label}{item.id !== 'hero' && <RoomEtching room={item.id} />}</span>
         <span className="nova-sidebar__tooltip" aria-hidden="true">
           <strong>{item.label}</strong>
           <small>{group.label}</small>
@@ -1339,6 +1347,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
     <div
       className="nova-app-root relative flex min-h-screen min-w-0 flex-col"
       data-motion={effectiveMotionMode}
+      data-lt-finish={tc.mode === 'light' ? 'silver' : 'midnight'}
       data-room={activeTab}
       style={{ backgroundColor: tc.bg, color: 'var(--fg)' }}
     >
@@ -1356,18 +1365,19 @@ function AppInner({ boot }: { boot: AppBoot }) {
       >
         {skipToContentLabel}
       </a>
-      {activeTab !== 'hero' && effectiveMotionMode === 'expressive' ? (
+      {activeTab !== 'hero' && effectiveMotionMode === 'expressive' && !isBackdropLive ? (
         <Suspense fallback={null}>
           <InteractiveBackdrop data={musicData} motionMode={effectiveMotionMode} />
         </Suspense>
       ) : null}
-      <DynamicMuseumBackground activeTab={activeTab} data={musicData} motionMode={effectiveMotionMode} />
+      <DynamicMuseumBackground activeTab={activeTab} data={musicData} motionMode={effectiveMotionMode} onLiveChange={setIsBackdropLive} />
 
       {/* ── Navbar ── */}
       <header data-testid="museum-app-header" className="nova-app-header sticky top-0 z-40 w-full border-b px-2 py-2 backdrop-blur-md sm:px-4"
         style={{ backgroundColor: `${tc.bg}99`, borderBottomColor: `${tc.c1}18` }}>
         
         {/* Logo */}
+        <div className="lt-bus" aria-hidden="true"><SignalRail /><SignalRail /></div>
         <button
           className="nova-app-brand flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center gap-3 text-start"
           onClick={() => goToTab('hero')}
@@ -1640,6 +1650,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
       </header>
 
       {activeTab !== 'hero' && (
+        <Suspense fallback={null}>
         <ExpeditionConsole
           activeRoomId={activeTab}
           data={filteredData}
@@ -1653,6 +1664,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
           onNavigate={navigateFromCommand}
           onOpenArchive={() => goToTab('upload')}
         />
+        </Suspense>
       )}
 
       {/* ── Main ── */}
@@ -1674,7 +1686,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
         <div data-testid="museum-app-shell" className="nova-app-shell z-10 flex w-full min-w-0 flex-1 flex-col md:flex-row">
           {/* Sidebar */}
           <aside data-testid="museum-sidebar" className="nova-app-sidebar hidden shrink-0 md:sticky md:block md:self-start md:overflow-y-auto"
-            style={{ backgroundColor: `${tc.bg}60`, borderInlineEndColor: `${tc.c1}10` }}>
+            style={{ backgroundColor: `${tc.bg}df`, borderInlineEndColor: `${tc.c1}10` }}>
             <nav className="flex flex-row md:flex-col overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0">
               {navGroups.map(group => {
                 const groupItems = hubMenuItems.filter(item => item.group === group.id);
@@ -1748,6 +1760,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
             </nav>
             <div className="nova-sidebar__brand hidden flex-col items-center gap-1 border-t pt-4 mt-2 md:flex"
               style={{ borderTopColor: `${tc.c1}12` }}>
+              {!isPersonalArchive && <LiriothSignature light={tc.mode === 'light'} animated={effectiveMotionMode === 'expressive'} />}
               <span className="font-mono text-xs text-gray-600">Nova Music Lab</span>
               {!isPersonalArchive && (
                 <span className="font-mono text-xs font-bold" style={{ color: tc.c3 }}>✧ LIRIOTH TELTANION ✧</span>
@@ -1885,6 +1898,7 @@ function AppInner({ boot }: { boot: AppBoot }) {
       )}
 
       <footer className="nova-app-credits">
+        <div className="lt-outro"><SignalRail /><LiriothSignature light={tc.mode === 'light'} animated={effectiveMotionMode === 'expressive'} /><SignalRail /></div>
         <CreatorFooterLinks lang={lang} />
       </footer>
 

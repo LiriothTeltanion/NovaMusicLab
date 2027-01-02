@@ -179,6 +179,77 @@ describe('Last.fm local history export', () => {
     expect(caught?.message).not.toContain(API_KEY);
   });
 
+  describe('when Last.fm refuses the request', () => {
+    async function failureFor(reply) {
+      const fetchImpl = vi.fn(async () => reply);
+      let caught;
+      try {
+        await fetchLastfmHistory({
+          apiKey: API_KEY,
+          lastfmUser: 'synthetic-listener',
+          to: 500,
+          fetchImpl,
+          sleepImpl: async () => {},
+        });
+      } catch (error) {
+        caught = error;
+      }
+      return { message: caught?.message ?? '', attempts: fetchImpl.mock.calls.length };
+    }
+
+    it.each([
+      [403, 10, 'HTTP 403: API error 10 (invalid API key).'],
+      [403, 17, 'HTTP 403: API error 17 (the profile keeps its recent listening private).'],
+      [403, 26, 'HTTP 403: API error 26 (the API key is suspended).'],
+      [404, 6, 'HTTP 404: API error 6 (user not found).'],
+      [400, 13, 'HTTP 400: API error 13 (request rejected).'],
+    ])('explains HTTP %i with API code %i in our own words', async (status, error, expected) => {
+      const { message, attempts } = await failureFor(response(
+        { error, message: `refused ${API_KEY} at https://ws.audioscrobbler.com/2.0/?api_key=${API_KEY}` },
+        { status },
+      ));
+
+      expect(message).toBe(`Last.fm request failed with ${expected}`);
+      expect(attempts).toBe(1);
+    });
+
+    it('points at the subscription when a 403 carries no API code', async () => {
+      const withoutCode = await failureFor(response({ message: 'Forbidden' }, { status: 403 }));
+      const withoutJson = await failureFor({
+        ok: false,
+        status: 403,
+        headers: { get: () => null },
+        json: async () => { throw new SyntaxError(`Unexpected token < in "${API_KEY}"`); },
+      });
+
+      for (const { message } of [withoutCode, withoutJson]) {
+        expect(message).toContain('HTTP 403 and no API error code');
+        expect(message).toContain('may need an active Last.fm subscription');
+        expect(message).not.toContain('Forbidden');
+        expect(message).not.toContain(API_KEY);
+      }
+    });
+
+    it('never repeats the response body, the request URL or the API key', async () => {
+      const leaky = `https://ws.audioscrobbler.com/2.0/?api_key=${API_KEY}&user=synthetic-listener`;
+      for (const status of [200, 400, 403, 500]) {
+        const { message } = await failureFor(response({ error: leaky, message: leaky }, { status }));
+
+        expect(message).toContain('Last.fm');
+        expect(message).not.toContain(API_KEY);
+        expect(message).not.toContain('audioscrobbler');
+        expect(message).not.toContain('synthetic-listener');
+      }
+    });
+
+    it('still reports the API code once the retry budget for a server failure is spent', async () => {
+      const { message, attempts } = await failureFor(response({ error: 11 }, { status: 503 }));
+
+      expect(attempts).toBe(5);
+      expect(message).toBe('Last.fm request failed with HTTP 503: API error 11 (the service is offline).');
+    });
+  });
+
   it('round-trips commas, quotes, Unicode and newlines through Nova parser', () => {
     const rows = [{
       artist: 'Björk, Guðmundsdóttir',

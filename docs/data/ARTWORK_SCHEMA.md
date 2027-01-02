@@ -47,6 +47,60 @@ Their reviewed CDN asset tokens are pinned too, so changing a row's `source`
 label cannot make an unrelated provider image pass; provider artwork refreshes
 must update the policy in the same reviewed change.
 
+## Band-member portraits
+
+Files: `src/data/member_images.json` and the `photo` field of
+`src/data/member_enrichment.json`. When both hold a photo, the second one is
+shown. Identity and credit live in `src/data/member_image_credits.json`, which
+the app does not import, so it adds nothing to the bundle.
+
+```json
+{
+  "portraits": {
+    "arttu kuosmanen": {
+      "alsoKnownAs": ["Archie Cruz"],
+      "photos": [
+        {
+          "file": "Tuska 20130630 - Santa Cruz - 02.jpg",
+          "identity": ["category"],
+          "evidence": "Category: Archie Cruz. Category: Santa Cruz Tuska 2013"
+        }
+      ]
+    }
+  },
+  "files": {
+    "Tuska 20130630 - Santa Cruz - 02.jpg": {
+      "author": "Cecil",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Tuska_20130630_-_Santa_Cruz_-_02.jpg",
+      "width": 2030
+    }
+  }
+}
+```
+
+- A photo found by name is only a candidate: the footballer, the clockmaker and
+  the actor share their names with musicians. Identity comes from the source
+  page (`title`, `description`, `category`) or from the Wikipedia article or
+  Wikidata item that uses the file (`wikipedia`). Likeness is never evidence.
+- `evidence` quotes what names the person. `alsoKnownAs` holds a stage name or
+  another spelling when the source uses that one.
+- `width` is the width of the original in pixels, for choosing large crops.
+- An `upload.wikimedia.org` address is accepted only when its folder matches the
+  MD5 of the file name, because any other folder answers 404.
+- `rejectedPhotos` and `rejectedEntities` record each wrong match and what it
+  really shows. The portrait scripts read both lists, so a later run cannot
+  bring one back.
+- `enrich_members_wikidata.mjs` accepts a person only when the MusicBrainz id
+  on Wikidata is the one in `scripts/member_mbids.json`.
+- Without a photo that meets all of this, the member keeps the initials
+  monogram.
+
+To add a photo, read its source page, add both records and run
+`npx vitest run scripts/memberPortraits.test.mjs`. `npm run test` runs the same
+gate, so a photo without checked identity and credit fails CI.
+
 ## Album art
 
 File: `src/data/album_images.json`

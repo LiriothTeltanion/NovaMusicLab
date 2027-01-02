@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Calendar,
@@ -34,6 +34,10 @@ import {
   type HeroConstellationArtist,
 } from '../utils/heroArtistConstellation';
 import type { MotionMode } from './museumVisualIdentity';
+import ListeningTerrain, { TerrainReader } from './hero/ListeningTerrain';
+import { buildHeroHorizonSeries, buildHeroRanges } from './hero/heroHorizonSeries';
+import { createTerrainFocusStore, peakIndex } from './hero/terrainFocus';
+import CoverStories from './hero/CoverStories';
 import NovaReleaseStory, { NOVA_RELEASE_STORY_ID } from './hero/NovaReleaseStory';
 import {
   CURRENT_NOVA_RELEASE,
@@ -139,11 +143,11 @@ const HERO_LOCAL_COPY: Record<Lang, HeroLocalCopy> = {
   es: {
     sourceOverlap: 'de las canciones aparecen en más de una fuente',
     flagshipBadge: 'KEVIN CUSNIR / LIRIOTH TELTANION · ARCHIVO REAL',
-    flagshipSubtitle: '✧ Una historia musical personal convertida en museo ✧',
+    flagshipSubtitle: 'Una historia musical personal convertida en museo',
     flagshipSupport: 'Explora artistas, épocas, géneros, obsesiones y patrones emocionales creativos dentro del historial real de Kevin. Después puedes cargar tus propios archivos exportados y crear un museo privado en este navegador. Las lecturas son interpretativas, transparentes y no clínicas.',
     personalBadge: years => `✨ ${years} ${years === 1 ? 'Año' : 'Años'} en Tu Archivo`,
     personalTimelineUnavailable: '✨ Cronología del archivo no disponible',
-    personalSubtitle: '✧ Tu Universo Musical ✧',
+    personalSubtitle: 'Tu Universo Musical',
     personalSupport: 'Tu archivo está listo. Explora artistas, épocas, géneros y patrones emocionales creativos; añade otras exportaciones cuando quieras. Todo permanece privado y local en este navegador, y ninguna lectura es un diagnóstico.',
     flagshipQuestion: '¿Qué puede contar una vida de escucha sobre la persona detrás de la música?',
     personalQuestion: '¿Qué historia aparece cuando miras toda tu escucha como un mapa?',
@@ -184,11 +188,11 @@ const HERO_LOCAL_COPY: Record<Lang, HeroLocalCopy> = {
   en: {
     sourceOverlap: 'of songs show up in more than one source',
     flagshipBadge: 'KEVIN CUSNIR / LIRIOTH TELTANION · REAL ARCHIVE',
-    flagshipSubtitle: '✧ One personal music history, transformed into a museum ✧',
+    flagshipSubtitle: 'One personal music history, transformed into a museum',
     flagshipSupport: 'Explore artists, eras, genres, obsessions and creative emotional patterns in Kevin’s real listening history. Then upload your own exports to build a private museum in this browser. Readings are interpretive, transparent and non-clinical.',
     personalBadge: years => `✨ ${years} ${years === 1 ? 'Year' : 'Years'} in Your Archive`,
     personalTimelineUnavailable: '✨ Archive timeline unavailable',
-    personalSubtitle: '✧ Your Musical Universe ✧',
+    personalSubtitle: 'Your Musical Universe',
     personalSupport: 'Your archive is ready. Explore artists, eras, genres and creative emotional patterns; add other exports whenever you want. Everything stays private and local in this browser, and no reading is a diagnosis.',
     flagshipQuestion: 'What can a lifetime of listening reveal about the person behind the music?',
     personalQuestion: 'What story appears when you see your whole listening history as a map?',
@@ -229,11 +233,11 @@ const HERO_LOCAL_COPY: Record<Lang, HeroLocalCopy> = {
   he: {
     sourceOverlap: 'מהשירים מופיעים ביותר ממקור אחד',
     flagshipBadge: 'KEVIN CUSNIR / LIRIOTH TELTANION · ארכיון אמיתי',
-    flagshipSubtitle: '✧ היסטוריה מוזיקלית אישית שהפכה למוזיאון ✧',
+    flagshipSubtitle: 'היסטוריה מוזיקלית אישית שהפכה למוזיאון',
     flagshipSupport: 'אפשר לחקור אמנים, תקופות, ז׳אנרים, אובססיות ודפוסים רגשיים יצירתיים בהיסטוריית ההאזנה האמיתית של Kevin. אחר כך אפשר להעלות ייצואים אישיים ולבנות מוזיאון פרטי בדפדפן הזה. הקריאות פרשניות, שקופות ואינן קליניות.',
     personalBadge: years => years === 1 ? '✨ שנה אחת בארכיון שלך' : `✨ ${years} שנים בארכיון שלך`,
     personalTimelineUnavailable: '✨ ציר הזמן של הארכיון אינו זמין',
-    personalSubtitle: '✧ היקום המוזיקלי שלך ✧',
+    personalSubtitle: 'היקום המוזיקלי שלך',
     personalSupport: 'הארכיון שלך מוכן. אפשר לחקור אמנים, תקופות, ז׳אנרים ודפוסים רגשיים יצירתיים ולהוסיף ייצואים נוספים בכל זמן. הכול נשאר פרטי ומקומי בדפדפן הזה, ואף קריאה אינה אבחנה.',
     flagshipQuestion: 'מה יכולה היסטוריית האזנה שלמה לספר על האדם שמאחורי המוזיקה?',
     personalQuestion: 'איזה סיפור מופיע כשמביטים בכל היסטוריית ההאזנה כמפה?',
@@ -343,6 +347,15 @@ export default function HeroSection({
       .filter(era => era.plays > 0 && Number.isFinite(era.year))
       .sort((a, b) => b.plays - a.plays)[0] ?? null;
   }, [data?.yearly_eras]);
+
+  const horizonSeries = useMemo(
+    () => buildHeroHorizonSeries({ monthly_activity: data?.monthly_activity, yearly_eras: data?.yearly_eras }),
+    [data?.monthly_activity, data?.yearly_eras],
+  );
+  const horizonRanges = useMemo(() => buildHeroRanges(horizonSeries), [horizonSeries]);
+  const terrainFocus = useMemo(() => createTerrainFocusStore(peakIndex(horizonSeries)), [horizonSeries]);
+  const firstScreenRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLButtonElement>(null);
 
   const archiveYearSpan = useMemo(() => {
     const years = (data?.yearly_eras ?? [])
@@ -618,7 +631,7 @@ export default function HeroSection({
     <main
       id="main-content"
       tabIndex={-1}
-      className="nova-hero relative min-h-screen overflow-hidden text-[var(--fg)]"
+      className="nova-hero relative min-h-screen overflow-clip text-[var(--fg)]"
       data-motion={motionMode}
       aria-labelledby="nova-hero-title"
     >
@@ -635,6 +648,16 @@ export default function HeroSection({
         <AnimatedParticles count={motionMode === 'expressive' ? 20 : 8} intensity="subtle" />
       ) : null}
 
+      <div ref={firstScreenRef} className="nova-hero__first">
+      <ListeningTerrain
+        series={horizonSeries}
+        ranges={horizonRanges}
+        focus={terrainFocus}
+        lang={lang}
+        motion={shouldReduceMotion ? 'static' : motionMode}
+        frameRef={firstScreenRef}
+        sunRef={portraitRef}
+      />
       <div className="nova-hero__viewport relative z-10" data-testid="hero-first-viewport">
         <motion.header
           initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
@@ -645,6 +668,60 @@ export default function HeroSection({
           {/* No wordmark here. The h1 below carries the full lockup - mark and
               both words - so a second, smaller copy a few hundred pixels above
               it was the same mark twice on one screen. */}
+          {/* Personal author mark, drawn from the original profile signature;
+              not an archive owner name or a visitor-derived listening signal. */}
+          <div className="nova-hero__author-rail" dir="ltr" aria-hidden="true">
+            <svg className="nova-hero__author-signature" viewBox="35 20 678 244" focusable="false">
+              <g className="nova-hero__author-ink">
+              <path d="M156 35L137 94L119 151L102 203L80 213L96 162L115 105L133 45Z" />
+              <path d="M133 111L166 87L199 61L233 34L210 44L177 72L144 98L111 121Z" />
+              <path d="M134 114L158 139L183 163L211 185L188 195L161 174L135 150L111 124Z" />
+              <path d="M352 71L326 50L292 51L259 74L238 113L236 151L253 180L283 187L316 176L344 150L321 160L293 187L261 198L231 190L213 162L215 124L237 84L269 62L303 61L329 81Z" />
+              <path d="M430 37L412 91L394 140L378 182L405 181L433 175L463 164L440 174L411 186L382 192L356 192L372 151L389 102L408 47Z" />
+              <path d="M591 54L573 98L555 142L538 186L516 196L533 153L550 108L569 64Z" />
+              <path d="M506 65L564 52L622 51L679 61L657 71L600 62L541 63L484 75Z" />
+              <path d="M203 188L222 197L244 199L267 193L259 197L236 202L215 201L196 192Z" />
+              </g>
+              <g fill="#d8f4ff" fillOpacity=".56">
+              <path d="M156 35L137 94L119 151L102 203L91 208L108 157L126 99L144 40Z" />
+              <path d="M133 111L166 87L199 61L233 34L222 39L188 67L155 92L122 116Z" />
+              <path d="M134 114L158 139L183 163L211 185L199 190L172 169L147 145L122 119Z" />
+              <path d="M352 71L326 50L292 51L259 74L238 113L236 151L253 180L283 187L316 176L344 150L332 155L304 181L272 193L242 185L225 157L227 118L248 79L280 57L314 56L340 76Z" />
+              <path d="M430 37L412 91L394 140L378 182L405 181L433 175L463 164L451 169L422 181L394 187L367 187L383 146L401 96L419 42Z" />
+              <path d="M591 54L573 98L555 142L538 186L527 191L544 148L562 103L580 59Z" />
+              <path d="M506 65L564 52L622 51L679 61L668 66L611 57L552 58L495 70Z" />
+              <path d="M203 188L222 197L244 199L267 193L263 195L240 201L218 199L199 190Z" />
+              </g>
+              <g className="nova-hero__author-traces" fill="none" strokeLinecap="round" strokeLinejoin="miter">
+              <path d="M70 236H292L304 224H546L558 212H658" strokeWidth="4" />
+              <path d="M63 229V220L52 209" strokeWidth="2.2" />
+              <path d="M180 236L194 250H300" strokeWidth="2.6" />
+              <path d="M425 224L451 250H480" strokeWidth="2.4" />
+              <path d="M500 224L514 238H601" strokeWidth="2.6" />
+              <path d="M672 212H683L692 203V190" strokeWidth="2.6" />
+              <path d="M692 150V126L680 114" strokeWidth="2.2" />
+                {[[63,236,7],[180,236,4],[303,250,4],[483,250,4],[665,212,7],[678,112,4]].map(([cx,cy,r]) => <circle key={cx} cx={cx} cy={cy} r={r} strokeWidth="2.8" />)}
+                <g transform="translate(692 170)" strokeWidth="2.8">
+                  <rect x="-13" y="-13" width="26" height="26" rx="3" />
+                  <path d="M-20-7h7M-20 0h7M-20 7h7M13-7h7M13 0h7M13 7h7M-7 13v7M0 13v7M7 13v7M0-20v7" />
+                  <rect x="-6" y="-6" width="12" height="12" fill="currentColor" opacity=".65" stroke="none" />
+                </g>
+              </g>
+              <g transform="translate(355.3 148)">
+                <path className="nova-hero__author-star" d="M0-15L3.64-4.2 13 0 3.64 4.2 0 15 -3.64 4.2 -13 0 -3.64-4.2Z" fill="#5994ff" />
+                <path d="M0-15L3.64-4.2 13 0 3.64 4.2 0 15 -3.64 4.2 -13 0 -3.64-4.2Z" transform="scale(.46)" fill="#e4fdff" />
+              </g>
+            </svg>
+            <svg className="nova-hero__author-wave" viewBox="0 0 132 28" focusable="false">
+              <path d="M1 14H10L15 11 20 17 25 14 30 14 34 6 39 22 44 11 49 17 54 13 59 14 64 4 69 24 74 10 79 19 84 12 90 14 95 8 100 20 105 14 112 14 120 7H130"
+                fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M1 25H25L30 20H54M78 25H103L114 20H130" stroke="currentColor" strokeWidth=".7" opacity=".47" fill="none" />
+              <circle cx="1" cy="14" r="1.5" fill="currentColor" />
+              <circle cx="130" cy="7" r="1.5" fill="currentColor" />
+              <path className="nova-hero__author-signal" d="M1 14H10L15 11 20 17 25 14 30 14 34 6 39 22 44 11 49 17 54 13 59 14 64 4 69 24 74 10 79 19 84 12 90 14 95 8 100 20 105 14 112 14 120 7H130"
+                stroke="#b2edff" fill="none" strokeWidth="1.6" pathLength="100" />
+            </svg>
+          </div>
           <div className="nova-hero__masthead-meta">
             <button
               type="button"
@@ -692,13 +769,8 @@ export default function HeroSection({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.7, delay: shouldReduceMotion ? 0 : 0.12 }}
-            className="nova-hero__story"
+            className="nova-hero__story nova-hero__story--opening"
           >
-            <p className="nova-hero__eyebrow">
-              <span aria-hidden="true">✦</span>
-              {introCopy.badge}
-            </p>
-
             <h1
               id="nova-hero-title"
               className="nova-hero__title"
@@ -722,64 +794,6 @@ export default function HeroSection({
             >
               {isPersonalArchive ? copy.personalQuestion : copy.flagshipQuestion}
             </p>
-            <p className="nova-hero__subtitle">{introCopy.subtitle}</p>
-            <p className="nova-hero__lede">{introCopy.support}</p>
-
-            <dl className="nova-hero__stats" aria-label={copy.archiveHighlights}>
-              <div>
-                <dt>{t.hero.scrobbles}</dt>
-                <dd><CountUp target={metrics.total_plays} duration={shouldReduceMotion ? 0 : 1.4} /></dd>
-              </div>
-              <div>
-                <dt>{t.hero.hours}</dt>
-                <dd>
-                  <CountUp
-                    target={metrics.listening_hours}
-                    duration={shouldReduceMotion ? 0 : 1.4}
-                    delay={shouldReduceMotion ? 0 : 0.08}
-                  />
-                </dd>
-              </div>
-              <div>
-                <dt>{t.heroSection.archiveSnapshot.peakEra}</dt>
-                <dd>{peakYear?.year ?? '—'}</dd>
-              </div>
-            </dl>
-
-            <div className="nova-hero__actions">
-              <button type="button" onClick={handleEnter} className="nova-hero__cta nova-hero__cta--primary">
-                <LibraryBig className="h-5 w-5" aria-hidden="true" />
-                <span>{isPersonalArchive ? copy.explorePersonal : copy.exploreFlagship}</span>
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onUpload}
-                className="nova-hero__cta nova-hero__cta--secondary"
-                aria-describedby="nova-hero-upload-help"
-              >
-                <FileUp className="h-5 w-5" aria-hidden="true" />
-                <span>{copy.buildMuseum}</span>
-              </button>
-            </div>
-            <p id="nova-hero-upload-help" className="nova-hero__upload-help">
-              {copy.uploadClarifier}
-            </p>
-
-            <div className="nova-hero__utility-links">
-              {onOpenTour && (
-                <button type="button" data-tour-trigger="hero" aria-haspopup="dialog"
-                  onClick={onOpenTour} className="nova-hero__assistant-link">
-                  {t.onboarding.reopenLabel}
-                </button>
-              )}
-              <button type="button" onClick={handleLaunchAssistant} className="nova-hero__assistant-link">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>{copy.assistantLink}</span>
-                <span aria-hidden="true">↗</span>
-              </button>
-              <CreatorCvLink lang={lang} variant="hero" />
-            </div>
           </motion.div>
 
           <motion.div
@@ -788,10 +802,9 @@ export default function HeroSection({
             transition={{ duration: shouldReduceMotion ? 0 : 0.8, delay: shouldReduceMotion ? 0 : 0.2 }}
             className="nova-hero__visual"
           >
+            <div className="nova-hero__sky">
             <div className="nova-hero__orbit nova-hero__orbit--outer" aria-hidden="true" />
             <div className="nova-hero__orbit nova-hero__orbit--inner" aria-hidden="true" />
-            <span className="nova-hero__visual-index" aria-hidden="true">NML / 01</span>
-
             <div
               className="nova-hero__constellation"
               role="group"
@@ -830,6 +843,7 @@ export default function HeroSection({
             </div>
 
             <button
+              ref={portraitRef}
               type="button"
               onClick={() => topArtist ? handleOpenArtist(topArtist.name) : triggerCorePulse('open')}
               className={'nova-hero__artist-focus' + (isCorePulsing ? ' is-pulsing' : '')}
@@ -859,6 +873,9 @@ export default function HeroSection({
               </span>
             </button>
 
+            </div>
+
+            <div className="nova-hero__coverline">
             <div className="nova-hero__artist-caption">
               <span>{t.heroSection.archiveSnapshot.topArtist}</span>
               <strong><bdi dir="auto">{topArtist?.name ?? t.heroSection.archiveSnapshot.unknown}</bdi></strong>
@@ -884,7 +901,78 @@ export default function HeroSection({
                 {copy.constellationSource}
               </p>
             )}
+            </div>
           </motion.div>
+
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.7, delay: shouldReduceMotion ? 0 : 0.2 }}
+            className="nova-hero__story nova-hero__story--words"
+          >
+            <p className="nova-hero__subtitle">{introCopy.subtitle}</p>
+            <p className="nova-hero__lede">{introCopy.support}</p>
+            <p className="nova-hero__byline">{introCopy.badge}</p>
+
+            <div className="nova-hero__actions">
+              <button type="button" onClick={handleEnter} className="nova-hero__cta nova-hero__cta--primary">
+                <LibraryBig className="h-5 w-5" aria-hidden="true" />
+                <span>{isPersonalArchive ? copy.explorePersonal : copy.exploreFlagship}</span>
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onUpload}
+                className="nova-hero__cta nova-hero__cta--secondary"
+                aria-describedby="nova-hero-upload-help"
+              >
+                <FileUp className="h-5 w-5" aria-hidden="true" />
+                <span>{copy.buildMuseum}</span>
+              </button>
+            </div>
+            <p id="nova-hero-upload-help" className="nova-hero__upload-help">
+              {copy.uploadClarifier}
+            </p>
+
+            <div className="nova-hero__utility-links">
+              {onOpenTour && (
+                <button type="button" data-tour-trigger="hero" aria-haspopup="dialog"
+                  onClick={onOpenTour} className="nova-hero__assistant-link">
+                  {t.onboarding.reopenLabel}
+                </button>
+              )}
+              <button type="button" onClick={handleLaunchAssistant} className="nova-hero__assistant-link">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>{copy.assistantLink}</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <CreatorCvLink lang={lang} variant="hero" />
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="nova-hero__ledger">
+          <dl className="nova-hero__stats" aria-label={copy.archiveHighlights}>
+            <div>
+              <dt>{t.hero.scrobbles}</dt>
+              <dd><CountUp target={metrics.total_plays} duration={shouldReduceMotion ? 0 : 1.4} /></dd>
+            </div>
+            <div>
+              <dt>{t.hero.hours}</dt>
+              <dd>
+                <CountUp
+                  target={metrics.listening_hours}
+                  duration={shouldReduceMotion ? 0 : 1.4}
+                  delay={shouldReduceMotion ? 0 : 0.08}
+                />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.heroSection.archiveSnapshot.peakEra}</dt>
+              <dd>{peakYear?.year ?? '—'}</dd>
+            </div>
+          </dl>
+          <TerrainReader series={horizonSeries} focus={terrainFocus} lang={lang} />
         </div>
 
         <div className="nova-hero__scroll-note" aria-hidden="true">
@@ -892,6 +980,9 @@ export default function HeroSection({
           <i />
         </div>
       </div>
+      </div>
+
+      <CoverStories data={data} lang={lang} onOpenArtist={onOpenArtist ? handleOpenArtist : undefined} />
 
       <NovaReleaseStory lang={lang} />
 

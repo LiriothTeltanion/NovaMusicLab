@@ -333,12 +333,23 @@ export function MuseumRoomProgressRail({ items, activeId, lang, onNavigate }: Ro
               room and progress as separate words for assistive tech. */}
           <span className="museum-room-progress__code" dir="ltr">{progress.code}</span>{' '}
           <span className="museum-room-progress__divider" aria-hidden="true" />
-          <span className="min-w-0">
+          <span className="museum-room-progress__identity min-w-0">
             <span className="museum-room-progress__group">{activeItem.groupLabel}</span>{' '}
             <strong className="museum-room-progress__label">{activeItem.label}</strong>
           </span>{' '}
           <span className="museum-room-progress__track" aria-hidden="true">
-            <span />
+            {items.filter(item => item.isChapter).map((chapter, index) => (
+              <span
+                key={chapter.id}
+                className="museum-room-progress__beat"
+                data-past={progress.chapterIndex >= 0 && index < progress.chapterIndex}
+                data-current={index === progress.chapterIndex}
+                style={{
+                  '--beat-color': chapter.color,
+                  '--beat-height': `${[45, 68, 90, 58, 76, 100, 64][index % 7]}%`,
+                } as React.CSSProperties}
+              />
+            ))}
           </span>
           <span className="museum-room-progress__count">
             <RoomProgressText progress={progress} lang={lang} />

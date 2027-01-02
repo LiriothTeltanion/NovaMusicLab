@@ -1,3 +1,4 @@
+import { PrismMark } from './PrismMark';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -232,8 +233,8 @@ export default function ArchiveCapsule({
         title={accessibleSummary}
         data-testid="archive-capsule-trigger"
       >
-        <span className="archive-capsule__signal" aria-hidden="true">
-          <RadioTower className="h-4 w-4" />
+        <span className="archive-capsule__signal" data-archive-state={isPersonalArchive ? (isPersisted ? "saved" : "temporary") : "bundled"} aria-hidden="true">
+          <PrismMark name="archive" fallback={RadioTower} />
         </span>
         <span className="archive-capsule__compact-status" data-testid="archive-compact-status" aria-hidden="true">
           <strong dir="ltr">v{version}</strong>{' '}

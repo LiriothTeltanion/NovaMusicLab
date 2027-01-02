@@ -673,3 +673,189 @@
     transition: none;
   }
 }
+
+
+/* Nova chapter score: each beat is one chapter, not elapsed audio or completed work.
+   The textual count and map trigger remain authoritative for assistive tech. */
+.museum-room-progress__track {
+  display: flex;
+  align-items: center;
+  gap: clamp(1px, .15vw, 3px);
+  flex: 1 1 8rem;
+  min-width: 2.2rem;
+  height: 1.55rem;
+  padding: 0.18rem 0.28rem;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--room-color) 24%, transparent);
+  border-radius: 0.4rem;
+  background: #081323;
+}
+.museum-room-progress__track .museum-room-progress__beat {
+  flex: 1 1 0;
+  min-width: 1px;
+  width: auto;
+  height: var(--beat-height);
+  border-radius: 2px;
+  background: #64748b;
+  opacity: .52;
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+.museum-room-progress__track .museum-room-progress__beat[data-past='true'] {
+  background: var(--beat-color);
+  opacity: .85;
+}
+.museum-room-progress__track .museum-room-progress__beat[data-current='true'] {
+  height: 100%;
+  background: linear-gradient(to top, var(--beat-color), #fff);
+  opacity: 1;
+  outline: 1px solid var(--beat-color);
+  outline-offset: 1px;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--beat-color) 74%, transparent);
+}
+.museum-room-progress__count {
+  color: #cbd5e1;
+}
+.museum-room-progress__group { color: #a5b4c8; }
+.museum-room-progress__active:focus-visible,
+.museum-room-progress__step:focus-visible {
+  outline: 2px solid var(--room-color);
+  outline-offset: 3px;
+  border-radius: .4rem;
+}
+.museum-room-progress::after {
+  inset: auto auto 0 auto;
+  inset-inline-start: 0;
+}
+.museum-room-progress[dir='rtl']::after,
+[dir='rtl'] .museum-mobile-dock__progress span {
+  background: linear-gradient(270deg, var(--room-color), var(--room-secondary));
+}
+.museum-mobile-dock__progress {
+  height: 4px;
+  background: #263449;
+}
+.museum-mobile-dock__progress span {
+  background: linear-gradient(90deg, var(--room-color), var(--room-secondary));
+  mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+}
+:root[data-mode='light'] .museum-room-progress__track {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+:root[data-mode='light'] .museum-room-progress__track .museum-room-progress__beat {
+  background: #64748b;
+}
+:root[data-mode='light'] .museum-room-progress__track .museum-room-progress__beat[data-past='true'],
+:root[data-mode='light'] .museum-room-progress__track .museum-room-progress__beat[data-current='true'] {
+  background: color-mix(in srgb, var(--beat-color) 62%, #0f172a);
+}
+@media (max-width: 900px) {
+  .expedition-console .museum-room-progress__track { display: flex; min-width: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .museum-room-progress__track .museum-room-progress__beat { transition: none; }
+}
+@media (forced-colors: active) {
+  .museum-room-progress__track .museum-room-progress__beat { background: GrayText; }
+  .museum-room-progress__track .museum-room-progress__beat[data-current='true'] { background: Highlight; outline-color: Highlight; }
+}
+
+/* Compact score: place the chapter beats on a separate line so the title
+   keeps its whole available width at phone and tablet sizes, in either direction. */
+.museum-mobile-dock__step:focus-visible,
+.museum-mobile-dock__active:focus-visible,
+.museum-mobile-map__grid button:focus-visible,
+.museum-mobile-map__header button:focus-visible {
+  outline: 2px solid var(--room-color);
+  outline-offset: 2px;
+}
+.museum-mobile-dock__meta strong,
+.museum-mobile-map__grid strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+@media (max-width: 900px) {
+  .expedition-console .museum-room-progress__active {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: .25rem .4rem;
+    min-height: 2.25rem;
+  }
+  .expedition-console .museum-room-progress__icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .expedition-console .museum-room-progress__identity {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .expedition-console .museum-room-progress__map-icon {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .expedition-console .museum-room-progress__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    height: .85rem;
+    padding: .1rem .25rem;
+    gap: 2px;
+  }
+  .expedition-console .museum-room-progress__label {
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    font-size: .75rem;
+    line-height: 1.22;
+  }
+  .expedition-console .museum-room-progress__group {
+    font-size: .55rem;
+    letter-spacing: .08em;
+    overflow-wrap: anywhere;
+  }
+  .expedition-console .museum-room-progress[dir='rtl'] .museum-room-progress__group {
+    letter-spacing: normal;
+  }
+  .museum-mobile-dock__meta span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .museum-mobile-dock__active {
+    padding-block-end: .65rem;
+  }
+}
+
+/* Physical VU display, with individual LED lenses and recessed black slots. */
+.museum-room-progress__track {
+  border-radius: .27rem;
+  border-color: #60768b;
+  background: linear-gradient(#02060c, #142436 52%, #040913);
+  box-shadow: inset 0 2px 3px #000b, inset 0 -1px 0 #d0e2fa40, 0 1px 0 #a2b7ce2d;
+}
+.museum-room-progress__track .museum-room-progress__beat {
+  border-radius: 1px;
+  background: linear-gradient(#354c5f, #181f2a);
+  box-shadow: inset 0 1px 0 #c9dfff38, inset 0 -1px 0 #050913bb;
+  opacity: .9;
+}
+.museum-room-progress__track .museum-room-progress__beat[data-past='true'] {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--beat-color) 64%, white), var(--beat-color) 28%, color-mix(in srgb, var(--beat-color) 62%, #12202e));
+  box-shadow: inset 0 1px 0 #fff9, 0 0 4px color-mix(in srgb, var(--beat-color) 45%, transparent);
+}
+.museum-room-progress__track .museum-room-progress__beat[data-current='true'] {
+  background: linear-gradient(#fff, var(--beat-color) 22%, var(--beat-color) 70%, #d8ebf6);
+  box-shadow: 0 0 7px var(--beat-color), inset 0 1px 0 white;
+}
+@media (forced-colors: active) {
+  .museum-room-progress__track .museum-room-progress__beat { background: GrayText; }
+  .museum-room-progress__track .museum-room-progress__beat[data-current='true'] { background: Highlight; }
+}

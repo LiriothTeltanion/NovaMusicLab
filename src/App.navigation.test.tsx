@@ -151,7 +151,7 @@ describe('room navigation focus', () => {
 
     const appHeader = screen.getByTestId('museum-app-header');
     const mapDock = screen.getByTestId('museum-map-dock');
-    const expeditionConsole = screen.getByTestId('expedition-console');
+    const expeditionConsole = await screen.findByTestId('expedition-console', {}, { timeout: 5000 });
     const roomNavigator = screen.getByTestId('room-progress');
     expect(appHeader).toHaveClass('nova-app-header');
     expect(appHeader).toContainElement(mapDock);

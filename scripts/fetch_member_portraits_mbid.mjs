@@ -12,9 +12,13 @@
 //
 // Merges into member_images.json. Existing entries are never overwritten.
 // Results are baked into static JSON; the app itself never calls this at runtime.
+// Every photo added here also needs its identity and credit record in
+// src/data/member_image_credits.json (scripts/memberPortraits.test.mjs checks it).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { findRejectedPhoto } from './lib/memberPortraits.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'src', 'data');
@@ -34,6 +38,7 @@ const norm = s => (s || '').normalize('NFC').trim().toLowerCase();
 const knowledge = JSON.parse(fs.readFileSync(path.join(DATA, 'offline_artist_knowledge.json'), 'utf8'));
 const memberImages = JSON.parse(fs.readFileSync(MEMBER_IMAGES_PATH, 'utf8'));
 const enrichment = JSON.parse(fs.readFileSync(path.join(DATA, 'member_enrichment.json'), 'utf8'));
+const credits = JSON.parse(fs.readFileSync(path.join(DATA, 'member_image_credits.json'), 'utf8'));
 // Member ids live beside the scripts, not in src/data: carrying them in the
 // shipped knowledge file cost the TopHistorico room 11 KB gzip, which it does
 // not have. Produced by scripts/enrich_artist_members.mjs.
@@ -139,7 +144,7 @@ for (let i = 0; i < mbids.length; i += BATCH) {
     matchedPerson++;
     if (!row.image) continue;
     const url = commonsThumb(row.image);
-    if (!url || memberImages[target.key]) continue;
+    if (!url || memberImages[target.key] || findRejectedPhoto(credits, target.key, url)) continue;
     memberImages[target.key] = url;
     added++;
   }

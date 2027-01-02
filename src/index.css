@@ -52,11 +52,14 @@
   --nova-sticky-shell-height: calc(var(--nova-app-header-height) + var(--nova-hub-dock-height));
 
   /* Three deliberate voices: editorial display, highly legible reading text,
-     and a real technical monospace. The remote font request stays unchanged;
+     and a real technical monospace. The webfonts are served by the app itself;
      the mono stack uses excellent platform fonts instead of faking mono with
      Space Grotesk. */
   --font-display: 'Space Grotesk', 'Segoe UI Variable Display', 'Avenir Next',
     'Helvetica Neue', Arial, sans-serif;
+  /* Feature headlines and artist names: one variable grotesque whose width axis
+     goes from condensed cover lines to wide mastheads. */
+  --font-feature: 'Archivo', 'Space Grotesk', 'Arial Narrow', Arial, sans-serif;
   --font-body: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --font-hebrew: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
@@ -1258,6 +1261,31 @@ a:focus-visible,
 .dynamic-museum-background {
   opacity: var(--museum-opacity);
   isolation: isolate;
+}
+
+/* A living room paints its own ground, so the tint that softened the drawing is not needed. */
+.dynamic-museum-background[data-live='true'] {
+  opacity: 1;
+  filter: none;
+}
+
+.room-atmosphere {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.room-atmosphere[data-live='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-atmosphere {
+    transition: none;
+  }
 }
 
 .dynamic-museum-grid {
