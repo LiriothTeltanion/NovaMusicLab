@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AppProvider } from '../context/AppContext';
 import { ExperienceProvider } from '../context/ExperienceContext';
+import { DEEP_NARRATIVES, roomNarrative } from '../i18n/deepNarratives';
+import { NARRATIVE_REFERENCES, NARRATIVE_ROOMS } from '../i18n/narrativeRooms';
 import SectionNarrative from './SectionNarrative';
 import MethodologyPanel from './MethodologyPanel';
 
@@ -154,5 +156,36 @@ describe('MethodologyPanel collapse behavior', () => {
     expect(screen.getByText('Method subtitle prose.')).toBeInTheDocument();
     expect(screen.getByText('Stat label')).toBeInTheDocument();
     expect(screen.getByText('Point one body.')).toBeInTheDocument();
+  });
+});
+
+describe('SectionNarrative room introductions', () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it.each(['es', 'en'] as const)('finds every room introduction in %s', lang => {
+    for (const room of NARRATIVE_ROOMS) {
+      const text = DEEP_NARRATIVES[lang][room];
+      expect(text.title.trim(), room).not.toBe('');
+      expect(text.insights.length, room).toBeGreaterThan(0);
+    }
+  });
+
+  it('falls back to English while the Hebrew catalog loads', () => {
+    expect(roomNarrative('dashboard', 'he')).toBe(DEEP_NARRATIVES.en.dashboard);
+  });
+
+  it('shows the introduction of the named room in the chosen language', () => {
+    localStorage.setItem('nml_lang', 'es');
+    render(
+      <AppProvider>
+        <SectionNarrative content={NARRATIVE_REFERENCES.dashboard} />
+      </AppProvider>,
+    );
+
+    expect(screen.getByText(DEEP_NARRATIVES.es.dashboard.title)).toBeVisible();
+    expect(screen.queryByText(DEEP_NARRATIVES.en.dashboard.title)).toBeNull();
   });
 });

@@ -35,8 +35,10 @@ const COMPILED_DATASET_SENTINELS = [
 const ENTRY_BUDGET_KB = 315;
 // Landing JS closure was ~268KB gzip after moodCore stopped the 600KB offline
 // knowledge file from being fetched on first paint.
-const SHELL_LANDING_GZIP_BUDGET_KB = 300;
-const DEMO_LANDING_GZIP_BUDGET_KB = 330;
+// 290 / 320 since 2027-01-02, down from 300 / 330: the long room introductions
+// (about 15 KB gzip) left the cover and now load with the first room opened.
+const SHELL_LANDING_GZIP_BUDGET_KB = 290;
+const DEMO_LANDING_GZIP_BUDGET_KB = 320;
 const SHELL_LANDING_ROOT_PREFIXES = ['index-', 'HeroSection-', 'InteractiveBackdrop-'];
 const DEMO_DATASET_ROOT_PREFIX = 'music_dna_compiled-';
 // Hebrew is a complete third-language experience, but ES/EN visitors must not
@@ -96,7 +98,9 @@ const ROOM_GZIP_BUDGETS = [
   { name: 'TopHistorico', rootPrefix: 'TopHistorico-', budgetKb: 360 },
   { name: 'EmotionalMap', rootPrefix: 'EmotionalMap-', budgetKb: 345 },
   { name: 'DataUploader', rootPrefix: 'DataUploader-', budgetKb: 190 },
-  { name: 'ArtistIdentity', rootPrefix: 'ArtistIdentity-', budgetKb: 165 },
+  // 175 since 2027-01-02: it takes the 10 KB given up by the landing budget above,
+  // so cover plus room may weigh no more than before (465 KB).
+  { name: 'ArtistIdentity', rootPrefix: 'ArtistIdentity-', budgetKb: 175 },
 ];
 
 if (!fs.existsSync(ASSETS)) {

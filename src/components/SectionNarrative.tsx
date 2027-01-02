@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { BookOpenText, ChevronDown, Info, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useExperienceDepth } from '../context/ExperienceContext';
+import { roomNarrative } from '../i18n/deepNarratives';
+import type { NarrativeReference } from '../i18n/narrativeRooms';
 import Surface from './Surface';
 
 interface NarrativeInsight {
@@ -20,7 +22,8 @@ export interface SectionNarrativeContent {
 }
 
 interface SectionNarrativeProps {
-  content: SectionNarrativeContent;
+  /** A finished text, or the name of a room whose introduction lives here. */
+  content: SectionNarrativeContent | NarrativeReference;
   accent?: 'c1' | 'c2' | 'c3' | 'c4';
   compact?: boolean;
   className?: string;
@@ -32,12 +35,13 @@ interface SectionNarrativeProps {
  * can still override either disclosure during the current mode.
  */
 export default function SectionNarrative({
-  content,
+  content: source,
   accent = 'c1',
   compact = false,
   className = '',
 }: SectionNarrativeProps) {
-  const { tc, t } = useApp();
+  const { lang, tc, t } = useApp();
+  const content = 'narrative' in source ? roomNarrative(source.narrative, lang) : source;
   const experienceDepth = useExperienceDepth();
   const [expanded, setExpanded] = useState(experienceDepth !== 'explore');
   const [deepExpanded, setDeepExpanded] = useState(experienceDepth === 'deep-dive');

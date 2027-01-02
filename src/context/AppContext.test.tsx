@@ -7,6 +7,7 @@ import {
   loadHebrewExperience,
   resetHebrewExperienceLoader,
 } from '../i18n/loadHebrewExperience';
+import { DEEP_NARRATIVES } from '../i18n/deepNarratives';
 import { DOCUMENT_METADATA } from '../utils/i18n';
 import { resetSafeStorageFallback } from '../utils/safeStorage';
 
@@ -136,8 +137,11 @@ describe('AppProvider document language', () => {
   it('keeps Hebrew structurally complete with the canonical Spanish and English copy', async () => {
     const hebrew = await loadHebrewExperience();
 
-    expect(translationShape(hebrew)).toEqual(translationShape(STRINGS.en));
-    expect(translationShape(hebrew)).toEqual(translationShape(STRINGS.es));
+    for (const lang of ['en', 'es'] as const) {
+      // The room introductions load with the rooms, so they are put back to compare whole catalogs.
+      const catalog = { ...STRINGS[lang], deepNarratives: DEEP_NARRATIVES[lang] };
+      expect(translationShape(hebrew)).toEqual(translationShape(catalog));
+    }
     expect(JSON.stringify(hebrew)).not.toMatch(/NOVA_(?:VAR|ITEM)/);
   });
 });

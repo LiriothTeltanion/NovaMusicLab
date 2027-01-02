@@ -12,6 +12,7 @@ import ts from 'typescript';
 
 const ROOT = process.cwd();
 const SOURCE_PATH = path.join(ROOT, 'src/context/AppContext.tsx');
+const NARRATIVES_PATH = path.join(ROOT, 'src/i18n/deepNarratives.ts');
 const OUTPUT_PATH = path.join(ROOT, 'src/i18n/heStrings.ts');
 const CACHE_PATH = path.join(ROOT, 'scripts/hebrew-ui.cache.json');
 const ARTIST_ENRICHMENT_PATH = path.join(ROOT, 'src/data/artist_enrichment.json');
@@ -136,6 +137,17 @@ function findEnglishTree(sourceFile) {
     throw new Error('Could not locate STRINGS.en in AppContext.tsx');
   }
   return result;
+}
+
+/** The room introductions live in their own file, so they are put back before translating. */
+function withRoomNarratives(source, narratives) {
+  const reference = 'deepNarratives: NARRATIVE_REFERENCES,';
+  const english = narratives.slice(narratives.indexOf('\n  en: {') + '\n  en: '.length, narratives.lastIndexOf('},\n};') + 1);
+  const at = source.lastIndexOf(reference);
+  if (at < 0 || !english.startsWith('{') || !english.endsWith('}')) {
+    throw new Error('Could not locate the English room introductions.');
+  }
+  return `${source.slice(0, at)}deepNarratives: ${english},${source.slice(at + reference.length)}`;
 }
 
 function isPropertyName(node) {
@@ -522,7 +534,10 @@ async function main() {
     await translateLocalizedJsonFiles();
     return;
   }
-  const source = await fs.readFile(SOURCE_PATH, 'utf8');
+  const source = withRoomNarratives(
+    await fs.readFile(SOURCE_PATH, 'utf8'),
+    await fs.readFile(NARRATIVES_PATH, 'utf8'),
+  );
   const sourceFile = ts.createSourceFile(
     SOURCE_PATH,
     source,

@@ -53,6 +53,8 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
 
 - Dimmed the living background of the rooms in the dark theme, so the page
   reads as night again and the side menu keeps its contrast.
+- The long introductions of the rooms now load with the rooms, in Spanish and
+  English, so the cover downloads about 15 KB less. The texts are unchanged.
 
 ## [1.6.0] - 2026-08-09
 
