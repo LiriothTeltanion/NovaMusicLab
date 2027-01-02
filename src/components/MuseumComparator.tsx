@@ -1,16 +1,46 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertCircle, Loader2, Trash2, Upload, Users, Heart, Activity, Sparkles,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import type { ArtistGenreCatalogEntry, MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
-import { parseMusicSources, ParseError } from '../utils/parser';
-import { parseExport } from '../utils/datasetStorage';
-import { expandZipArchives } from '../utils/zipArchive';
-import { compareArtistOverlap, compareCoreMetrics, compareMoodProfiles, type CoreMetricKey } from '../utils/museumCompare';
-import ArtistAvatar from './ArtistAvatar';
-import MoodBadge from './MoodBadge';
-import { directionFor, localeFor, pickLanguage } from '../utils/i18n';
+import {
+  compareArtistOverlap,
+  compareCoreMetrics,
+  compareMoodProfiles,
+  type CoreMetricKey,
+} from '../utils/museumCompare';
+import { directionFor, pickLanguage } from '../utils/i18n';
+import { ArtistPhoto, LinerNotes, useOpenArtist } from './evidence/kit';
+import {
+  artistRooms,
+  formatOverlap,
+  meetingCouples,
+  meetingRow,
+  readCompanion,
+  readOpening,
+  readPair,
+  readSolo,
+  readWings,
+  storyIn,
+  type MuseumSide,
+} from './evidence/museums';
+import { museumsCopy } from './evidence/museumsCopy';
+import { ArtistLine, MoodSides, SizeBars, SoloWalls, VersusTable } from './evidence/museumsDetails';
+import {
+  companionHeadline,
+  comparedHeadline,
+  meetingHeadline,
+  openingHeadline,
+  pairHeadline,
+  sizeHeadline,
+  soloHeadline,
+  wingsHeadline,
+} from './evidence/museumsHeadlines';
+import { useSecondMuseum, type SourceProblem } from './evidence/museumsSource';
+import { MeetingColumn, MuseumPlaque, MuseumSleeve, SourceState, WaitingCovers } from './evidence/museumsStage';
+import MuseumsWings, { WingsTable } from './evidence/museumsWings';
+import { formatCount, isolate } from './evidence/stories';
+import { useArrival } from './evidence/useArrival';
+import { StudioRoom, StudioSpread } from './studio';
 
 interface MuseumComparatorProps {
   data: MusicDnaData;
@@ -20,24 +50,16 @@ interface MuseumComparatorProps {
   primaryLabel: string;
 }
 
-const METRIC_HERO_KEYS: Record<CoreMetricKey, 'scrobbles' | 'artists' | 'tracks' | 'hours' | 'days'> = {
-  total_plays: 'scrobbles',
-  unique_artists: 'artists',
-  unique_tracks: 'tracks',
-  listening_hours: 'hours',
-  active_days: 'days',
-};
-const bidiIsolate = (value: string) => `\u2068${value}\u2069`;
+/** A sentence that becomes a headline drops its full stop, like every other headline. */
+const asHeadline = (sentence: string) => sentence.replace(/\.$/, '');
 
-function readFileAsText(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = e => resolve(e.target?.result as string);
-    reader.onerror = () => reject(new Error('read-error'));
-    reader.readAsText(file);
-  });
-}
-
+/**
+ * Two covers face to face. With one museum the room shows its most played
+ * record and a blank sleeve that takes the other museum's file. With two, what
+ * they share meets in the middle and everything else is read side by side. The
+ * second museum only lives in this room: it is never saved and never replaces
+ * the active one.
+ */
 export default function MuseumComparator({
   data,
   isPersonalArchive = false,
@@ -45,539 +67,319 @@ export default function MuseumComparator({
   loadFlagshipDataset,
   primaryLabel,
 }: MuseumComparatorProps) {
-  const { t, tc, lang } = useApp();
-  const locale = localeFor(lang);
-  const fmtNum = (n: number) => Math.round(n).toLocaleString(locale);
-  // Keep this room-specific copy with the lazy-loaded comparator instead of
-  // charging every first visit for text that is only needed in this room.
-  const copy = useMemo(() => pickLanguage(lang, {
-    en: {
-      intro: 'Upload a second listening history (yours or someone else\'s) and put both museums face to face: artist-name overlap, dominant moods and side-by-side metrics. Everything compares locally; the second file never replaces your active museum.',
-      primaryMuseumLabel: 'Museum A · Your active museum',
-      secondaryMuseumLabel: 'Museum B',
-      secondaryPlaceholderTitle: 'Upload a second museum',
-      secondaryPlaceholderBody: 'Drop a Nova backup, a Last.fm/Apple Music CSV, or a Spotify/YouTube/ListenBrainz JSON to compare against your active museum.',
-      browseButton: 'Browse files',
-      clearSecondaryButton: 'Remove museum B',
-      processing: 'Processing the second museum...',
-      topArtistLabel: 'Anchor artist',
-      totalPlaysLabel: 'Total plays',
-      overlapTitle: 'Artist-name overlap',
-      overlapBody: (pct: number, shared: number) => `${pct}% overlap: ${shared} normalized keys appear in both museums.`,
-      sharedArtistsLabel: 'Shared artist names',
-      onlyInA: (label: string, count: number) => `Only in ${label}: ${count} names`,
-      onlyInB: (label: string, count: number) => `Only in ${label}: ${count} names`,
-      noOverlapArtists: 'No artist name appears in both museums yet.',
-      metricsTitle: 'Side-by-Side Metrics',
-      metricsHint: 'The percentage shows how much Museum B changes relative to Museum A for each metric.',
-      moodTitle: 'Moods Face to Face',
-      moodSameNarrative: (mood: string) => `Both museums share the same dominant emotional climate: ${mood}.`,
-      moodDiffNarrative: (moodA: string, moodB: string) => `The museums diverge: A vibrates in ${moodA}, while B vibrates in ${moodB}.`,
-    },
-    es: {
-      intro: 'Sube un segundo historial de escucha (tuyo o de otra persona) y enfrenta ambos museos: coincidencia de nombres de artista, moods dominantes y métricas lado a lado. Todo se compara localmente; el segundo archivo nunca reemplaza tu museo activo.',
-      primaryMuseumLabel: 'Museo A · Tu museo activo',
-      secondaryMuseumLabel: 'Museo B',
-      secondaryPlaceholderTitle: 'Sube un segundo museo',
-      secondaryPlaceholderBody: 'Arrastra un backup de Nova, un CSV de Last.fm/Apple Music o un JSON de Spotify/YouTube/ListenBrainz para comparar contra tu museo activo.',
-      browseButton: 'Examinar archivos',
-      clearSecondaryButton: 'Quitar museo B',
-      processing: 'Procesando el segundo museo...',
-      topArtistLabel: 'Artista ancla',
-      totalPlaysLabel: 'Plays totales',
-      overlapTitle: 'Coincidencia de nombres de artista',
-      overlapBody: (pct: number, shared: number) => `${pct}% de coincidencia: ${shared} claves normalizadas aparecen en ambos museos.`,
-      sharedArtistsLabel: 'Nombres compartidos',
-      onlyInA: (label: string, count: number) => `Solo en ${label}: ${count} nombres`,
-      onlyInB: (label: string, count: number) => `Solo en ${label}: ${count} nombres`,
-      noOverlapArtists: 'Ningún nombre de artista se repite entre ambos museos todavía.',
-      metricsTitle: 'Métricas Lado a Lado',
-      metricsHint: 'El porcentaje muestra cuánto cambia el Museo B respecto al Museo A en cada métrica.',
-      moodTitle: 'Moods Enfrentados',
-      moodSameNarrative: (mood: string) => `Ambos museos comparten el mismo clima emocional dominante: ${mood}.`,
-      moodDiffNarrative: (moodA: string, moodB: string) => `Los museos divergen: el A vibra en ${moodA}, mientras el B vibra en ${moodB}.`,
-    },
-    he: {
-      intro: 'העלה היסטוריית האזנה שנייה — שלך או של אדם אחר — והשווה בין שני המוזיאונים: חפיפת שמות אמנים, מצבי רוח דומיננטיים ומדדים זה לצד זה. ההשוואה כולה מקומית; הקובץ השני לעולם אינו מחליף את המוזיאון הפעיל שלך.',
-      primaryMuseumLabel: 'מוזיאון א׳ · המוזיאון הפעיל שלך',
-      secondaryMuseumLabel: 'מוזיאון ב׳',
-      secondaryPlaceholderTitle: 'העלה מוזיאון שני',
-      secondaryPlaceholderBody: 'שחרר גיבוי של Nova, קובץ CSV של Last.fm או Apple Music, או קובץ JSON של Spotify, YouTube או ListenBrainz כדי להשוות מול המוזיאון הפעיל שלך.',
-      browseButton: 'עיין בקבצים',
-      clearSecondaryButton: 'הסר את מוזיאון ב׳',
-      processing: 'מעבד את המוזיאון השני...',
-      topArtistLabel: 'אמן עוגן',
-      totalPlaysLabel: 'סך ההשמעות',
-      overlapTitle: 'חפיפת שמות אמנים',
-      overlapBody: (pct: number, shared: number) => `${pct}% חפיפה: ${shared} מפתחות מנורמלים מופיעים בשני המוזיאונים.`,
-      sharedArtistsLabel: 'שמות אמנים משותפים',
-      onlyInA: (label: string, count: number) => `רק אצל ${label}: ${count} שמות`,
-      onlyInB: (label: string, count: number) => `רק אצל ${label}: ${count} שמות`,
-      noOverlapArtists: 'עדיין אין שם אמן שמופיע בשני המוזיאונים.',
-      metricsTitle: 'מדדים זה לצד זה',
-      metricsHint: 'האחוז מראה עד כמה מוזיאון ב׳ שונה ממוזיאון א׳ בכל מדד.',
-      moodTitle: 'השוואת מצבי רוח',
-      moodSameNarrative: (mood: string) => `שני המוזיאונים חולקים את אותו אקלים רגשי דומיננטי: ${mood}.`,
-      moodDiffNarrative: (moodA: string, moodB: string) => `המוזיאונים מתפצלים: האקלים של מוזיאון א׳ הוא ${moodA}, ואילו האקלים של מוזיאון ב׳ הוא ${moodB}.`,
-    },
-  }), [lang]);
-  const visitorCopy = useMemo(() => pickLanguage(lang, {
-    en: {
-      flagshipLabel: "Kevin's public flagship",
-      loadingFlagship: "Opening Kevin's public museum for comparison…",
-      loadFlagship: "Compare with Kevin's public museum",
-      flagshipReady: 'Public reference',
-      flagshipError: "Kevin's public museum could not be loaded. Your private archive is unchanged.",
-      fullScope: (artistsA: string, artistsB: string) =>
-        `Complete catalog coverage · ${artistsA} vs ${artistsB} normalized artist-name keys`,
-      partialScope: (comparedA: string, archiveA: string, comparedB: string, archiveB: string) =>
-        `Visible scope only · ${comparedA}/${archiveA} vs ${comparedB}/${archiveB} artist-name entries. The percentage does not describe the complete archives.`,
-    },
-    es: {
-      flagshipLabel: 'Museo público de Kevin',
-      loadingFlagship: 'Abriendo el museo público de Kevin para comparar…',
-      loadFlagship: 'Comparar con el museo público de Kevin',
-      flagshipReady: 'Referencia pública',
-      flagshipError: 'No se pudo cargar el museo público de Kevin. Tu archivo privado no cambió.',
-      fullScope: (artistsA: string, artistsB: string) =>
-        `Cobertura completa · ${artistsA} vs ${artistsB} claves normalizadas de nombres de artista`,
-      partialScope: (comparedA: string, archiveA: string, comparedB: string, archiveB: string) =>
-        `Alcance visible solamente · ${comparedA}/${archiveA} vs ${comparedB}/${archiveB} entradas de nombres de artista. El porcentaje no describe los archivos completos.`,
-    },
-    he: {
-      flagshipLabel: 'המוזיאון הציבורי של Kevin',
-      loadingFlagship: 'פותחים את המוזיאון הציבורי של Kevin לצורך השוואה…',
-      loadFlagship: 'השוואה למוזיאון הציבורי של Kevin',
-      flagshipReady: 'נקודת ייחוס ציבורית',
-      flagshipError: 'לא ניתן היה לטעון את המוזיאון הציבורי של Kevin. הארכיון הפרטי שלך לא השתנה.',
-      fullScope: (artistsA: string, artistsB: string) =>
-        `כיסוי קטלוג מלא · ${artistsA} מול ${artistsB} מפתחות מנורמלים של שמות אמנים`,
-      partialScope: (comparedA: string, archiveA: string, comparedB: string, archiveB: string) =>
-        `טווח גלוי בלבד · ${comparedA}/${archiveA} מול ${comparedB}/${archiveB} רשומות שמות אמנים. האחוז אינו מתאר את הארכיונים המלאים.`,
-    },
-  }), [lang]);
+  const { t, lang } = useApp();
+  const copy = useMemo(() => museumsCopy(lang), [lang]);
+  const openArtist = useOpenArtist();
+  const roomOf = useMemo(() => artistRooms(data), [data]);
+  const openerFor = (name: string | undefined) => {
+    const room = name ? roomOf(name) : null;
+    return room ? () => openArtist(room) : undefined;
+  };
+  const [stageRef, arrived] = useArrival<HTMLDivElement>(0.15);
+  const {
+    museum, loading, problem, primaryCatalog, loadFlagship, readFiles, clear,
+  } = useSecondMuseum({ data, isPersonalArchive, loadFlagshipCatalog, loadFlagshipDataset });
 
-  const [secondary, setSecondary] = useState<MusicDnaData | null>(null);
-  const [secondaryLabel, setSecondaryLabel] = useState('');
-  const [secondaryOrigin, setSecondaryOrigin] = useState<'flagship' | 'upload' | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [dragActive, setDragActive] = useState(false);
-  const [primaryFlagshipCatalog, setPrimaryFlagshipCatalog] = useState<ArtistGenreCatalogEntry[] | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const operationIdRef = useRef(0);
-  const autoLoadedArchiveRef = useRef<MusicDnaData | null>(null);
-
-  const primaryComparisonData = useMemo(
-    () => primaryFlagshipCatalog
-      ? { ...data, artist_genre_catalog: primaryFlagshipCatalog }
-      : data,
-    [data, primaryFlagshipCatalog],
+  const primary = useMemo(
+    () => (primaryCatalog ? { ...data, artist_genre_catalog: primaryCatalog } : data),
+    [data, primaryCatalog],
   );
-  const overlap = useMemo(
-    () => (secondary ? compareArtistOverlap(primaryComparisonData, secondary) : null),
-    [primaryComparisonData, secondary],
-  );
-  const metrics = useMemo(() => (secondary ? compareCoreMetrics(data, secondary) : null), [data, secondary]);
-  const moods = useMemo(() => (secondary ? compareMoodProfiles(data, secondary) : null), [data, secondary]);
-
-  const loadFlagshipComparison = useCallback(async () => {
-    if (!loadFlagshipDataset) return;
-    const operationId = ++operationIdRef.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const flagship = await loadFlagshipDataset();
-      let catalog: ArtistGenreCatalogEntry[] | null = null;
-      if (loadFlagshipCatalog) {
-        try {
-          catalog = await loadFlagshipCatalog();
-        } catch {
-          // The public top-list remains a valid partial comparison if the
-          // optional full catalog chunk cannot be loaded.
-        }
-      }
-      if (operationId !== operationIdRef.current) return;
-      setSecondary(catalog?.length ? { ...flagship, artist_genre_catalog: catalog } : flagship);
-      setSecondaryLabel(visitorCopy.flagshipLabel);
-      setSecondaryOrigin('flagship');
-    } catch {
-      if (operationId !== operationIdRef.current) return;
-      setError(visitorCopy.flagshipError);
-    } finally {
-      if (operationId === operationIdRef.current) setLoading(false);
-    }
-  }, [
-    loadFlagshipCatalog,
-    loadFlagshipDataset,
-    visitorCopy.flagshipError,
-    visitorCopy.flagshipLabel,
-  ]);
-
-  useEffect(() => {
-    if (
-      !isPersonalArchive
-      || !loadFlagshipDataset
-      || autoLoadedArchiveRef.current === data
-    ) return;
-    autoLoadedArchiveRef.current = data;
-    void loadFlagshipComparison();
-  }, [data, isPersonalArchive, loadFlagshipDataset, loadFlagshipComparison]);
-
-  useEffect(() => () => {
-      operationIdRef.current += 1;
-  }, []);
-
-  useEffect(() => {
-    if (isPersonalArchive || !loadFlagshipCatalog) {
-      setPrimaryFlagshipCatalog(null);
-      return;
-    }
-    let active = true;
-    void loadFlagshipCatalog()
-      .then(catalog => {
-        if (active) setPrimaryFlagshipCatalog(catalog);
-      })
-      .catch(() => {
-        if (active) setPrimaryFlagshipCatalog(null);
-      });
-    return () => {
-      active = false;
+  const opening = useMemo(() => readOpening(data), [data]);
+  const comparison = useMemo(() => {
+    if (!museum) return null;
+    const overlap = compareArtistOverlap(primary, museum.data);
+    const wings = readWings(primary, museum.data, overlap);
+    const finding = readPair(primary, museum.data, overlap, wings);
+    return {
+      overlap,
+      wings,
+      finding,
+      opening: readOpening(museum.data),
+      couples: meetingCouples(finding, wings),
+      meeting: meetingRow(finding, wings),
+      metrics: compareCoreMetrics(data, museum.data),
+      moods: compareMoodProfiles(data, museum.data),
     };
-  }, [isPersonalArchive, loadFlagshipCatalog]);
+  }, [data, museum, primary]);
 
-  const processFiles = async (incoming: File[]) => {
-    const operationId = ++operationIdRef.current;
-    setLoading(true);
-    setError(null);
-    try {
-      // Comparing against a friend's museum has to accept the same Spotify .zip
-      // the importer does, otherwise the feature is only usable by whoever
-      // already unzipped their export by hand.
-      const { files } = await expandZipArchives(incoming);
-      const csvFiles = files.filter(f => f.name.toLowerCase().endsWith('.csv'));
-      const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
-      const htmlFiles = files.filter(f => /\.html?$/i.test(f.name));
-
-      if (!csvFiles.length && !jsonFiles.length && !htmlFiles.length) {
-        throw new Error(t.uploader.noFilesError);
-      }
-
-      const [csvTexts, jsonTexts, htmlTexts] = await Promise.all([
-        Promise.all(csvFiles.map(readFileAsText)),
-        Promise.all(jsonFiles.map(readFileAsText)),
-        Promise.all(htmlFiles.map(readFileAsText)),
-      ]);
-
-      for (const text of jsonTexts) {
-        if (!text.slice(0, 300).includes('"nova_music_export"')) continue;
-        const exported = parseExport(JSON.parse(text));
-        if (exported) {
-          if (operationId !== operationIdRef.current) return;
-          setSecondary(exported.data);
-          setSecondaryLabel(exported.source_label || copy.secondaryMuseumLabel);
-          setSecondaryOrigin('upload');
-          setLoading(false);
-          return;
-        }
-      }
-
-      const parsed = parseMusicSources({ csvTexts, spotifyJsonTexts: jsonTexts, youtubeHtmlTexts: htmlTexts });
-      const source = parsed.source_summary;
-      const label = [
-        source?.lastfm_plays ? `${source.lastfm_plays}× Last.fm` : null,
-        source?.apple_music_plays ? `${source.apple_music_plays}× Apple Music` : null,
-        source?.spotify_plays ? `${source.spotify_plays}× Spotify` : null,
-        source?.youtube_plays ? `${source.youtube_plays}× YouTube` : null,
-        source?.listenbrainz_plays ? `${source.listenbrainz_plays}× ListenBrainz` : null,
-      ].filter(Boolean).join(' + ') || copy.secondaryMuseumLabel;
-
-      if (operationId !== operationIdRef.current) return;
-      setSecondary(parsed);
-      setSecondaryLabel(label);
-      setSecondaryOrigin('upload');
-    } catch (err: unknown) {
-      if (operationId !== operationIdRef.current) return;
-      if (err instanceof ParseError) {
-        setError(err.code === 'INVALID_JSON' ? t.uploader.invalidJsonError : t.uploader.noValidRowsError);
-      } else {
-        setError(err instanceof Error && err.message ? err.message : t.uploader.processingError);
-      }
-    } finally {
-      if (operationId === operationIdRef.current) setLoading(false);
-    }
+  // Opening a museum or taking it away removes the control that did it, so
+  // the keyboard is handed over to what stands in its place.
+  const sleeveRef = useRef<HTMLButtonElement>(null);
+  const askedRef = useRef(false);
+  useEffect(() => {
+    if (!askedRef.current) return;
+    askedRef.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    (museum ? stageRef.current : sleeveRef.current)?.focus({ preventScroll: true });
+  }, [museum, stageRef]);
+  useEffect(() => {
+    // A file that failed leaves everything where it was, focus included.
+    if (problem) askedRef.current = false;
+  }, [problem]);
+  const asked = <Args extends unknown[]>(action: (...args: Args) => void) => (...args: Args) => {
+    askedRef.current = true;
+    action(...args);
   };
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true);
-    else if (e.type === 'dragleave') setDragActive(false);
+  const labels: Record<MuseumSide, string> = {
+    a: primaryLabel,
+    b: museum?.origin === 'flagship'
+      ? copy.visitor.flagshipLabel
+      : museum?.label || copy.secondaryMuseumLabel,
   };
-
-  const handleDrop = async (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files?.[0]) await processFiles(Array.from(e.dataTransfer.files));
+  const sourceOf = (archive: MusicDnaData) => t.dataQuality.sourceTypes[archive.source_summary?.source_type ?? 'unknown'];
+  const explain = (reason: SourceProblem) => {
+    if (typeof reason === 'object') return reason.message;
+    return {
+      flagship: copy.visitor.flagshipError,
+      noFiles: t.uploader.noFilesError,
+      invalidJson: t.uploader.invalidJsonError,
+      noRows: t.uploader.noValidRowsError,
+      failed: t.uploader.processingError,
+    }[reason];
   };
+  const status = loading ? (loading === 'flagship' ? copy.visitor.loadingFlagship : copy.processing) : null;
+  const error = problem ? explain(problem) : null;
 
-  const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) await processFiles(Array.from(e.target.files));
-    e.target.value = '';
+  const sleeveA = <MuseumSleeve opening={opening} side="a" copy={copy} />;
+  const plaqueA = (
+    <MuseumPlaque
+      side="a"
+      label={labels.a}
+      meta={`${copy.primaryMuseumLabel} · ${sourceOf(data)}`}
+      data={data}
+      opening={opening}
+      copy={copy}
+      big={!museum}
+      onOpenAnchor={openerFor(data.top_artists[0]?.name)}
+    />
+  );
+  // One live line for both states, so the arrival is heard after the sleeve is gone.
+  const announcer = (
+    <p key="announcer" className="sr-only" role="status">{museum ? copy.stage.ready(labels.b) : ''}</p>
+  );
+
+  if (!museum || !comparison) {
+    const companion = readCompanion(data, opening);
+    return (
+      <StudioRoom className="ev-room museums-room" dir={directionFor(lang)}>
+        <StudioSpread headline={openingHeadline(opening, lang)}>
+          <div ref={stageRef} className="museums-stage" data-state="waiting" data-arrived={arrived}>
+            <WaitingCovers
+              sleeve={sleeveA}
+              copy={copy}
+              status={status}
+              error={error}
+              onFiles={asked((files: File[]) => void readFiles(files))}
+              onOpenPublic={isPersonalArchive && !loading && loadFlagshipDataset
+                ? asked(() => void loadFlagship())
+                : undefined}
+              buttonRef={sleeveRef}
+            />
+            {plaqueA}
+            <div className="museums-plaque" data-side="b">
+              <h3 className="studio-name museums-plaque__name">{copy.secondaryMuseumLabel}</h3>
+              <p className="studio-body">{copy.intro}</p>
+            </div>
+          </div>
+        </StudioSpread>
+
+        {companion ? (
+          <StudioSpread
+            className="ev-quiet"
+            mediaSide="start"
+            headline={companionHeadline(companion, lang)}
+            media={<ArtistPhoto name={companion.story.name} record={companion.story.record} size={820} />}
+          >
+            <LinerNotes story={companion.story} />
+            <button type="button" className="ev-button" onClick={() => openArtist(companion.story.name)}>
+              {copy.stage.openArtist(companion.story.name)}
+              <ArrowRight className="nova-mirror-rtl h-4 w-4" aria-hidden="true" />
+            </button>
+          </StudioSpread>
+        ) : null}
+        {announcer}
+      </StudioRoom>
+    );
+  }
+
+  const { overlap, wings, finding, couples, meeting, metrics, moods } = comparison;
+  const complete = overlap.scopeA.complete && overlap.scopeB.complete;
+  const count = (value: number) => formatCount(value, lang);
+  const plays = metrics.find(metric => metric.key === 'total_plays') ?? metrics[0];
+  const moodName = (profile: typeof moods.profileA) => pickLanguage(lang, profile.dominantMood.shortLabel);
+  const hasTwoMoods = moods.profileA.artists.length > 0 && moods.profileB.artists.length > 0;
+  // An artist without a credited photo is shown by a record, and a song has no sleeve of its own.
+  const meetingRecord = [meeting?.a.record, meeting?.b.record].find(record => record?.kind === 'album') ?? null;
+  const metricNames: Record<CoreMetricKey, string> = {
+    total_plays: t.hero.scrobbles,
+    unique_artists: t.hero.artists,
+    unique_tracks: t.hero.tracks,
+    listening_hours: t.hero.hours,
+    active_days: copy.detail.activeDays,
   };
+  const barsNote = wings.mode === 'share' && wings.bigger
+    ? copy.figure.barsShare(
+      copy.side(wings.bigger),
+      copy.side(wings.bigger === 'a' ? 'b' : 'a'),
+      count(wings.factor),
+    )
+    : copy.figure.barsPlays;
 
-  const clearSecondary = () => {
-    operationIdRef.current += 1;
-    setSecondary(null);
-    setSecondaryLabel('');
-    setSecondaryOrigin(null);
-    setError(null);
-    setLoading(false);
-  };
-
-  const sourceTypeLabel = (museum: MusicDnaData) =>
-    t.dataQuality.sourceTypes[museum.source_summary?.source_type ?? 'unknown'];
+  const openMeeting = openerFor(meeting?.name);
+  const method = (
+    <div>
+      <h3 className="museums-sub">{copy.overlapTitle}</h3>
+      {wings.rows.length ? null : <p className="studio-body">{copy.noOverlapArtists}</p>}
+      <p className="studio-body">{copy.overlapBody(formatOverlap(overlap.overlapPct, overlap.sharedCount, lang), overlap.sharedCount)}</p>
+      <p className="ev-note" data-comparison-scope={complete ? 'complete' : 'partial'}>
+        {complete
+          ? copy.visitor.fullScope(count(overlap.scopeA.comparedArtists), count(overlap.scopeB.comparedArtists))
+          : copy.visitor.partialScope(
+            count(overlap.scopeA.comparedArtists),
+            count(overlap.scopeA.archiveArtists),
+            count(overlap.scopeB.comparedArtists),
+            count(overlap.scopeB.archiveArtists),
+          )}
+      </p>
+      <p className="ev-note">{complete ? copy.figure.scopeComplete : copy.figure.scopePartial}</p>
+    </div>
+  );
 
   return (
-    <div className="space-y-8 animate-fade-in" dir={directionFor(lang)}>
-      <p className="max-w-3xl text-sm leading-relaxed text-gray-400">{copy.intro}</p>
-
-      {isPersonalArchive && !secondary && !loading && loadFlagshipDataset && (
-        <button
-          type="button"
-          onClick={() => void loadFlagshipComparison()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-black transition hover:-translate-y-0.5"
-          style={{ borderColor: `${tc.c3}45`, color: tc.c3, backgroundColor: `${tc.c3}10` }}
+    <StudioRoom className="ev-room museums-room" dir={directionFor(lang)}>
+      <StudioSpread headline={pairHeadline(finding, lang)}>
+        <div
+          ref={stageRef}
+          className="museums-stage"
+          data-state={overlap.sharedCount ? 'paired' : 'apart'}
+          data-arrived={arrived}
+          tabIndex={-1}
+          role="group"
+          aria-label={`${labels.a}, ${labels.b}`}
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          {visitorCopy.loadFlagship}
-        </button>
-      )}
-
-      {/* Museum header cards */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <article className="glass-panel rounded-3xl border p-5" style={{ borderColor: `${tc.c1}35` }}>
-          <p className="text-[10px] font-mono font-black uppercase tracking-[0.22em]" style={{ color: tc.c1 }}>
-            {copy.primaryMuseumLabel}
-          </p>
-          <h3 className="mt-1 truncate text-lg font-black text-white"><bdi dir="auto">{primaryLabel}</bdi></h3>
-          <p className="mt-1 text-xs font-mono text-gray-500">{sourceTypeLabel(data)}</p>
-          <div className="mt-4 flex items-center gap-3">
-            <ArtistAvatar name={data.top_artists[0]?.name ?? '?'} size={40} tooltip={false} />
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-gray-500">{copy.topArtistLabel}</p>
-              <p className="truncate text-sm font-bold text-white"><bdi dir="auto">{data.top_artists[0]?.name ?? '—'}</bdi></p>
-            </div>
-          </div>
-          <p className="mt-3 text-2xl font-black font-mono" style={{ color: tc.c1 }}>
-            {fmtNum(data.core_metrics.total_plays)}
-            <span className="ms-2 text-xs font-normal text-gray-500">{copy.totalPlaysLabel}</span>
-          </p>
-        </article>
-
-        {secondary ? (
-          <article className="glass-panel rounded-3xl border p-5" style={{ borderColor: `${tc.c2}35` }}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono font-black uppercase tracking-[0.22em]" style={{ color: tc.c2 }}>
-                  {copy.secondaryMuseumLabel}
-                </p>
-                <h3 className="mt-1 truncate text-lg font-black text-white"><bdi dir="auto">{secondaryLabel}</bdi></h3>
-                <p className="mt-1 text-xs font-mono text-gray-500">{sourceTypeLabel(secondary)}</p>
-                {secondaryOrigin === 'flagship' && (
-                  <span className="mt-2 inline-flex rounded-full border border-violet-400/25 bg-violet-400/10 px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-wider text-violet-200">
-                    {visitorCopy.flagshipReady}
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={clearSecondary}
-                aria-label={copy.clearSecondaryButton}
-                title={copy.clearSecondaryButton}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-500/30 bg-red-950/15 text-red-300 transition-transform hover:scale-110"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="mt-4 flex items-center gap-3">
-              <ArtistAvatar name={secondary.top_artists[0]?.name ?? '?'} size={40} tooltip={false} />
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-gray-500">{copy.topArtistLabel}</p>
-                <p className="truncate text-sm font-bold text-white"><bdi dir="auto">{secondary.top_artists[0]?.name ?? '—'}</bdi></p>
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-black font-mono" style={{ color: tc.c2 }}>
-              {fmtNum(secondary.core_metrics.total_plays)}
-              <span className="ms-2 text-xs font-normal text-gray-500">{copy.totalPlaysLabel}</span>
-            </p>
-          </article>
-        ) : (
-          <div
-            onDragEnter={handleDrag}
-            onDragOver={handleDrag}
-            onDragLeave={handleDrag}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            role="button"
-            tabIndex={0}
-            aria-label={copy.secondaryPlaceholderTitle}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click(); }}
-            className={`glass-panel flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-8 text-center cursor-pointer transition-all ${
-              dragActive ? 'border-cyberCyan bg-cyan-950/20 scale-[1.01]' : 'border-white/15 hover:border-white/30'
-            }`}
+          {sleeveA}
+          <MuseumSleeve opening={comparison.opening} side="b" copy={copy} />
+          {plaqueA}
+          <MuseumPlaque
+            side="b"
+            label={labels.b}
+            meta={`${copy.secondaryMuseumLabel} · ${sourceOf(museum.data)}`}
+            note={museum.origin === 'flagship' ? copy.visitor.flagshipReady : undefined}
+            data={museum.data}
+            opening={comparison.opening}
+            copy={copy}
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.json,.html,.htm,.zip"
-              onChange={handleChange}
-              className="hidden"
+            <SourceState status={status} error={error} />
+            <button type="button" className="ev-button" onClick={asked(clear)}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {copy.clearSecondaryButton}
+            </button>
+          </MuseumPlaque>
+          {overlap.sharedCount ? (
+            <MeetingColumn
+              couples={couples}
+              sharedCount={overlap.sharedCount}
+              complete={complete}
+              copy={copy}
             />
-            <div className="rounded-2xl border p-3" style={{ borderColor: `${tc.c2}35`, backgroundColor: `${tc.c2}12` }}>
-              <Upload className="h-6 w-6" style={{ color: tc.c2 }} />
+          ) : null}
+        </div>
+      </StudioSpread>
+
+      {wings.rows.length ? (
+        <StudioSpread className="ev-quiet" headline={wingsHeadline(wings, overlap.sharedCount, lang)}>
+          <p className="studio-body">{barsNote}</p>
+          <MuseumsWings wings={wings} labels={labels} copy={copy} openerFor={openerFor} />
+          <div className="museums-method">
+            {method}
+            <div>
+              <p className="ev-note">{copy.figure.covers}</p>
+              {overlap.sharedCount > wings.rows.length
+                ? <p className="ev-note">{copy.figure.firstOnly(wings.rows.length)}</p>
+                : null}
             </div>
-            <h3 className="text-sm font-black text-white">{copy.secondaryPlaceholderTitle}</h3>
-            <p className="max-w-xs text-xs leading-relaxed text-gray-400">{copy.secondaryPlaceholderBody}</p>
-            <span className="rounded-full border px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider"
-              style={{ color: tc.c2, borderColor: `${tc.c2}45`, backgroundColor: `${tc.c2}12` }}>
-              {copy.browseButton}
-            </span>
           </div>
-        )}
-      </div>
-
-      {loading && (
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-cyan-500/20 p-4 glass-panel">
-          <Loader2 className="h-5 w-5 animate-spin text-cyberCyan" />
-          <span className="font-mono text-sm text-gray-300">
-            {isPersonalArchive && !secondary ? visitorCopy.loadingFlagship : copy.processing}
-          </span>
-        </div>
+          <WingsTable wings={wings} labels={labels} copy={copy} />
+        </StudioSpread>
+      ) : (
+        <StudioSpread className="ev-quiet" headline={comparedHeadline(overlap, lang)}>
+          <div className="museums-method">{method}</div>
+        </StudioSpread>
       )}
 
-      {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-950/20 p-4 text-red-300 animate-fade-in">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
-          <span className="text-sm">{error}</span>
-        </div>
-      )}
+      {meeting ? (
+        <StudioSpread
+          className="ev-quiet"
+          mediaSide="start"
+          headline={meetingHeadline(meeting, finding, lang)}
+          media={<ArtistPhoto name={meeting.name} record={meetingRecord} size={820} />}
+        >
+          <ArtistLine row={meeting} copy={copy} />
+          <VersusTable
+            row={meeting}
+            stories={{ a: storyIn(primary, meeting.name), b: storyIn(museum.data, meeting.name) }}
+            labels={labels}
+            copy={copy}
+          />
+          {openMeeting ? (
+            <button type="button" className="ev-button" onClick={openMeeting}>
+              {copy.stage.openArtist(meeting.name)}
+              <ArrowRight className="nova-mirror-rtl h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </StudioSpread>
+      ) : null}
 
-      {secondary && overlap && metrics && moods && (
-        <>
-          {/* Artist overlap */}
-          <section className="glass-panel space-y-4 rounded-3xl border border-white/10 p-6">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5" style={{ color: tc.c3 }} />
-              <h3 className="text-sm font-mono font-black uppercase tracking-widest text-white">{copy.overlapTitle}</h3>
-            </div>
-            <p
-              className="rounded-2xl border border-white/10 bg-white/[0.035] px-3 py-2 font-mono text-[10px] font-bold leading-relaxed text-gray-400"
-              data-comparison-scope={overlap.scopeA.complete && overlap.scopeB.complete ? 'complete' : 'partial'}
-            >
-              {overlap.scopeA.complete && overlap.scopeB.complete
-                ? visitorCopy.fullScope(
-                    fmtNum(overlap.scopeA.comparedArtists),
-                    fmtNum(overlap.scopeB.comparedArtists),
-                  )
-                : visitorCopy.partialScope(
-                    fmtNum(overlap.scopeA.comparedArtists),
-                    fmtNum(overlap.scopeA.archiveArtists),
-                    fmtNum(overlap.scopeB.comparedArtists),
-                    fmtNum(overlap.scopeB.archiveArtists),
-                  )}
-            </p>
-            <p className="text-sm text-gray-300">{copy.overlapBody(overlap.overlapPct, overlap.sharedCount)}</p>
-            <div className="flex flex-wrap gap-3 text-xs font-mono text-gray-400">
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                {copy.onlyInA(bidiIsolate(primaryLabel), overlap.onlyA.length)}
-              </span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                {copy.onlyInB(bidiIsolate(secondaryLabel), overlap.onlyB.length)}
-              </span>
-            </div>
-            {overlap.shared.length ? (
-              <div>
-                <p className="mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-gray-500">
-                  {copy.sharedArtistsLabel}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {overlap.shared.map(artist => (
-                    <span key={artist.name} className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] py-1 ps-1 pe-3">
-                      <ArtistAvatar name={artist.name} size={24} tooltip={false} />
-                      <bdi dir="auto" className="text-xs font-bold text-white">{artist.name}</bdi>
-                      <span className="font-mono text-[10px] text-gray-500">
-                        {fmtNum(artist.playsA)} / {fmtNum(artist.playsB)}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-gray-500">{copy.noOverlapArtists}</p>
-            )}
-          </section>
+      <StudioSpread className="ev-quiet" headline={soloHeadline(overlap, lang)}>
+        <SoloWalls
+          copy={copy}
+          openerFor={openerFor}
+          walls={[
+            {
+              side: 'a',
+              title: copy.onlyInA(isolate(labels.a), count(overlap.onlyA.length)),
+              artists: readSolo(primary, overlap.onlyA),
+            },
+            {
+              side: 'b',
+              title: copy.onlyInB(isolate(labels.b), count(overlap.onlyB.length)),
+              artists: readSolo(museum.data, overlap.onlyB),
+            },
+          ]}
+        />
+        {overlap.onlyA.length && overlap.onlyB.length
+          ? <p className="ev-note">{copy.detail.spellings}</p>
+          : null}
+      </StudioSpread>
 
-          {/* Mood face-off */}
-          <section className="glass-panel space-y-4 rounded-3xl border border-white/10 p-6">
-            <div className="flex items-center gap-2">
-              <Heart className="h-5 w-5" style={{ color: tc.c2 }} />
-              <h3 className="text-sm font-mono font-black uppercase tracking-widest text-white">{copy.moodTitle}</h3>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-                <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-gray-500"><bdi dir="auto">{primaryLabel}</bdi></p>
-                <MoodBadge moodKey={moods.profileA.dominantMood.key} />
-              </div>
-              <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-                <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-gray-500"><bdi dir="auto">{secondaryLabel}</bdi></p>
-                <MoodBadge moodKey={moods.profileB.dominantMood.key} />
-              </div>
-            </div>
-            <p className="text-sm text-gray-300">
-              {moods.sameDominantMood
-                ? copy.moodSameNarrative(moods.profileA.dominantMood.shortLabel[lang])
-                : copy.moodDiffNarrative(moods.profileA.dominantMood.shortLabel[lang], moods.profileB.dominantMood.shortLabel[lang])}
-            </p>
-          </section>
+      <StudioSpread
+        className="ev-quiet"
+        headline={hasTwoMoods
+          ? asHeadline(moods.sameDominantMood
+            ? copy.moodSameNarrative(moodName(moods.profileA))
+            : copy.moodDiffNarrative(moodName(moods.profileA), moodName(moods.profileB)))
+          : copy.detail.moodNothing}
+        media={<MoodSides profiles={{ a: moods.profileA, b: moods.profileB }} labels={labels} copy={copy} />}
+      >
+        <h3 className="museums-sub">{copy.moodTitle}</h3>
+        <p className="studio-body">{copy.detail.moodNote}</p>
+      </StudioSpread>
 
-          {/* Metrics side by side */}
-          <section className="glass-panel space-y-4 rounded-3xl border border-white/10 p-6">
-            <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5" style={{ color: tc.c4 }} />
-              <h3 className="text-sm font-mono font-black uppercase tracking-widest text-white">{copy.metricsTitle}</h3>
-            </div>
-            <p className="text-xs text-gray-500">{copy.metricsHint}</p>
-            <div className="space-y-3">
-              {metrics.map(metric => {
-                const total = metric.a + metric.b;
-                const pctA = total > 0 ? (metric.a / total) * 100 : 50;
-                const diffColor = metric.diffPct === null ? '#6b7280' : metric.diffPct >= 0 ? '#22c55e' : '#ef4444';
-                return (
-                  <div key={metric.key}>
-                    <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-                      <span className="font-mono font-bold uppercase tracking-wider text-gray-400">
-                        {t.hero[METRIC_HERO_KEYS[metric.key]]}
-                      </span>
-                      <span className="font-mono font-black" style={{ color: diffColor }}>
-                        {metric.diffPct === null ? '—' : `${metric.diffPct > 0 ? '+' : ''}${metric.diffPct}%`}
-                      </span>
-                    </div>
-                    <div className="flex h-2 overflow-hidden rounded-full bg-white/8">
-                      <div className="h-full" style={{ width: `${pctA}%`, backgroundColor: tc.c1 }} />
-                      <div className="h-full" style={{ width: `${100 - pctA}%`, backgroundColor: tc.c2 }} />
-                    </div>
-                    <div className="mt-1 flex justify-between font-mono text-[10px] text-gray-500">
-                      <span>{fmtNum(metric.a)}</span>
-                      <span>{fmtNum(metric.b)}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+      <StudioSpread
+        className="ev-quiet"
+        mediaSide="start"
+        headline={sizeHeadline(plays, lang)}
+        media={<SizeBars metrics={metrics} names={metricNames} labels={labels} copy={copy} />}
+      >
+        <h3 className="museums-sub">{copy.metricsTitle}</h3>
+        <p className="studio-body">{copy.metricsHint}</p>
+      </StudioSpread>
+
+      <aside>
+        <p className="ev-note">{copy.intro}</p>
+      </aside>
+      {announcer}
+    </StudioRoom>
   );
 }
