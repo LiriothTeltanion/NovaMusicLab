@@ -54,7 +54,9 @@ async function walkWithTab(page: Page): Promise<KeyboardWalk> {
       // A ring can be drawn on a child or on the box around the control.
       const around = [element, element.parentElement].some(item => item?.matches(':focus-within')
         && getComputedStyle(item).outlineStyle !== 'none' && Number.parseFloat(getComputedStyle(item).outlineWidth) > 0);
-      return { key, quiet: element.tagName !== 'IFRAME' && !around && known !== undefined && walk.look(element) === known };
+      // The browser itself marks the day, month or year that is being edited.
+      const marksItself = element.tagName === 'IFRAME' || (element instanceof HTMLInputElement && element.type === 'date');
+      return { key, quiet: !marksItself && !around && known !== undefined && walk.look(element) === known };
     });
     if (!here) {
       ended = true;

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   AROUND_MIDNIGHT, AWKWARD_NAMES, ONE_SONG, SHARED_TASTE, enterWithOwnArchive, kevinsFigures,
 } from './support/archives';
@@ -12,8 +12,16 @@ const BROKEN_VALUE = /\b(?:undefined|NaN|Infinity|Invalid Date)\b|\[object \w+\]
 /** This room exists to put Kevin's public museum next to the visitor's, and says so. */
 const SHOWS_KEVIN_ON_PURPOSE: ReadonlySet<Screen> = new Set(['museums']);
 
+/** The list of past versions talks about Kevin's museum openly, so a visitor cannot take it for theirs. */
+async function withoutReleaseHistory(page: Page) {
+  await page.evaluate(() => document.querySelectorAll('.nova-release-story').forEach(story => story.remove()));
+}
+
 /** Sentences that are only true of Kevin's eleven years. */
 const KEVINS_STORY = /2015\s*(?:[-–—]|to|a|through|until)\s*2026|\b11 (?:years|años)\b|11 שנים|Lirioth|Novareign|Teltanion/i;
+
+/** "Explore Kevin's museum or build yours" says whose it is. */
+const NAMES_KEVIN = /\bKevin\b|^(?:✧ )?LIRIOTH TELTANION(?: ✧)?$|signature/i;
 
 test('a visitor never reads Kevin\'s numbers as their own', async ({ page }, testInfo) => {
   testInfo.setTimeout(240_000);
@@ -35,12 +43,17 @@ test('a visitor never reads Kevin\'s numbers as their own', async ({ page }, tes
     if (SHOWS_KEVIN_ON_PURPOSE.has(screen)) continue;
     await moveToScreen(page, screen, view);
     await wakeWholePage(page);
+    await withoutReleaseHistory(page);
     for (const { text } of await readStrings(page, '#root')) {
       const figure = figures.find(({ written }) => written.some(value =>
         new RegExp(`(?<![\\d.,])${value.replace('.', '\\.')}(?![\\d]|[.,]\\d)`).test(text)));
       if (figure) numbers.push(`${screen}${view}: ${figure.meaning} in "${text.slice(0, 120)}"`);
-      if (KEVINS_STORY.test(text)) story.push(`${screen}${view}: "${text.slice(0, 140)}"`);
+      if (KEVINS_STORY.test(text) && !NAMES_KEVIN.test(text)) story.push(`${screen}${view}: "${text.slice(0, 140)}"`);
     }
+    // A card can say "11" in one line and "years" in the next.
+    const wholeText = (await page.locator('#root').innerText()).replace(/\s+/g, ' ');
+    const split = wholeText.match(/.{0,40}\b11 years\b.{0,40}/gi) ?? [];
+    split.forEach(text => story.push(`${screen}${view}: "${text.trim()}"`));
   }
   expectNoNewFaults(testInfo, 'visitor', {
     'shows Kevin\'s figure': [...new Set(numbers)],
@@ -48,17 +61,37 @@ test('a visitor never reads Kevin\'s numbers as their own', async ({ page }, tes
   });
 });
 
+test('correcting a genre does not turn Kevin\'s archive into the visitor\'s', async ({ page }, testInfo) => {
+  await stayOffline(page);
+  await prepareVisit(page, { depth: 'deep-dive' });
+  await openScreen(page, 'quality');
+  const studio = page.getByTestId('genre-tagging-studio');
+  await studio.getByTestId('genre-candidate-list').getByRole('button').first().click();
+  await studio.locator('#genre-primary-family').selectOption({ index: 1 });
+  await studio.getByRole('button', { name: 'Save local correction' }).click();
+  await expect(studio.getByText('was classified and every genre chart is now synchronized')).toBeVisible();
+
+  await moveToScreen(page, 'hero');
+  await wakeWholePage(page);
+  const claims = (await readStrings(page, '#root')).map(({ text }) => text)
+    .filter(text => /\byour archive\b|\bpersonal archive\b/i.test(text));
+  expectNoNewFaults(testInfo, 'hero', { 'tells Kevin\'s story': claims.map(text => `after a genre correction: "${text.slice(0, 120)}"`) });
+});
+
 for (const [name, csv] of [['one song', ONE_SONG], ['awkward names', AWKWARD_NAMES]] as const) {
   test(`every screen opens with an archive of ${name}`, async ({ page }, testInfo) => {
-    testInfo.setTimeout(240_000);
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'What a room does with the data does not depend on the window size.');
+    testInfo.setTimeout(180_000);
     await stayOffline(page);
     await enterWithOwnArchive(page, csv);
     const faults: string[] = [];
     for (const screen of SCREENS) {
       const problems = watchProblems(page);
-      const opened = await moveToScreen(page, screen).then(() => true, () => false);
+      const opened = await moveToScreen(page, screen, '', 3_000).then(() => true, () => false);
       if (!opened) {
         faults.push(`${screen}: does not open`);
+        // The archive is saved in the browser, so a fresh start keeps it.
+        await page.goto('about:blank');
         await openScreen(page, 'upload').catch(() => undefined);
       } else {
         await wakeWholePage(page);

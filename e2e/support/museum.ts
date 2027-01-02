@@ -107,11 +107,11 @@ export async function wakeWholePage(page: Page) {
   await waitForQuiet(page);
 }
 
-export async function waitForScreen(page: Page, screen: Screen) {
-  await expect(page.locator('.nova-app-root')).toHaveAttribute('data-room', screen);
-  await expect(screenRoot(page, screen)).toBeVisible();
+export async function waitForScreen(page: Page, screen: Screen, timeout = 10_000) {
+  await expect(page.locator('.nova-app-root')).toHaveAttribute('data-room', screen, { timeout });
+  await expect(screenRoot(page, screen)).toBeVisible({ timeout });
   // Every screen has its one main title. It arrives with the room's own code.
-  await expect(page.locator('h1').first()).toBeVisible();
+  await expect(page.locator('h1').first()).toBeVisible({ timeout });
   await waitForQuiet(page);
 }
 
@@ -121,9 +121,9 @@ export async function openScreen(page: Page, screen: Screen, query = '') {
 }
 
 /** Moves to another screen without reloading, as a visitor does with the menu. */
-export async function moveToScreen(page: Page, screen: Screen, query = '') {
+export async function moveToScreen(page: Page, screen: Screen, query = '', timeout?: number) {
   await page.evaluate(hash => { window.location.hash = hash; }, `${TAB_ROUTES[screen]}${query}`);
-  await waitForScreen(page, screen);
+  await waitForScreen(page, screen, timeout);
 }
 
 export interface PageString {

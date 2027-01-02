@@ -65,7 +65,7 @@ for (const screen of SCREENS) {
         'broken value': strings.filter(({ text }) => BROKEN_VALUE.test(text)).map(({ text }) => text.slice(0, 120)),
         'another language': foreignStrings(strings, lang),
         'wider than the window': layout.overflow > 0 ? [`${layout.overflow}px`] : [],
-        'text too small': newSmallText(`${testInfo.project.name} ${screen}`, layout.tiny),
+        'text too small': newSmallText(`${testInfo.project.name} ${screen}`, lang, layout.tiny),
         'text cut off': layout.cut,
         ...await onNarrowPhone(page, testInfo.project.name),
         'chapter number': await chapterNumberFaults(page),
