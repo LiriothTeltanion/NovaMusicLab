@@ -51,9 +51,17 @@ test('all five portraits survive blocked third-party images, with expressive mot
       && getComputedStyle(image).opacity === '1';
   }).length)).toBe(5);
   await page.getByRole('link', { name: 'Créditos de las fotos' }).click();
-  await expect(page.locator('li')).toHaveCount(18);
-  await expect(page.locator('a[href^="https://creativecommons.org/licenses/"]')).toHaveCount(18);
-  await expect(page.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]')).toHaveCount(18);
+  // Preserve the eighteen existing band/artist credit rows, and verify
+  // the separate, additive section for the three reviewed musicians.
+  const artists = page.locator('main > ul').nth(0);
+  const members = page.locator('main > ul').nth(1);
+  await expect(artists.locator('li')).toHaveCount(18);
+  await expect(artists.locator('a[href^="https://creativecommons.org/licenses/"]')).toHaveCount(18);
+  await expect(artists.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]')).toHaveCount(18);
+  await expect(members.locator('li')).toHaveCount(3);
+  await expect(members.locator('li')).toContainText(['George Clarke', 'Winterhalter', 'Johnny Franck']);
+  await expect(members.locator('a[href^="https://creativecommons.org/licenses/"]')).toHaveCount(3);
+  await expect(members.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]')).toHaveCount(3);
 });
 
 test('the expressive preview respects a stored Static choice and leaves saved Calm unchanged', async ({ page }) => {
