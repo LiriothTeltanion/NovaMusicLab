@@ -1,0 +1,155 @@
+/* Cultural map: a radio receiver. The band is the whole of the plays with a
+ * known origin, and a country's width is its share of them. */
+.dial-set {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.dial-glass { position: relative; grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+
+.dial-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dial-input:focus-visible + .dial-band { outline: 2px solid var(--lst-lead); outline-offset: 4px; }
+
+.dial-band {
+  position: relative;
+  height: clamp(6.5rem, 12cqi, 9rem);
+  overflow: hidden;
+  border-radius: var(--studio-radius-inner);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--lst-lead) 34%, transparent) 0 1px, transparent 1px 1%) top / 100% 0.55rem no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--lst-lead) 62%, transparent) 0 1px, transparent 1px 10%) top / 100% 1rem no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--lst-lead) 12%, var(--studio-well)), var(--studio-well) 70%);
+  box-shadow: inset 0 2px 10px rgb(0 4 14 / 0.5);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.dial-station {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0 0 0.75rem;
+  border-inline-end: 1px solid color-mix(in srgb, var(--lst-lead) 26%, transparent);
+  container: dial-station / inline-size;
+  color: var(--lst-ink-soft);
+  transition: background-color var(--motion-navigation) ease, color var(--motion-navigation) ease;
+}
+
+.dial-station[data-tuned='true'] {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--lst-lead) 26%, transparent), transparent);
+  color: var(--lst-ink);
+}
+
+.dial-station__name,
+.dial-station__flag { display: none; margin-inline: 0.5rem; }
+.dial-station__name { font-size: 0.8125rem; font-weight: 600; line-height: 1.15; }
+
+@container dial-station (min-width: 2.25rem) { .dial-station__flag { display: block; } }
+@container dial-station (min-width: 5.5rem) { .dial-station__name { display: block; } }
+
+/* As long as the band, so a share of itself is a place on the band. */
+.dial-travel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 620ms var(--motion-ease);
+}
+
+[data-seen='true'] .dial-travel { transform: translateX(calc(var(--lst-dir) * var(--dial-at) * 100%)); }
+
+.dial-needle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -1px;
+  width: 2px;
+  background: var(--studio-accent, var(--c2));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-accent, var(--c2)) 22%, transparent);
+}
+
+.dial-step {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: #0d1626;
+  transition: transform var(--motion-feedback) ease, opacity var(--motion-feedback) ease;
+}
+
+.dial-step:first-child { justify-self: end; }
+.dial-step:active { transform: scale(0.94); }
+.dial-step:disabled { opacity: 0.35; }
+
+@container nova-room (min-width: 44rem) {
+  .dial-set { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem; }
+  .dial-glass { grid-column: auto; grid-row: auto; }
+}
+
+/* ── Artists of the tuned country ──────────────────────────────────────── */
+.dial-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 1.25rem clamp(0.75rem, 2cqi, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dial-shelf .lst-name { display: block; margin-top: 0.6rem; }
+
+/* ── Country wall ──────────────────────────────────────────────────────── */
+.dial-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.6rem;
+  border-radius: 6px;
+  color: var(--lst-ink);
+}
+
+.dial-card__art { position: relative; display: block; width: 88%; }
+
+.dial-card__flag {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--studio-well) 70%, var(--lst-steel-dim));
+}
+
+.dial-card__name { display: flex; align-items: center; gap: 0.5rem; }
+.dial-card[aria-pressed='true'] .dial-card__name { text-decoration: underline; text-decoration-color: var(--lst-lead); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.dial-card:is(:hover, :focus-visible, [aria-pressed='true']) .lst-disc { transform: translateX(calc(var(--lst-dir) * 13%)); }
+
+.dial-places { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin: 0; padding: 0; list-style: none; }
+.dial-places li { display: flex; align-items: center; gap: 0.75rem; }
+
+/* ── Globe: blue glass in a steel ring ─────────────────────────────────── */
+.dial-globe__land { fill: color-mix(in srgb, var(--lst-lead, var(--c1)) 20%, transparent); stroke: color-mix(in srgb, var(--lst-lead, var(--c1)) 62%, transparent); stroke-width: 0.5; }
+.dial-globe__land[data-front='false'] { fill: none; stroke-opacity: 0.18; }
+.dial-globe__grid { fill: none; stroke: var(--fg); stroke-opacity: 0.1; stroke-width: 0.6; }
+.dial-globe__arc { fill: none; stroke: var(--c1); stroke-opacity: 0.3; stroke-width: 0.8; }
+.dial-globe__light { fill: var(--c1); stroke: var(--bg); stroke-width: 0.8; }
+.dial-globe__light[data-selected='true'] { fill: var(--c2); stroke: #fff; stroke-width: 1.4; }
+.dial-globe__ring { fill: none; stroke: var(--c2); stroke-width: 1.2; stroke-opacity: 0.7; }
+.dial-globe__spot { cursor: pointer; outline: none; }
+.dial-globe__spot:focus-visible .dial-globe__light { stroke: #fff; stroke-width: 2.2; }
+
+.dial-globe__tip {
+  position: absolute;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--studio-glass-edge, var(--c1));
+  border-radius: 0.5rem;
+  background: var(--bg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
