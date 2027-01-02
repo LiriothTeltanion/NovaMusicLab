@@ -289,6 +289,61 @@
   letter-spacing: -0.04em;
 }
 
+/* ── Lead picture: a person with their record, or the record alone ─────── */
+.lst-picture {
+  position: relative;
+  min-width: 0;
+}
+
+.lst-picture[data-person='true'] .lst-picture__photo {
+  margin-inline-start: 12%;
+}
+
+.lst-picture[data-person='true'] .studio-photo__credit {
+  text-align: end;
+}
+
+.lst-picture[data-person='true'] .lst-picture__record {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  margin-top: -36%;
+}
+
+/* Leaves room beside the sleeve for the disc. */
+.lst-picture[data-person='false'] .lst-picture__record {
+  width: 66%;
+}
+
+.lst-picture__rim {
+  max-width: 36ch;
+  margin-top: 0.9rem;
+}
+
+[data-seen='true'] .lst-picture__photo {
+  animation: lst-arrive 620ms var(--motion-ease) both;
+}
+
+[data-seen='true'] .lst-picture__record .lst-disc {
+  animation: lst-slide-out 900ms var(--motion-ease) 180ms both;
+}
+
+@keyframes lst-arrive {
+  from { opacity: 0.25; transform: translateY(14px); }
+}
+
+@keyframes lst-slide-out {
+  from { transform: translateX(0) rotate(-70deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-seen='true'] :is(.lst-picture__photo, .lst-picture__record .lst-disc) { animation: none; }
+}
+
+[data-motion='static'] [data-seen='true'] :is(.lst-picture__photo, .lst-picture__record .lst-disc) {
+  animation: none;
+}
+
 /* ── Facts ────────────────────────────────────────────────────────────── */
 .lst-facts {
   display: grid;

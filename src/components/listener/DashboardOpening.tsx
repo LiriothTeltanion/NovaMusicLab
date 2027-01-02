@@ -3,10 +3,10 @@ import { ArrowUpRight } from 'lucide-react';
 import type { MusicDnaData } from '../../types';
 import { pickLanguage, type Lang } from '../../utils/i18n';
 import ArtistFactSheet from './ArtistFactSheet';
+import ArtistPicture from './ArtistPicture';
 import ArtistRecord from './ArtistRecord';
 import { buildArtistStory, pickArtistHeadline, type ArtistStory } from './artistStory';
-import { formatShare, isolate, playsOf, wordArtistHeadline } from './listenerCopy';
-import Portrait, { hasPortrait } from './Portrait';
+import { playsOf, wordArtistHeadline } from './listenerCopy';
 import { useSeenOnce } from './useSeenOnce';
 import './dashboardRoom.css';
 
@@ -26,19 +26,16 @@ const copyFor = (lang: Lang) => pickLanguage(lang, {
   en: {
     shelf: 'The five artists played most',
     show: (rank: number, name: string) => `Show number ${rank}: ${name}`,
-    rim: (artist: string, share: string) => `The lit rim is this record's share of ${artist}: ${share}.`,
     more: 'More about this artist',
   },
   es: {
     shelf: 'Los cinco artistas más escuchados',
     show: (rank: number, name: string) => `Mostrar el número ${rank}: ${name}`,
-    rim: (artist: string, share: string) => `El borde encendido es la parte de ${artist} que sale de este disco: ${share}.`,
     more: 'Más sobre este artista',
   },
   he: {
     shelf: 'חמשת האמנים המושמעים ביותר',
     show: (rank: number, name: string) => `הצגת מקום ${rank}: ${name}`,
-    rim: (artist: string, share: string) => `השוליים המוארים הם חלקו של האלבום הזה בהשמעות של ${artist}: ${share}.`,
     more: 'עוד על האמן',
   },
 });
@@ -69,8 +66,6 @@ export default function DashboardOpening({
   );
   if (!story) return standfirst;
 
-  const showsPerson = hasPortrait(story.name);
-
   return (
     <div ref={stageRef} data-seen={seen} className="lst-opening">
       <div className="lst-opening__copy">
@@ -80,17 +75,7 @@ export default function DashboardOpening({
         {standfirst}
       </div>
 
-      <div key={story.name} className="lst-opening__picture" data-person={showsPerson}>
-        <Portrait name={story.name} lang={lang} pixels={560} priority={story.rank === 1} className="lst-opening__portrait" />
-        <div className="lst-opening__record">
-          <ArtistRecord story={story} pixels={showsPerson ? 300 : 560} disc="out" showShare priority={story.rank === 1} />
-        </div>
-        {story.record && (
-          <p className="lst-small lst-opening__rim">
-            {copy.rim(isolate(story.name), formatShare(story.record.share, lang))}
-          </p>
-        )}
-      </div>
+      <ArtistPicture key={story.name} story={story} lang={lang} priority={story.rank === 1} className="lst-opening__picture" />
 
       <div className="lst-opening__facts">
         <ArtistFactSheet story={story} lang={lang} />

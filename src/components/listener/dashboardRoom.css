@@ -11,52 +11,7 @@
 .lst-opening__facts { grid-area: facts; display: grid; gap: 1.75rem; align-content: start; justify-items: start; }
 .lst-opening__facts .lst-facts { width: 100%; }
 
-.lst-opening__picture {
-  grid-area: picture;
-  position: relative;
-  min-width: 0;
-  container: lst-picture / inline-size;
-}
-
-/* With a photograph the record leans on its corner; without one the record is
- * the picture and keeps room for the disc beside it. */
-.lst-opening__picture[data-person='true'] .lst-opening__portrait {
-  margin-inline-start: 12%;
-}
-
-.lst-opening__picture[data-person='true'] .lst-opening__portrait figcaption {
-  text-align: end;
-}
-
-.lst-opening__picture[data-person='true'] .lst-opening__record {
-  position: relative;
-  z-index: 1;
-  width: 46%;
-  margin-top: -36%;
-}
-
-.lst-opening__picture[data-person='false'] .lst-opening__record {
-  width: 66%;
-}
-
-.lst-opening__rim { margin-top: 0.9rem; max-width: 34ch; }
-
-.lst-opening[data-seen='true'] .lst-opening__portrait { animation: lst-arrive 620ms var(--motion-ease) both; }
-.lst-opening[data-seen='true'] .lst-opening__record .lst-disc { animation: lst-slide-out 900ms var(--motion-ease) 180ms both; }
-
-@keyframes lst-arrive {
-  from { opacity: 0.25; transform: translateY(14px); }
-}
-
-@keyframes lst-slide-out {
-  from { transform: translateX(0) rotate(-70deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lst-opening[data-seen='true'] :is(.lst-opening__portrait, .lst-disc) { animation: none; }
-}
-
-[data-motion='static'] .lst-opening[data-seen='true'] :is(.lst-opening__portrait, .lst-disc) { animation: none; }
+.lst-opening__picture { grid-area: picture; }
 
 .lst-shelf {
   grid-area: shelf;
