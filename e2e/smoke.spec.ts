@@ -684,5 +684,9 @@ test('the musician photo credits work in Hebrew RTL and a light theme', async ({
   await page.goto('/#/top');
 
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  // Below 1024 px the artist opens in a drawer, from the ranking.
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.getByRole('button', { name: /^1\. Bring Me the Horizon/ }).click();
+  }
   await expectReadablePhotoCredits(page, testInfo, /^קרדיטים לתמונות \(\d+\)$/);
 });
