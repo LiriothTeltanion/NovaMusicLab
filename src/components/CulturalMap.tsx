@@ -277,7 +277,7 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
               const name = localizeCountryName(station.country, lang);
               const note = getCountryNote(station.country, lang);
               const story = firstOf.get(station.country);
-              const details = isPersonalArchive || !note ? [visitorOriginLabel] : [note.lang, formatList(note.scenes, lang)];
+              const details = isPersonalArchive || !note ? [visitorOriginLabel] : [note.lang, ...note.scenes];
               return (
                 <button
                   key={station.country}
@@ -285,7 +285,7 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
                   data-testid="cultural-country-card"
                   onClick={() => setSelected(selected === station.country ? null : station.country)}
                   aria-pressed={selected === station.country}
-                  aria-label={[name, playsOf(station.plays, lang), ...details].join(' · ')}
+                  aria-label={[name, station.plays.toLocaleString(locale), ...details].join(' · ')}
                   className="dial-card min-h-32 min-w-0 w-full text-start"
                 >
                   <span className="dial-card__art">
