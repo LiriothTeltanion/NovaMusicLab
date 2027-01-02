@@ -66,10 +66,13 @@ test('correcting a genre does not turn Kevin\'s archive into the visitor\'s', as
   await prepareVisit(page, { depth: 'deep-dive' });
   await openScreen(page, 'quality');
   const studio = page.getByTestId('genre-tagging-studio');
-  await studio.getByTestId('genre-candidate-list').getByRole('button').first().click();
+  const candidate = studio.getByTestId('genre-candidate-list').getByRole('button').first();
+  const artist = await candidate.innerText();
+  await candidate.click();
   await studio.locator('#genre-primary-family').selectOption({ index: 1 });
   await studio.getByRole('button', { name: 'Save local correction' }).click();
-  await expect(studio.getByText('was classified and every genre chart is now synchronized')).toBeVisible();
+  // The list starts with the artists that need a genre, so a corrected one leaves it.
+  await expect(candidate).not.toHaveText(artist, { useInnerText: true });
 
   await moveToScreen(page, 'hero');
   await wakeWholePage(page);

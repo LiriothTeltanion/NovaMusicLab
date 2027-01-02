@@ -1,5 +1,5 @@
 import { expect, type TestInfo } from '@playwright/test';
-import { KNOWN_FAULTS } from './knownFaults';
+import { KNOWN_FAULTS, type KnownFault } from './knownFaults';
 
 /** What went wrong, grouped by the kind of check that found it. */
 export type Findings = Record<string, readonly string[]>;
@@ -14,14 +14,20 @@ const STRICT = process.env.NML_E2E_STRICT === '1';
  */
 export function expectNoNewFaults(testInfo: TestInfo, where: string, findings: Findings) {
   const fresh: string[] = [];
+  const forgiven = new Map<KnownFault, number>();
   for (const [check, details] of Object.entries(findings)) {
     for (const detail of details) {
       const known = KNOWN_FAULTS.find(fault => fault.check === check
         && (fault.where === undefined || fault.where.test(where))
         && fault.detail.test(detail));
       const line = `${check} | ${where} | ${detail}`;
-      if (known) testInfo.annotations.push({ type: 'known fault', description: `${line} | ${known.seen}` });
+      const times = known ? (forgiven.get(known) ?? 0) + 1 : 0;
+      if (known) {
+        forgiven.set(known, times);
+        testInfo.annotations.push({ type: 'known fault', description: `${line} | ${known.seen}` });
+      }
       if (!known || STRICT) fresh.push(line);
+      else if (times > (known.atMost ?? Number.POSITIVE_INFINITY)) fresh.push(`${line} | more than the ${known.atMost} already known here`);
     }
   }
   if (process.env.NML_E2E_SURVEY === '1') {

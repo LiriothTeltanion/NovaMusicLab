@@ -4,6 +4,8 @@ export interface KnownFault {
   /** Limits the entry to some screens. Leave it out when the fault is everywhere. */
   where?: RegExp;
   detail: RegExp;
+  /** How many of these one page may have. One more than that is a new fault. */
+  atMost?: number;
   /** What a visitor sees, and where the cause is. */
   seen: string;
 }
