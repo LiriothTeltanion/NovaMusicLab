@@ -106,10 +106,10 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
           </div>
 
           {/* Vertical timeline */}
-          <div className="relative pl-8 md:pl-10">
+          <div className="relative ps-8 md:ps-10">
             {/* Timeline spine */}
             <div
-              className="absolute left-3 md:left-4 top-2 bottom-2 w-px"
+              className="absolute start-3 md:start-4 top-2 bottom-2 w-px"
               style={{ background: `linear-gradient(to bottom, ${tc.c2}60, ${tc.c1}60)` }}
             />
 
@@ -123,7 +123,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                 return (
                   <motion.div
                     key={cap.era.year}
-                    initial={{ opacity: 0, x: -24 }}
+                    initial={{ opacity: 0, x: lang === 'he' ? 12 : -12 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: '-40px' }}
                     transition={{ duration: 0.5, delay: idx * 0.08, ease: 'easeOut' }}
@@ -131,7 +131,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                   >
                     {/* Timeline node */}
                     <div
-                      className="absolute -left-8 md:-left-10 top-7 w-3 h-3 rounded-full border-2 -translate-x-1/2 ml-3 md:ml-4"
+                      className="absolute -start-8 md:-start-10 top-7 w-3 h-3 rounded-full border-2 ltr:-translate-x-1/2 rtl:translate-x-1/2 ms-3 md:ms-4"
                       style={{ borderColor: accent, backgroundColor: `${accent}30`, boxShadow: `0 0 10px ${accent}80` }}
                     />
 

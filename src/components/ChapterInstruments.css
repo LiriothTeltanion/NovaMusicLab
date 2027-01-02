@@ -1,0 +1,18 @@
+.nml-dial-rotor{transform-origin:166px 105px}
+.nml-level{transform-origin:center;transform-box:fill-box}
+@keyframes nml-level-dance{0%{transform:scaleY(.24)}40%{transform:scaleY(1)}72%{transform:scaleY(.5)}100%{transform:scaleY(.8)}}
+@keyframes nml-arc{to{transform:rotate(360deg)}}
+@keyframes nml-ink{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion="expressive"] .nml-dial-rotor{animation:nml-arc 14s linear infinite}
+ [data-motion="expressive"] .nml-level{animation:nml-level-dance 1.65s ease-in-out infinite alternate}
+ [data-motion="expressive"] .nml-foil{animation:nml-ink 6s linear infinite}
+}
+@media(max-width:680px){
+ .museum-chapter[data-motif] .museum-chapter__art:has(.nml-dial){display:flex;position:relative;inset:auto;width:100%;min-height:8rem;opacity:1;mask-image:none;-webkit-mask-image:none;border-radius:1rem;margin-top:.65rem;grid-column:1/-1}
+ .museum-chapter[data-motif] .museum-chapter__art:has(.nml-dial) svg{width:min(100%,15rem)}
+}
+@media(min-width:681px){
+ .museum-chapter[data-motif] .museum-chapter__art:has(.nml-dial){padding-bottom:1.45rem}
+ .museum-chapter[data-motif] .museum-chapter__art-caption{bottom:.48rem;inset-inline:0;text-align:center;font-size:.68rem;letter-spacing:.13em}
+}

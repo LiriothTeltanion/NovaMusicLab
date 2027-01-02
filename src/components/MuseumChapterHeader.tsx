@@ -1,3 +1,4 @@
+import { ChapterInstruments } from './ChapterInstruments';
 import React, { useId } from 'react';
 
 import type { MusicDnaData } from '../types';
@@ -639,12 +640,14 @@ function ChapterArtwork({ motif }: { motif: MuseumChapterMotif }) {
       <span className="museum-chapter__halo museum-chapter__halo--one" />
       <span className="museum-chapter__halo museum-chapter__halo--two" />
       <svg viewBox="0 0 332 212" focusable="false">
+        <ChapterInstruments motif={motif}>
         {motif === 'timeline' ? (
           <>
             <TurntableExhibit />
             <g className="museum-chapter__timeline-alternative"><MotifGeometry motif={motif} /></g>
           </>
         ) : <MotifGeometry motif={motif} />}
+        </ChapterInstruments>
       </svg>
       <span className="museum-chapter__art-caption">NOVA / {motif.toUpperCase()}</span>
     </div>
