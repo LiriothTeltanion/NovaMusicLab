@@ -6,14 +6,10 @@
  */
 
 /** Angle of a sleeve resting against its neighbours. */
-const REST_ANGLE = 64;
+const REST_ANGLE = 58;
 /** Centre of the first resting sleeve, and the pitch of the ones behind it. */
-const FIRST_GAP = 0.62;
-const PITCH = 0.225;
-/** How far the disc travels out of its sleeve, and how much room it asks for. */
-export const DISC_TRAVEL = 0.62;
-const DISC_ROOM = 0.66;
-const PAIR_SHIFT = 0.29;
+const FIRST_GAP = 0.77;
+const PITCH = 0.25;
 
 export interface SleevePose {
   x: number;
@@ -21,33 +17,35 @@ export interface SleevePose {
   angle: number;
   /** 0 in the light, 1 deep in the rack. */
   shade: number;
+  /** Visible width of the cardboard edge, in sleeve thicknesses. Negative on the left edge. */
+  edge: number;
 }
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 /** Ease with no velocity at either end: a sleeve leaves and reaches its rest without a jolt. */
 const settle = (value: number) => value * value * (3 - 2 * value);
 
-/** How much of the disc is out of the sleeve standing `distance` records from the opening. */
+/** How much of the record is out of the sleeve standing `distance` records from the opening. */
 export function discExtension(distance: number, out: number): number {
   return clamp(out, 0, 1) * settle(clamp(1 - Math.abs(distance) * 2.2, 0, 1));
 }
 
 /**
- * Where one sleeve stands. `out` is the extension of the disc in the opening:
- * the sleeves after it step aside to make room, exactly as far as the disc needs.
- * `drift` is the speed of the whole crate, which makes the sleeves trail behind.
+ * Where one sleeve stands. `drift` is the speed of the whole crate in records
+ * per second: resting sleeves trail a few degrees behind the hand that moves them.
  */
-export function sleevePose(distance: number, out = 0, drift = 0): SleevePose {
+export function sleevePose(distance: number, drift = 0): SleevePose {
   const away = Math.abs(distance);
   const side = Math.sign(distance);
   const turned = settle(Math.min(1, away));
   const behind = Math.max(0, away - 1);
-  const room = distance > 0 ? out * DISC_ROOM * turned : 0;
+  const angle = -side * REST_ANGLE * turned - clamp(drift * 1.3, -8, 8) * turned;
   return {
-    x: side * (turned * FIRST_GAP + behind * PITCH) + room - out * PAIR_SHIFT,
-    z: 0.14 * (1 - turned) - 0.3 * turned - behind * 0.035,
-    angle: -side * REST_ANGLE * turned - clamp(drift * 1.6, -9, 9) * turned,
-    shade: clamp(turned * 0.26 + behind * 0.085, 0, 0.82),
+    x: side * (turned * FIRST_GAP + behind * PITCH),
+    z: 0.12 * (1 - turned) - 0.34 * turned - behind * 0.035,
+    angle,
+    shade: clamp(turned * 0.22 + behind * 0.075, 0, 0.78),
+    edge: -Math.tan((angle * Math.PI) / 180),
   };
 }
 
@@ -55,9 +53,9 @@ export interface SpringState { value: number; velocity: number }
 export interface SpringSpec { stiffness: number; damping: number }
 
 /** A sleeve is light and stops against the next one: just short of critical damping. */
-export const CRATE_SPRING: SpringSpec = { stiffness: 150, damping: 21 };
-/** The disc leaves slowly, drawn by a hand, and goes back in before the sleeve turns. */
-export const DISC_OUT_SPRING: SpringSpec = { stiffness: 34, damping: 11.4 };
+export const CRATE_SPRING: SpringSpec = { stiffness: 150, damping: 21.5 };
+/** The record leaves slowly, drawn by a hand, and drops back before the sleeve turns. */
+export const DISC_OUT_SPRING: SpringSpec = { stiffness: 46, damping: 13.2 };
 export const DISC_IN_SPRING: SpringSpec = { stiffness: 260, damping: 32 };
 
 /** Advances a damped spring in small fixed slices, so a slow frame never makes it explode. */

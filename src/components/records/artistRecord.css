@@ -1,0 +1,172 @@
+/* A record with a face. Everything is measured against its own box, so a host
+ * can stretch it; the materials follow the studio tokens when a room has them. */
+.artist-record {
+  --artist-record-vinyl: var(--studio-vinyl, #0a0e17);
+  --artist-record-ridge: var(--studio-vinyl-ridge, #222c3d);
+  --artist-record-steel: var(--studio-steel-hi, #e3ebf5);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--artist-record-size, 6rem);
+  block-size: var(--artist-record-size, 6rem);
+  border-radius: 50%;
+  background: var(--artist-record-vinyl);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--studio-steel-lo, #3b4a5f) 80%, transparent),
+    0 14px 30px -14px rgb(0 4 14 / 0.75);
+  container-type: inline-size;
+  isolation: isolate;
+  vertical-align: middle;
+}
+
+.artist-record__turn,
+.artist-record__turn::before,
+.artist-record__label,
+.artist-record__name,
+.artist-record__photo,
+.artist-record__light {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* ── What turns: the vinyl, the dots of the platter and the paper label ──── */
+.artist-record__turn {
+  inset: 0;
+  background:
+    conic-gradient(
+      from 30deg,
+      rgb(255 255 255 / 0.07), transparent 9% 41%, rgb(255 255 255 / 0.05) 47%, transparent 56% 88%, rgb(255 255 255 / 0.07)
+    ),
+    repeating-radial-gradient(
+      circle closest-side,
+      transparent 0 1.1%,
+      color-mix(in srgb, var(--artist-record-ridge) 78%, transparent) 1.5%,
+      transparent 2%
+    ),
+    radial-gradient(
+      circle closest-side,
+      var(--artist-record-vinyl) 86%,
+      var(--artist-record-ridge) 87.4%,
+      var(--artist-record-vinyl) 89% 94%,
+      var(--artist-record-ridge) 100%
+    );
+}
+
+/* Strobe dots, as on the rim of a studio turntable. */
+.artist-record__turn::before {
+  inset: 0;
+  background: repeating-conic-gradient(var(--artist-record-steel) 0 1.5deg, transparent 2.1deg 9deg);
+  content: '';
+  mask-image: radial-gradient(circle closest-side, transparent 95.4%, #000 96% 98.2%, transparent 98.8%);
+  opacity: 0.72;
+}
+
+.artist-record__label {
+  inset: 13%;
+  background:
+    radial-gradient(circle closest-side, transparent 88%, color-mix(in srgb, var(--artist-record-ink) 32%, transparent) 89% 90%, transparent 91%),
+    conic-gradient(
+      from 90deg,
+      var(--artist-record-paper) 0 50%,
+      color-mix(in srgb, var(--artist-record-paper) 84%, var(--artist-record-ink)) 50% 100%
+    );
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.artist-record[data-turn] .artist-record__turn {
+  animation: artist-record-turn var(--artist-record-turn, 18s) linear infinite;
+}
+
+.artist-record[data-turn='paused'] .artist-record__turn {
+  animation-play-state: paused;
+}
+
+@keyframes artist-record-turn {
+  to { transform: rotate(1turn); }
+}
+
+/* ── What stays: the name to read and the light of the room ──────────────── */
+.artist-record__name {
+  display: grid;
+  inset: 13%;
+  place-content: center;
+  color: var(--artist-record-ink);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: var(--artist-record-text, 1rem);
+  font-stretch: 70%;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.02;
+  text-align: center;
+  white-space: nowrap;
+  /* A photo that is about to arrive should not flash a name before it. */
+  animation: artist-record-name 240ms ease-out 650ms backwards;
+}
+
+.artist-record__name > span {
+  unicode-bidi: isolate;
+}
+
+@keyframes artist-record-name {
+  from { opacity: 0; }
+}
+
+.artist-record[data-face='photo'] .artist-record__name {
+  visibility: hidden;
+}
+
+.artist-record__photo {
+  overflow: hidden;
+  inset: 9.5%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+}
+
+.artist-record[data-face='label'] .artist-record__photo {
+  box-shadow: none;
+}
+
+.artist-record__photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  object-fit: cover;
+  object-position: 50% 32%;
+  transition: opacity 420ms ease-out;
+}
+
+.artist-record[data-face='photo'] .artist-record__photo img {
+  opacity: 1;
+}
+
+.artist-record__light {
+  inset: 0;
+  background: conic-gradient(
+    from -62deg,
+    transparent 0 5%, rgb(255 255 255 / 0.34) 10%, transparent 17% 54%,
+    rgb(255 255 255 / 0.2) 60%, transparent 68%
+  );
+  mask-image: radial-gradient(circle closest-side, transparent 80%, #000 82% 95%, transparent 96%);
+  pointer-events: none;
+}
+
+[data-motion='calm'] .artist-record[data-turn] .artist-record__turn {
+  /* The component already rests in Calm; a host that asked for motion keeps it. */
+  animation-duration: calc(var(--artist-record-turn, 18s) * 1.25);
+}
+
+[data-motion='static'] .artist-record .artist-record__turn {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artist-record .artist-record__turn {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .artist-record {
+    border: 1px solid CanvasText;
+  }
+}
