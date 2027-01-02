@@ -1,6 +1,6 @@
 import type { MusicDnaData, Obsession, Session } from '../../types';
 import { monthDayKey, parseDateKey, type CalendarDay, type YearOnThisDay } from '../../utils/onThisDay';
-import { artistFacts, songCredit } from './roomFacts';
+import { artistFacts, artistSleeve, songCredit } from './roomFacts';
 
 const DAYS_IN_LEAP_YEAR = 366;
 const DAY_MS = 86_400_000;
@@ -97,25 +97,26 @@ export function strongestMemory(
   if (session) {
     const song = songCredit(data, session.top_track, session.top_artist, session.start);
     const ownSong = song.artist === session.top_artist;
-    const record = artistFacts(data, session.top_artist).records[0];
+    const sleeve = artistSleeve(artistFacts(data, session.top_artist), Number(session.start.slice(0, 4)));
     return {
       kind: 'session',
       year: Number(session.start.slice(0, 4)),
       artist: session.top_artist,
-      title: ownSong ? song.title : record?.title ?? session.top_artist,
-      cover: ownSong ? 'track' : 'album',
+      title: ownSong ? song.title : sleeve.title,
+      cover: ownSong ? 'track' : sleeve.kind,
       amount: session.duration_min,
     };
   }
 
   const era = loudest && data.yearly_eras.find(entry => entry.year === loudest.year);
   if (!era) return null;
+  const sleeve = artistSleeve(artistFacts(data, era.top_artist), era.year);
   return {
     kind: 'year',
     year: era.year,
     artist: era.top_artist,
-    title: artistFacts(data, era.top_artist).records[0]?.title ?? era.top_artist,
-    cover: 'album',
+    title: sleeve.title,
+    cover: sleeve.kind,
     amount: loudest.plays,
   };
 }

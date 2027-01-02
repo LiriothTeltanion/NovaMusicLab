@@ -79,11 +79,17 @@ export function timeCapsuleCopy(lang: Lang) {
         .filter((entry): entry is string => entry !== null);
       return `${t(`Plays by month in ${year}`, `Reproducciones por mes en ${year}`, `השמעות לפי חודש בשנת ${year}`)}: ${known.join(', ')}`;
     },
-    sleeveIs: (title: string) => t(
-      `On the sleeve: ${isolate(title)}, their most played record in this archive.`,
-      `En la funda: ${isolate(title)}, su disco más escuchado en este archivo.`,
-      `על העטיפה: ${isolate(title)}, האלבום המושמע ביותר שלהם בארכיון הזה.`,
-    ),
+    sleeveIs: (title: string, mostPlayed: boolean) => (mostPlayed
+      ? t(
+        `On the sleeve: ${isolate(title)}, their most played record in this archive.`,
+        `En la funda: ${isolate(title)}, su disco más escuchado en este archivo.`,
+        `על העטיפה: ${isolate(title)}, האלבום המושמע ביותר שלהם בארכיון הזה.`,
+      )
+      : t(
+        `On the sleeve: ${isolate(title)}.`,
+        `En la funda: ${isolate(title)}.`,
+        `על העטיפה: ${isolate(title)}.`,
+      )),
 
     artistHeadline: (artist: string, oneIn: number | null) => (oneIn === null
       ? isolate(artist)

@@ -5,7 +5,7 @@ import { localeFor } from '../../utils/i18n';
 import { localizeDaypart, localizeEraLabel } from '../../utils/localeText';
 import RecordCover from './RecordCover';
 import YearRecord from './YearRecord';
-import type { EraAnthem } from './roomFacts';
+import type { EraAnthem, Sleeve } from './roomFacts';
 import { formatCount } from './roomText';
 import { wrappedCopy, type PosterLayout } from './wrappedCopy';
 import type { SheetCover } from './yearKeepsakes';
@@ -15,8 +15,8 @@ interface YearPosterProps {
   era: YearlyEra;
   layout: PosterLayout;
   anthem: EraAnthem;
-  /** Most played record by the artist of the year, when the archive has one. */
-  record: string | null;
+  /** Record that stands for the artist of the year. */
+  sleeve: Sleeve;
   months: ReadonlyArray<number | null>;
   sheet: readonly SheetCover[];
   onOpenArtist: () => void;
@@ -25,7 +25,7 @@ interface YearPosterProps {
 
 /** One year on paper. Its colours are its own, so the file looks the same in every theme. */
 export default function YearPoster({
-  ref, era, layout, anthem, record, months, sheet, onOpenArtist, onOpenSong,
+  ref, era, layout, anthem, sleeve, months, sheet, onOpenArtist, onOpenSong,
 }: YearPosterProps) {
   const { t, lang } = useApp();
   const copy = wrappedCopy(lang);
@@ -43,7 +43,7 @@ export default function YearPoster({
     <article ref={ref} className="wr-poster" data-layout={layout}>
       <div className="wr-poster__art">
         {layout === 'cover' ? (
-          <RecordCover artist={era.top_artist} title={record ?? era.top_artist} kind="album" size={640} />
+          <RecordCover artist={era.top_artist} title={sleeve.title} kind={sleeve.kind} size={640} />
         ) : null}
         {layout === 'grooves' ? (
           <YearRecord year={era.year} months={months} label={copy.monthsChart(era.year, months)} />

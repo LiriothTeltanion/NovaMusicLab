@@ -4,6 +4,7 @@ import type { MusicDnaData } from '../../types';
 import {
   artistCard,
   artistFacts,
+  artistSleeve,
   eraAnthem,
   loudestMonth,
   monthsOfYear,
@@ -62,7 +63,7 @@ describe('facts about an artist', () => {
 
   it('finds the card of a name that the manifest writes without punctuation', () => {
     expect(artistCard('H.E.A.T')?.begin).toBe(2007);
-    expect(artistCard('nothing,nowhere.')).toEqual({ kind: 'person' });
+    expect(artistCard('nothing,nowhere.')).toMatchObject({ kind: 'person' });
   });
 });
 
@@ -78,5 +79,24 @@ describe('months of a year', () => {
     expect(loudestMonth([null, 4, 9, 2])).toBe(2);
     expect(loudestMonth([null, 0])).toBeNull();
     expect(loudestMonth(monthsOfYear(archive, 1999))).toBeNull();
+  });
+});
+
+describe('artistSleeve', () => {
+  it('prefers the record that was played most', () => {
+    const played = archive.top_albums[0];
+    expect(artistSleeve(artistFacts(archive, played.artist))).toMatchObject({ basis: 'most-played', kind: 'album' });
+  });
+
+  it('takes the album closest to the year when none was ranked', () => {
+    const facts = { ...artistFacts(archive, 'Oliver Tree'), records: [] };
+    expect(artistSleeve(facts, 2023)).toMatchObject({ title: 'Alone in a Crowd', basis: 'discography' });
+    expect(artistSleeve(facts, 2015)).toMatchObject({ title: 'Ugly Is Beautiful' });
+  });
+
+  it('falls back to the name, and says so', () => {
+    expect(artistSleeve(artistFacts(archive, 'Nobody We Know'))).toEqual({
+      title: 'Nobody We Know', kind: 'album', basis: 'none',
+    });
   });
 });

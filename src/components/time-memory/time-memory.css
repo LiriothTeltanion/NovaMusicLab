@@ -151,6 +151,43 @@
   overflow-wrap: anywhere;
 }
 
+/* ── Albums side by side ─────────────────────────────────────────────────── */
+.tm-shelf {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+}
+
+.tm-shelf ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--type-ink-muted);
+  line-height: 1.4;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.tm-shelf .tm-cover { margin-block-end: 0.6rem; }
+
+.tm-shelf__title {
+  color: var(--type-ink-strong);
+  font-weight: 600;
+}
+
+@container nova-room (min-width: 40rem) {
+  .tm-shelf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container nova-room (min-width: 60rem) {
+  .tm-shelf ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
 /* ── Plain actions: a line of text that answers, with a full target ──────── */
 .tm-action {
   display: inline-flex;

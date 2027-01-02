@@ -9,9 +9,11 @@ export interface ArtistCard {
   end?: number;
   city?: string;
   members?: string[];
+  /** Title and year of albums whose cover the museum has, oldest first. */
+  records?: Array<[title: string, year: number]>;
 }
 
-const ARTIST_CARDS = artistCardsJson as Record<string, ArtistCard>;
+const ARTIST_CARDS = artistCardsJson as unknown as Record<string, ArtistCard>;
 
 /** Compares names the way the rest of the museum does: NFC, trimmed, lower case. */
 export function nameKey(name: string): string {
@@ -109,7 +111,7 @@ export function artistFacts(data: MusicDnaData, name: string): ArtistFacts {
     oneIn: entry && entry.plays > 0 && total > 0 ? Math.round(total / entry.plays) : null,
     genre: KNOWN(entry?.genre),
     country: KNOWN(entry?.country),
-    yearsLed: data.yearly_eras
+    yearsLed: (data.yearly_eras ?? [])
       .filter(era => nameKey(era.top_artist) === key)
       .map(era => era.year)
       .sort((a, b) => a - b),
@@ -121,6 +123,32 @@ export function artistFacts(data: MusicDnaData, name: string): ArtistFacts {
       .sort((a, b) => b.plays - a.plays),
     card: artistCard(name),
   };
+}
+
+export interface Sleeve {
+  title: string;
+  kind: 'album' | 'track';
+  /** Only a played record may be called the artist's most played one. */
+  basis: 'most-played' | 'discography' | 'song' | 'none';
+}
+
+/**
+ * The picture that stands for an artist: the most played record, else the
+ * album closest to a year, else a song. Without any, the name is the sleeve.
+ */
+export function artistSleeve(facts: ArtistFacts, year?: number): Sleeve {
+  const played = facts.records[0];
+  if (played) return { title: played.title, kind: 'album', basis: 'most-played' };
+
+  const shelf = facts.card?.records ?? [];
+  const upToYear = year === undefined ? shelf : shelf.filter(([, released]) => released <= year);
+  const album = upToYear.at(-1) ?? shelf[0];
+  if (album) return { title: album[0], kind: 'album', basis: 'discography' };
+
+  const song = facts.songs[0];
+  return song
+    ? { title: song.title, kind: 'track', basis: 'song' }
+    : { title: facts.name, kind: 'album', basis: 'none' };
 }
 
 /**

@@ -7,10 +7,18 @@ import MethodologyPanel from './MethodologyPanel';
 import SectionNarrative from './SectionNarrative';
 import { StudioPhoto, StudioRoom, StudioSpread, StudioWave } from './studio';
 import ArtistFactSheet from './time-memory/ArtistFactSheet';
+import ArtistShelf from './time-memory/ArtistShelf';
 import RecordCover from './time-memory/RecordCover';
 import YearPoster from './time-memory/YearPoster';
 import { downloadImage, posterToPng } from './time-memory/posterExport';
-import { artistFacts, eraAnthem, loudestMonth, monthsOfYear, trackKey } from './time-memory/roomFacts';
+import {
+  artistFacts,
+  artistSleeve,
+  eraAnthem,
+  loudestMonth,
+  monthsOfYear,
+  trackKey,
+} from './time-memory/roomFacts';
 import { formatCount } from './time-memory/roomText';
 import { wrappedCopy, type PosterLayout } from './time-memory/wrappedCopy';
 import { contactSheet, loopsOfYear, yearStory } from './time-memory/yearKeepsakes';
@@ -120,7 +128,7 @@ export default function WrappedCard({ data }: WrappedCardProps) {
                   era={era}
                   layout={layout}
                   anthem={anthem}
-                  record={facts.records[0]?.title ?? null}
+                  sleeve={artistSleeve(facts, era.year)}
                   months={months}
                   sheet={sheet}
                   onOpenArtist={openTopArtist}
@@ -132,24 +140,27 @@ export default function WrappedCard({ data }: WrappedCardProps) {
         )}
       >
         <div className="wr-wall" role="group" aria-label={copy.wall}>
-          {eras.map(entry => (
-            <button
-              key={entry.year}
-              type="button"
-              className="wr-wall__poster tm-focus"
-              aria-pressed={entry.year === era.year}
-              onClick={() => selectYear(entry.year)}
-            >
-              <RecordCover
-                artist={entry.top_artist}
-                title={artistFacts(data, entry.top_artist).records[0]?.title ?? entry.top_artist}
-                kind="album"
-                size={160}
-                decorative
-              />
-              <span>{entry.year}</span>
-            </button>
-          ))}
+          {eras.map(entry => {
+            const sleeve = artistSleeve(artistFacts(data, entry.top_artist), entry.year);
+            return (
+              <button
+                key={entry.year}
+                type="button"
+                className="wr-wall__poster tm-focus"
+                aria-pressed={entry.year === era.year}
+                onClick={() => selectYear(entry.year)}
+              >
+                <RecordCover
+                  artist={entry.top_artist}
+                  title={sleeve.title}
+                  kind={sleeve.kind}
+                  size={160}
+                  decorative
+                />
+                <span>{entry.year}</span>
+              </button>
+            );
+          })}
         </div>
 
         <fieldset className="wr-layouts">
@@ -192,6 +203,7 @@ export default function WrappedCard({ data }: WrappedCardProps) {
           <ArrowUpRight aria-hidden="true" className="nova-mirror-rtl" />
         </button>
       </StudioSpread>
+      <ArtistShelf facts={facts} />
 
       {loops.length > 0 ? (
         <StudioSpread headline={copy.loopsHeadline(loops.length, era.year)}>

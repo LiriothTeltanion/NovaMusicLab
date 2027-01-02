@@ -65,9 +65,9 @@ export function wrappedCopy(lang: Lang) {
     } satisfies Record<PosterLayout, string>,
     layoutMeaning: {
       cover: t(
-        'The most played record by the artist of the year.',
-        'El disco más escuchado del artista del año.',
-        'האלבום המושמע ביותר של אמן השנה.',
+        'A record by the artist of the year.',
+        'Un disco del artista del año.',
+        'אלבום של אמן השנה.',
       ),
       grooves: t(
         'Each cut is a month; the loudest one is lit.',

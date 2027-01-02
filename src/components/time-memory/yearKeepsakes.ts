@@ -1,5 +1,5 @@
 import type { MusicDnaData, Obsession, YearlyEra } from '../../types';
-import { artistFacts, nameKey, trackKey } from './roomFacts';
+import { artistFacts, artistSleeve, nameKey, trackKey } from './roomFacts';
 
 export interface SheetCover {
   artist: string;
@@ -33,8 +33,9 @@ export function contactSheet(data: MusicDnaData, era: YearlyEra): SheetCover[] {
     if (!covers.has(key)) covers.set(key, cover);
   };
   const addArtist = (artist: string) => {
-    const record = artistFacts(data, artist).records[0];
-    if (record) add({ artist: record.artist, title: record.title, kind: 'album' });
+    const facts = artistFacts(data, artist);
+    const sleeve = artistSleeve(facts, era.year);
+    if (sleeve.basis !== 'none') add({ artist: facts.name, title: sleeve.title, kind: sleeve.kind });
   };
 
   addArtist(era.top_artist);

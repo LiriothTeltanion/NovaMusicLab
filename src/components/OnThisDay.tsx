@@ -20,11 +20,12 @@ import ArtistAvatar from './ArtistAvatar';
 import MethodologyPanel from './MethodologyPanel';
 import { StudioPhoto, StudioRoom, StudioSpread } from './studio';
 import ArtistFactSheet from './time-memory/ArtistFactSheet';
+import ArtistShelf from './time-memory/ArtistShelf';
 import CalendarLeaf from './time-memory/CalendarLeaf';
 import RecordCover from './time-memory/RecordCover';
 import { nearestLoops, sessionsOnThisDay, strongestMemory } from './time-memory/dayMemories';
 import { onThisDayCopy, type Evidence } from './time-memory/onThisDayCopy';
-import { artistFacts } from './time-memory/roomFacts';
+import { artistFacts, artistSleeve } from './time-memory/roomFacts';
 import { formatCount } from './time-memory/roomText';
 import './time-memory/onThisDay.css';
 
@@ -162,7 +163,7 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
               <ol className="otd-years" key={dayKey}>
                 {years.map((row: YearOnThisDay, index) => {
                   const leader = data.yearly_eras.find(era => era.year === row.year)?.top_artist;
-                  const record = leader ? artistFacts(data, leader).records[0] : undefined;
+                  const sleeve = leader ? artistSleeve(artistFacts(data, leader), row.year) : null;
                   return (
                     <li
                       key={row.year}
@@ -181,9 +182,9 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
                       <span className="otd-years__year">
                         <bdi>{row.year}</bdi> <small>{weekdayOf(row.year)}</small>
                       </span>
-                      {leader ? (
+                      {leader && sleeve ? (
                         <span className="otd-years__leader">
-                          <RecordCover artist={leader} title={record?.title ?? leader} kind="album" size={120} decorative />
+                          <RecordCover artist={leader} title={sleeve.title} kind={sleeve.kind} size={120} decorative />
                           <bdi>{leader}</bdi>
                         </span>
                       ) : null}
@@ -219,6 +220,7 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
           </button>
         </StudioSpread>
       ) : null}
+      {facts ? <ArtistShelf facts={facts} /> : null}
 
       <div data-testid="on-this-day-loops">
         <StudioSpread
@@ -241,13 +243,16 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
                 </li>
               ))}
               {sessions.map(session => {
-                const record = artistFacts(data, session.top_artist).records[0];
+                const sleeve = artistSleeve(
+                  artistFacts(data, session.top_artist),
+                  Number(session.start.slice(0, 4)),
+                );
                 return (
                   <li key={session.id}>
                     <RecordCover
                       artist={session.top_artist}
-                      title={record?.title ?? session.top_artist}
-                      kind="album"
+                      title={sleeve.title}
+                      kind={sleeve.kind}
                       size={320}
                       decorative
                     />

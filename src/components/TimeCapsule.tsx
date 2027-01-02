@@ -8,10 +8,12 @@ import MethodologyPanel from './MethodologyPanel';
 import SectionNarrative from './SectionNarrative';
 import { StudioMeter, StudioNumber, StudioPhoto, StudioRoom, StudioSpread } from './studio';
 import ArtistFactSheet from './time-memory/ArtistFactSheet';
+import ArtistShelf from './time-memory/ArtistShelf';
 import RecordCover from './time-memory/RecordCover';
 import YearRecord from './time-memory/YearRecord';
 import {
   artistFacts,
+  artistSleeve,
   eraAnthem,
   loudestMonth,
   monthsOfYear,
@@ -126,7 +128,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
   }
 
   const facts = artistFacts(data, open.era.top_artist);
-  const sleeve = facts.records[0];
+  const sleeve = artistSleeve(facts, open.era.year);
   const months = monthsOfYear(data, open.era.year);
   const peak = loudestMonth(months);
   const missing = months.flatMap((plays, month) => (plays === null ? [month] : []));
@@ -141,7 +143,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
         <div className="tc-rack" role="tablist" aria-label={copy.rackLabel}>
           {capsules.map((capsule, index) => {
             const { year, top_artist: artist } = capsule.era;
-            const record = data.top_albums.find(album => nameKey(album.artist) === nameKey(artist));
+            const cover = artistSleeve(artistFacts(data, artist), year);
             const isOpen = capsule === open;
             return (
               <button
@@ -163,8 +165,8 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
               >
                 <RecordCover
                   artist={artist}
-                  title={record?.title ?? artist}
-                  kind="album"
+                  title={cover.title}
+                  kind={cover.kind}
                   size={120}
                   decorative
                 />
@@ -189,8 +191,8 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                   <div className="tc-stage__sleeve">
                     <RecordCover
                       artist={open.era.top_artist}
-                      title={sleeve?.title ?? open.era.top_artist}
-                      kind="album"
+                      title={sleeve.title}
+                      kind={sleeve.kind}
                       size={400}
                     />
                   </div>
@@ -209,7 +211,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                     peak === null ? 0 : months[peak] ?? 0,
                     missing,
                   )}
-                  {sleeve ? ` ${copy.sleeveIs(sleeve.title)}` : null}
+                  {sleeve.basis === 'none' ? null : ` ${copy.sleeveIs(sleeve.title, sleeve.basis === 'most-played')}`}
                 </figcaption>
               </figure>
             )}
@@ -251,6 +253,8 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
               <ArrowUpRight aria-hidden="true" className="nova-mirror-rtl" />
             </button>
           </StudioSpread>
+
+          <ArtistShelf facts={facts} />
         </div>
       </div>
 
