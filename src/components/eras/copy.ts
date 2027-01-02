@@ -35,53 +35,51 @@ export function spellerFor(locale: string): Speller {
 const capital = (text: string, locale: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
 export interface ErasCopy {
+  issue: (year: number) => string;
   headline: (fact: EraHeadline, year: number, spell: Speller) => string;
+  /** Against the year before, or why there is no such year. */
   change: (year: EraYear, spell: Speller) => string;
   calendarNote: (year: EraYear, previous: EraYear | undefined, spell: Speller) => string | null;
   peak: (year: EraYear, spell: Speller) => string | null;
   /** Unit and period of the one big number. */
   period: (year: EraYear, spell: Speller) => string;
+  chart: (year: number, previous: number | null) => string;
+  exact: string;
+  monthColumn: string;
+  noRecord: string;
+  noMonths: string;
   proof: (proof: CastProof, year: number, spell: Speller) => string;
   archivePlays: (plays: string) => string;
-  castTitle: (year: number, count: number) => string;
   castNote: string;
   photo: string;
   noPhoto: string;
-  coverMade: (parts: { artist: string; genre: string | null; year: number; peak: string | null }) => string;
-  coverPlate: string;
-  coverCode: string;
+  song: (year: number) => string;
+  songBy: (singer: string | null, lead: string) => string;
+  songLoop: (count: number, day: string) => string;
+  previousIssue: string;
+  nextIssue: string;
+  turnHint: string;
   coverLabel: (year: number, artist: string, headline: string) => string;
   coverSong: (title: string) => string;
   coverRepeat: (count: number) => string;
   coverHours: (hours: string) => string;
   coverArrival: string;
-  rangeTitle: string;
-  rangeHint: string;
-  rangeScale: (plays: string) => string;
-  months: string;
-  monthColumn: string;
-  playsColumn: string;
-  noRecord: string;
-  noMonths: string;
-  chart: (year: number, previous: number | null) => string;
-  chartUnit: string;
-  story: (year: number) => string;
-  numbers: (year: number) => string;
-  signalTitle: string;
   evidence: string;
+  coverMade: (parts: { artist: string; genre: string | null; year: number; peak: string | null }) => string;
+  coverPlate: string;
+  coverCode: string;
+  weeks: (year: number) => string;
   observed: string;
   calculated: string;
   interpreted: string;
   observedText: string;
   calculatedText: string;
   interpretedText: string;
-  shelfTitle: (count: number) => string;
-  shelfNote: string;
-  weeks: (year: number) => string;
 }
 
 export const ERAS_COPY: Record<Lang, ErasCopy> = {
   en: {
+    issue: year => `The ${year} issue`,
     headline: (fact, year, spell) => {
       switch (fact.kind) {
         case 'single': return `${isolate(fact.artist)} leads the only year on record`;
@@ -98,24 +96,23 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     change: (year, spell) => {
-      const plays = spell.number(year.era.plays);
       if (!year.change) {
         return year.startsOn
-          ? `${plays} plays. The record starts on ${spell.day(year.startsOn, true)}, so there is no earlier year to compare it with.`
-          : `${plays} plays. There is no earlier year to compare it with.`;
+          ? `The record starts on ${spell.day(year.startsOn, true)}, so there is no earlier year to compare it with.`
+          : 'There is no earlier year to compare it with.';
       }
       const { percent, previousYear } = year.change;
-      if (percent === 0) return `${plays} plays, practically the same as in ${previousYear}.`;
-      return `${plays} plays, ${spell.number(Math.abs(percent))}% ${percent > 0 ? 'more' : 'fewer'} than in ${previousYear}.`;
+      if (percent === 0) return `Practically the same as in ${previousYear}.`;
+      return `${spell.number(Math.abs(percent))}% ${percent > 0 ? 'more' : 'fewer'} than in ${previousYear}.`;
     },
     calendarNote: (year, previous, spell) => {
-      if (year.endsOn && year.partial) return `The record of ${year.year} stops on ${spell.day(year.endsOn)}.`;
+      if (year.endsOn) return `The record of ${year.year} stops on ${spell.day(year.endsOn)}.`;
       if (previous?.partial && year.change) return `${previous.year} only has ${previous.recordedMonths} months on record, so part of the change is the calendar.`;
       return null;
     },
     peak: (year, spell) => (year.peakMonth === null ? null
       : `${capital(spell.month(year.peakMonth), 'en')} was the loudest month, with ${spell.number(year.months[year.peakMonth] ?? 0)}.`),
-    period: (year, spell) => `plays between ${year.startsOn ? spell.day(year.startsOn) : 'January'} and ${year.endsOn && year.partial ? spell.day(year.endsOn) : 'December'} ${year.year}`,
+    period: (year, spell) => `plays between ${year.startsOn ? spell.day(year.startsOn) : 'January'} and ${year.endsOn ? spell.day(year.endsOn) : 'December'} ${year.year}`,
     proof: (proof, year, spell) => {
       switch (proof.kind) {
         case 'lead': return `The most played artist of ${year}.`;
@@ -126,10 +123,18 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     archivePlays: plays => `${plays} plays across the whole archive`,
-    castTitle: (year, count) => (count === 1 ? `The artist of ${year}` : count === 2 ? `The two artists of ${year}` : `The three artists of ${year}`),
     castNote: 'The archive does not keep plays per artist and year, so each name is here for a fact it does keep: the lead of the year, its top song, its longest sessions or its most repeated days.',
     photo: 'Photo',
     noPhoto: 'No reviewed photo yet',
+    song: year => `The most played song of ${year}`,
+    songBy: (singer, lead) => {
+      if (!singer) return 'The archive does not say who it is by.';
+      return singer === lead ? `By ${isolate(singer)}, who also leads the year.` : `By ${isolate(singer)}, in a year led by ${isolate(lead)}.`;
+    },
+    songLoop: (count, day) => `It played ${count} times on ${day}.`,
+    previousIssue: 'Previous issue',
+    nextIssue: 'Next issue',
+    turnHint: 'Drag the cover to turn to another issue',
     coverMade: ({ artist, genre, year, peak }) => [
       genre ? `The place comes from ${genre}, the genre of ${isolate(artist)}.` : 'The archive does not know the genre of this year, so the cover waits by the water.',
       peak ? `The ridge is the twelve months of ${year} and the light falls on ${peak}, the loudest.` : `The archive has no monthly detail for ${year}, so the cover has no ridge.`,
@@ -141,19 +146,11 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     coverRepeat: count => `one song, ${count} times in a day`,
     coverHours: hours => `a ${hours}-hour session`,
     coverArrival: 'heard for the first time',
-    rangeTitle: 'The years as a mountain range',
-    rangeHint: 'Drag the range, or use the arrow keys on the years',
-    rangeScale: plays => `Each line on the mountain is ${plays} plays`,
-    months: 'Plays by month',
+    exact: 'Exact plays by month',
     monthColumn: 'Month',
-    playsColumn: 'Plays',
     noRecord: 'no record',
     noMonths: 'This archive keeps yearly totals only, so its years stand on level ground.',
     chart: (year, previous) => (previous ? `${year} month by month, with ${previous} as its shadow` : `${year} month by month`),
-    chartUnit: 'plays',
-    story: year => `The story of ${year}`,
-    numbers: year => `${year} in numbers`,
-    signalTitle: 'How the year behaved',
     evidence: 'How this issue was made',
     observed: 'Observed',
     calculated: 'Calculated',
@@ -161,11 +158,10 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     observedText: 'Plays, artists, songs, months, sessions and repeated days come straight from the archive.',
     calculatedText: 'The headline compares this year with the one before it. The artist of the top song is found by its exact title, and left out when two artists share it.',
     interpretedText: 'The place on the cover, its colours, the mood and the written reading are editorial choices made from those numbers.',
-    shelfTitle: count => (count === 1 ? 'The only issue so far' : `All ${count} issues on one shelf`),
-    shelfNote: 'Side by side, the covers complete one mountain range: every month of the archive, drawn to the same scale.',
     weeks: year => `Barcode: one bar per week of ${year}, as thick as its plays`,
   },
   es: {
+    issue: year => `El número de ${year}`,
     headline: (fact, year, spell) => {
       switch (fact.kind) {
         case 'single': return `${isolate(fact.artist)}, al frente del único año registrado`;
@@ -182,24 +178,23 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     change: (year, spell) => {
-      const plays = spell.number(year.era.plays);
       if (!year.change) {
         return year.startsOn
-          ? `${plays} reproducciones. El registro empieza el ${spell.day(year.startsOn, true)}, así que no hay un año anterior con el que compararlo.`
-          : `${plays} reproducciones. No hay un año anterior con el que compararlo.`;
+          ? `El registro empieza el ${spell.day(year.startsOn, true)}, así que no hay un año anterior con el que compararlo.`
+          : 'No hay un año anterior con el que compararlo.';
       }
       const { percent, previousYear } = year.change;
-      if (percent === 0) return `${plays} reproducciones, prácticamente las mismas que en ${previousYear}.`;
-      return `${plays} reproducciones, un ${spell.number(Math.abs(percent))} % ${percent > 0 ? 'más' : 'menos'} que en ${previousYear}.`;
+      if (percent === 0) return `Prácticamente las mismas que en ${previousYear}.`;
+      return `Un ${spell.number(Math.abs(percent))} % ${percent > 0 ? 'más' : 'menos'} que en ${previousYear}.`;
     },
     calendarNote: (year, previous, spell) => {
-      if (year.endsOn && year.partial) return `El registro de ${year.year} termina el ${spell.day(year.endsOn)}.`;
+      if (year.endsOn) return `El registro de ${year.year} termina el ${spell.day(year.endsOn)}.`;
       if (previous?.partial && year.change) return `${previous.year} solo tiene ${previous.recordedMonths} meses registrados, así que parte del cambio es calendario.`;
       return null;
     },
     peak: (year, spell) => (year.peakMonth === null ? null
       : `${capital(spell.month(year.peakMonth), 'es')} fue el mes con más música: ${spell.number(year.months[year.peakMonth] ?? 0)}.`),
-    period: (year, spell) => `reproducciones entre ${year.startsOn ? `el ${spell.day(year.startsOn)}` : 'enero'} y ${year.endsOn && year.partial ? `el ${spell.day(year.endsOn)}` : 'diciembre'} de ${year.year}`,
+    period: (year, spell) => `reproducciones entre ${year.startsOn ? `el ${spell.day(year.startsOn)}` : 'enero'} y ${year.endsOn ? `el ${spell.day(year.endsOn)}` : 'diciembre'} de ${year.year}`,
     proof: (proof, year, spell) => {
       switch (proof.kind) {
         case 'lead': return `Quien más sonó en ${year}.`;
@@ -210,10 +205,18 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     archivePlays: plays => `${plays} reproducciones en todo el archivo`,
-    castTitle: (year, count) => (count === 1 ? `El artista de ${year}` : count === 2 ? `Los dos artistas de ${year}` : `Los tres artistas de ${year}`),
     castNote: 'El archivo no guarda reproducciones por artista y año. Cada nombre está aquí por un dato que sí guarda: quién encabezó el año, su canción más escuchada, sus sesiones más largas o sus días más repetidos.',
     photo: 'Foto',
     noPhoto: 'Todavía sin foto revisada',
+    song: year => `La canción más escuchada de ${year}`,
+    songBy: (singer, lead) => {
+      if (!singer) return 'El archivo no dice de quién es.';
+      return singer === lead ? `De ${isolate(singer)}, que también encabeza el año.` : `De ${isolate(singer)}, en un año que encabeza ${isolate(lead)}.`;
+    },
+    songLoop: (count, day) => `Sonó ${count} veces el ${day}.`,
+    previousIssue: 'Número anterior',
+    nextIssue: 'Número siguiente',
+    turnHint: 'Arrastra la portada para pasar de número',
     coverMade: ({ artist, genre, year, peak }) => [
       genre ? `El lugar sale de ${genre}, el género de ${isolate(artist)}.` : 'El archivo no conoce el género de este año, así que la portada espera junto al agua.',
       peak ? `La cordillera son los doce meses de ${year} y la luz cae en ${peak}, el que más sonó.` : `El archivo no tiene detalle mensual de ${year}, así que la portada va sin cordillera.`,
@@ -225,19 +228,11 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     coverRepeat: count => `una canción, ${count} veces en un día`,
     coverHours: hours => `una sesión de ${hours} horas`,
     coverArrival: 'suena por primera vez',
-    rangeTitle: 'Los años como una cordillera',
-    rangeHint: 'Arrastra la cordillera o usa las flechas sobre los años',
-    rangeScale: plays => `Cada línea de la montaña son ${plays} reproducciones`,
-    months: 'Reproducciones por mes',
+    exact: 'Reproducciones exactas por mes',
     monthColumn: 'Mes',
-    playsColumn: 'Reproducciones',
     noRecord: 'sin registro',
     noMonths: 'Este archivo solo guarda totales por año, así que sus años se alzan sobre terreno llano.',
     chart: (year, previous) => (previous ? `${year} mes a mes, con ${previous} de sombra` : `${year} mes a mes`),
-    chartUnit: 'reproducciones',
-    story: year => `La historia de ${year}`,
-    numbers: year => `${year} en números`,
-    signalTitle: 'Cómo se portó el año',
     evidence: 'Cómo se hizo este número',
     observed: 'Observado',
     calculated: 'Calculado',
@@ -245,11 +240,10 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     observedText: 'Reproducciones, artistas, canciones, meses, sesiones y días repetidos salen tal cual del archivo.',
     calculatedText: 'El titular compara este año con el anterior. El artista de la canción del año se busca por el título exacto, y se omite cuando dos artistas lo comparten.',
     interpretedText: 'El lugar de la portada, sus colores, el ánimo y la lectura escrita son decisiones editoriales tomadas a partir de esos números.',
-    shelfTitle: count => (count === 1 ? 'El único número por ahora' : `Los ${count} números en un estante`),
-    shelfNote: 'Puestas en fila, las portadas completan una sola cordillera: todos los meses del archivo, dibujados a la misma escala.',
     weeks: year => `Código de barras: una barra por semana de ${year}, tan gruesa como sus reproducciones`,
   },
   he: {
+    issue: year => `הגיליון של ${year}`,
     headline: (fact, year, spell) => {
       switch (fact.kind) {
         case 'single': return `${isolate(fact.artist)} בראש השנה היחידה שתועדה`;
@@ -266,24 +260,23 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     change: (year, spell) => {
-      const plays = spell.number(year.era.plays);
       if (!year.change) {
         return year.startsOn
-          ? `${plays} השמעות. התיעוד מתחיל ב־${spell.day(year.startsOn, true)}, ולכן אין שנה קודמת להשוות אליה.`
-          : `${plays} השמעות. אין שנה קודמת להשוות אליה.`;
+          ? `התיעוד מתחיל ב־${spell.day(year.startsOn, true)}, ולכן אין שנה קודמת להשוות אליה.`
+          : 'אין שנה קודמת להשוות אליה.';
       }
       const { percent, previousYear } = year.change;
-      if (percent === 0) return `${plays} השמעות, כמעט בדיוק כמו ב־${previousYear}.`;
-      return `${plays} השמעות, ${spell.number(Math.abs(percent))}% ${percent > 0 ? 'יותר' : 'פחות'} מאשר ב־${previousYear}.`;
+      if (percent === 0) return `כמעט בדיוק כמו ב־${previousYear}.`;
+      return `${spell.number(Math.abs(percent))}% ${percent > 0 ? 'יותר' : 'פחות'} מאשר ב־${previousYear}.`;
     },
     calendarNote: (year, previous, spell) => {
-      if (year.endsOn && year.partial) return `התיעוד של ${year.year} נעצר ב־${spell.day(year.endsOn)}.`;
+      if (year.endsOn) return `התיעוד של ${year.year} נעצר ב־${spell.day(year.endsOn)}.`;
       if (previous?.partial && year.change) return `ב־${previous.year} תועדו רק ${previous.recordedMonths} חודשים, ולכן חלק מהשינוי נובע מלוח השנה.`;
       return null;
     },
     peak: (year, spell) => (year.peakMonth === null ? null
       : `${spell.month(year.peakMonth)} היה החודש עם הכי הרבה מוזיקה: ${spell.number(year.months[year.peakMonth] ?? 0)}.`),
-    period: (year, spell) => `השמעות בין ${year.startsOn ? spell.day(year.startsOn) : 'ינואר'} ל${year.endsOn && year.partial ? `־${spell.day(year.endsOn)}` : 'דצמבר'} ${year.year}`,
+    period: (year, spell) => `השמעות בין ${year.startsOn ? spell.day(year.startsOn) : 'ינואר'} ל${year.endsOn ? `־${spell.day(year.endsOn)}` : 'דצמבר'} ${year.year}`,
     proof: (proof, year, spell) => {
       switch (proof.kind) {
         case 'lead': return `ההשמעות הרבות ביותר ב־${year}.`;
@@ -294,10 +287,18 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
       }
     },
     archivePlays: plays => `${plays} השמעות בכל הארכיון`,
-    castTitle: (year, count) => (count === 1 ? `האמן של ${year}` : count === 2 ? `שני האמנים של ${year}` : `שלושת האמנים של ${year}`),
     castNote: 'הארכיון אינו שומר השמעות לפי אמן ושנה. כל שם נמצא כאן בזכות נתון שכן נשמר: מי הוביל את השנה, השיר המושמע ביותר בה, ההאזנות הארוכות או הימים החוזרים ביותר.',
     photo: 'צילום',
     noPhoto: 'עדיין אין צילום שנבדק',
+    song: year => `השיר המושמע ביותר של ${year}`,
+    songBy: (singer, lead) => {
+      if (!singer) return 'הארכיון אינו אומר של מי השיר.';
+      return singer === lead ? `מאת ${isolate(singer)}, השם שגם מוביל את השנה.` : `מאת ${isolate(singer)}, בשנה שבראשה ${isolate(lead)}.`;
+    },
+    songLoop: (count, day) => `הושמע ${count} פעמים ב־${day}.`,
+    previousIssue: 'הגיליון הקודם',
+    nextIssue: 'הגיליון הבא',
+    turnHint: 'אפשר לגרור את השער כדי לעבור לגיליון אחר',
     coverMade: ({ artist, genre, year, peak }) => [
       genre ? `המקום נגזר מהסגנון ${isolate(genre)} של ${isolate(artist)}.` : 'הארכיון אינו מכיר את הסגנון של השנה הזאת, ולכן השער ממתין על שפת המים.',
       peak ? `הרכס הוא שנים־עשר החודשים של ${year}, והאור נופל על ${peak}, החודש המושמע ביותר.` : `לארכיון אין פירוט חודשי ל־${year}, ולכן השער בלי רכס.`,
@@ -309,19 +310,11 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     coverRepeat: count => `שיר אחד, ${count} פעמים ביום`,
     coverHours: hours => `האזנה של ${hours} שעות`,
     coverArrival: 'הושמע לראשונה',
-    rangeTitle: 'השנים כרכס הרים',
-    rangeHint: 'אפשר לגרור את הרכס או לעבור בין השנים במקשי החיצים',
-    rangeScale: plays => `כל קו על ההר הוא ${plays} השמעות`,
-    months: 'השמעות לפי חודש',
+    exact: 'מספר ההשמעות המדויק בכל חודש',
     monthColumn: 'חודש',
-    playsColumn: 'השמעות',
     noRecord: 'אין תיעוד',
     noMonths: 'הארכיון הזה שומר רק סיכום לכל שנה, ולכן השנים ניצבות על קרקע ישרה.',
     chart: (year, previous) => (previous ? `${year} חודש אחר חודש, ו־${previous} כצל` : `${year} חודש אחר חודש`),
-    chartUnit: 'השמעות',
-    story: year => `הסיפור של ${year}`,
-    numbers: year => `${year} במספרים`,
-    signalTitle: 'איך השנה התנהגה',
     evidence: 'איך נעשה הגיליון הזה',
     observed: 'נצפה',
     calculated: 'חושב',
@@ -329,8 +322,6 @@ export const ERAS_COPY: Record<Lang, ErasCopy> = {
     observedText: 'השמעות, אמנים, שירים, חודשים, האזנות רצופות וימים חוזרים מגיעים ישירות מהארכיון.',
     calculatedText: 'הכותרת משווה את השנה לזו שלפניה. האמן של שיר השנה נמצא לפי הכותר המדויק, ואינו מוצג כאשר שני אמנים חולקים אותו.',
     interpretedText: 'המקום שעל השער, הצבעים, מצב הרוח והקריאה הכתובה הם בחירות עריכה שנעשו מתוך המספרים האלה.',
-    shelfTitle: count => (count === 1 ? 'הגיליון היחיד בינתיים' : `כל ${count} הגיליונות על מדף אחד`),
-    shelfNote: 'זה לצד זה, השערים משלימים רכס אחד: כל חודשי הארכיון, באותו קנה מידה.',
     weeks: year => `ברקוד: פס אחד לכל שבוע של ${year}, בעובי ההשמעות שלו`,
   },
 };

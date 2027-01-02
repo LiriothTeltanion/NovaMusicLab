@@ -14,6 +14,7 @@ import {
 import type { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import ArtistAvatar from './ArtistAvatar';
+import EraMagazine from './eras/EraMagazine';
 import CoverArt from './CoverArt';
 import SectionNarrative from './SectionNarrative';
 import { SWAP_TRANSITION } from './chartKit';
@@ -686,6 +687,12 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
         </div>
       </div>
 
+      <EraMagazine
+        data={data}
+        year={currentEra.year}
+        isPublicMuseum={data.narrative_scope === 'flagship' && !isPersonalArchive}
+        onSelect={setSelectedYear}
+      >
       <section className="era-comparison" aria-label={comparison.title} data-testid="era-comparison">
         <div className="era-comparison-heading">
           <BarChart2 size={22} aria-hidden="true" />
@@ -907,6 +914,8 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
           </div>
         </div>
       </div>
+
+      </EraMagazine>
 
       <div>
         <div className="mb-4 flex items-center gap-2">
