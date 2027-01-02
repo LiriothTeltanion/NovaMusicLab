@@ -1,96 +1,16 @@
 [
  {
-  "name": "hero-es-390",
-  "url": "http://127.0.0.1:5173/#/",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "hero-he-360",
-  "url": "http://127.0.0.1:5173/#/",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "hero-en-1440",
-  "url": "http://127.0.0.1:5173/#/",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "dashboard-es-390",
-  "url": "http://127.0.0.1:5173/#/dashboard",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
   "name": "dashboard-he-360",
   "url": "http://127.0.0.1:5173/#/dashboard",
   "width": 360,
   "height": 740,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": false,
   "gl": false,
   "storage": {
    "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "dashboard-en-1440",
-  "url": "http://127.0.0.1:5173/#/dashboard",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
   }
@@ -102,235 +22,11 @@
   "height": 844,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
    "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "eras-he-360",
-  "url": "http://127.0.0.1:5173/#/eras",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "eras-en-1440",
-  "url": "http://127.0.0.1:5173/#/eras",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "top-es-390",
-  "url": "http://127.0.0.1:5173/#/top",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "top-he-360",
-  "url": "http://127.0.0.1:5173/#/top",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "top-en-1440",
-  "url": "http://127.0.0.1:5173/#/top",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "personality-es-390",
-  "url": "http://127.0.0.1:5173/#/personality",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "personality-he-360",
-  "url": "http://127.0.0.1:5173/#/personality",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "personality-en-1440",
-  "url": "http://127.0.0.1:5173/#/personality",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "emotions-es-390",
-  "url": "http://127.0.0.1:5173/#/emotions",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "emotions-he-360",
-  "url": "http://127.0.0.1:5173/#/emotions",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "emotions-en-1440",
-  "url": "http://127.0.0.1:5173/#/emotions",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "obsessions-es-390",
-  "url": "http://127.0.0.1:5173/#/obsessions",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "obsessions-he-360",
-  "url": "http://127.0.0.1:5173/#/obsessions",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "obsessions-en-1440",
-  "url": "http://127.0.0.1:5173/#/obsessions",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
   }
@@ -342,7 +38,7 @@
   "height": 844,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -358,7 +54,7 @@
   "height": 740,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": false,
   "gl": false,
   "storage": {
@@ -366,73 +62,6 @@
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
   }
- },
- {
-  "name": "cultural-en-1440",
-  "url": "http://127.0.0.1:5173/#/culture",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "inner-es-390",
-  "url": "http://127.0.0.1:5173/#/inner-world",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 8000,
-  "axe": true,
-  "gl": true,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  },
-  "wait": "[data-testid=\"neopolis-stage\"]"
- },
- {
-  "name": "inner-he-360",
-  "url": "http://127.0.0.1:5173/#/inner-world",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 8000,
-  "axe": false,
-  "gl": true,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  },
-  "wait": "[data-testid=\"neopolis-stage\"]"
- },
- {
-  "name": "inner-en-1440",
-  "url": "http://127.0.0.1:5173/#/inner-world",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 8000,
-  "axe": true,
-  "gl": true,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  },
-  "wait": "[data-testid=\"neopolis-stage\"]"
  },
  {
   "name": "artist-es-390",
@@ -441,7 +70,7 @@
   "height": 844,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -457,7 +86,7 @@
   "height": 740,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": false,
   "gl": false,
   "storage": {
@@ -473,391 +102,7 @@
   "height": 900,
   "scale": 1,
   "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "insights-es-390",
-  "url": "http://127.0.0.1:5173/#/insights",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "insights-he-360",
-  "url": "http://127.0.0.1:5173/#/insights",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "insights-en-1440",
-  "url": "http://127.0.0.1:5173/#/insights",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "compare-es-390",
-  "url": "http://127.0.0.1:5173/#/spotify-vs-lastfm",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "compare-he-360",
-  "url": "http://127.0.0.1:5173/#/spotify-vs-lastfm",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "compare-en-1440",
-  "url": "http://127.0.0.1:5173/#/spotify-vs-lastfm",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "museums-es-390",
-  "url": "http://127.0.0.1:5173/#/compare-museums",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "museums-he-360",
-  "url": "http://127.0.0.1:5173/#/compare-museums",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "museums-en-1440",
-  "url": "http://127.0.0.1:5173/#/compare-museums",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "platforms-es-390",
-  "url": "http://127.0.0.1:5173/#/platforms",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "platforms-he-360",
-  "url": "http://127.0.0.1:5173/#/platforms",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "platforms-en-1440",
-  "url": "http://127.0.0.1:5173/#/platforms",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "quality-es-390",
-  "url": "http://127.0.0.1:5173/#/data-quality",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "quality-he-360",
-  "url": "http://127.0.0.1:5173/#/data-quality",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "quality-en-1440",
-  "url": "http://127.0.0.1:5173/#/data-quality",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "statsdeep-es-390",
-  "url": "http://127.0.0.1:5173/#/stats-pro",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "statsdeep-he-360",
-  "url": "http://127.0.0.1:5173/#/stats-pro",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "statsdeep-en-1440",
-  "url": "http://127.0.0.1:5173/#/stats-pro",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "achievements-es-390",
-  "url": "http://127.0.0.1:5173/#/achievements",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "achievements-he-360",
-  "url": "http://127.0.0.1:5173/#/achievements",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "achievements-en-1440",
-  "url": "http://127.0.0.1:5173/#/achievements",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "timecapsule-es-390",
-  "url": "http://127.0.0.1:5173/#/time-capsule",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "timecapsule-he-360",
-  "url": "http://127.0.0.1:5173/#/time-capsule",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "timecapsule-en-1440",
-  "url": "http://127.0.0.1:5173/#/time-capsule",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -873,7 +118,7 @@
   "height": 844,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -889,7 +134,7 @@
   "height": 740,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": false,
   "gl": false,
   "storage": {
@@ -905,55 +150,7 @@
   "height": 900,
   "scale": 1,
   "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "wrapped-es-390",
-  "url": "http://127.0.0.1:5173/#/wrapped",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "wrapped-he-360",
-  "url": "http://127.0.0.1:5173/#/wrapped",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "wrapped-en-1440",
-  "url": "http://127.0.0.1:5173/#/wrapped",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -969,7 +166,7 @@
   "height": 844,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": true,
   "gl": false,
   "storage": {
@@ -985,267 +182,11 @@
   "height": 740,
   "scale": 1,
   "full": false,
-  "settle": 4500,
+  "settle": 6500,
   "axe": false,
   "gl": false,
   "storage": {
    "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "pulse-en-1440",
-  "url": "http://127.0.0.1:5173/#/recent-pulse",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "report-es-390",
-  "url": "http://127.0.0.1:5173/#/report",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "report-he-360",
-  "url": "http://127.0.0.1:5173/#/report",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "report-en-1440",
-  "url": "http://127.0.0.1:5173/#/report",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "upload-es-390",
-  "url": "http://127.0.0.1:5173/#/upload",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "upload-he-360",
-  "url": "http://127.0.0.1:5173/#/upload",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "upload-en-1440",
-  "url": "http://127.0.0.1:5173/#/upload",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "aiassistant-es-390",
-  "url": "http://127.0.0.1:5173/#/assistant",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "aiassistant-he-360",
-  "url": "http://127.0.0.1:5173/#/assistant",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "aiassistant-en-1440",
-  "url": "http://127.0.0.1:5173/#/assistant",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "share-es-390",
-  "url": "http://127.0.0.1:5173/#/share-feedback",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "share-he-360",
-  "url": "http://127.0.0.1:5173/#/share-feedback",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "share-en-1440",
-  "url": "http://127.0.0.1:5173/#/share-feedback",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "audio-es-390",
-  "url": "http://127.0.0.1:5173/#/audio-lab",
-  "width": 390,
-  "height": 844,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "es",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "audio-he-360",
-  "url": "http://127.0.0.1:5173/#/audio-lab",
-  "width": 360,
-  "height": 740,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": false,
-  "gl": false,
-  "storage": {
-   "nml_lang": "he",
-   "nml_theme": "cyber",
-   "nml_motion_mode": "calm"
-  }
- },
- {
-  "name": "audio-en-1440",
-  "url": "http://127.0.0.1:5173/#/audio-lab",
-  "width": 1440,
-  "height": 900,
-  "scale": 1,
-  "full": false,
-  "settle": 4500,
-  "axe": true,
-  "gl": false,
-  "storage": {
-   "nml_lang": "en",
    "nml_theme": "cyber",
    "nml_motion_mode": "calm"
   }
