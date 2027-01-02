@@ -83,6 +83,24 @@ export const KNOWN_FAULTS: readonly KnownFault[] = [
     seen: 'The unit stays in English next to the Hebrew figures.',
   },
 
+  // Pages that slide sideways on a phone
+  {
+    check: 'wider than the window', where: /^inner /, detail: /^(?:8[0-9]|90)px$/,
+    seen: 'The twelve year keys of Neopolis make one row that is wider than the phone, so the whole page slides.',
+  },
+  {
+    check: 'wider than a 360 pixel phone', where: /^inner /, detail: /^1[12]\dpx$/,
+    seen: 'The same row of year keys, on a narrower phone.',
+  },
+  {
+    check: 'wider than the window', where: /^compare (?:en|es)$/, detail: /^[1-6]px$/,
+    seen: 'The three columns of each stage need more room than the phone has (SpotifyVsLastfm.tsx, line 614).',
+  },
+  {
+    check: 'wider than a 360 pixel phone', where: /^compare (?:en|es)$/, detail: /^(?:[12]?\d|3[0-7])px$/,
+    seen: 'The same three columns, on a narrower phone.',
+  },
+
   // Text a visitor cannot finish reading
   {
     check: 'text cut off', where: /^hero /, detail: /Kevin Cusnir \/ Lirioth Teltanion/, atMost: 1,

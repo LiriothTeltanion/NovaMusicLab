@@ -19,11 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: hang-he-1, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
-          - { name: hang-he-2, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
-          - { name: hang-he-3, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
-          - { name: hang-he-4, tests: 'e2e/tmp-hang.spec.ts --project=mobile-chromium' }
-          - { name: journey, tests: 'e2e/smoke.spec.ts --project=mobile-chromium -g "a guest can name" --repeat-each=20' }
+          - { name: switch-phone, tests: 'e2e/tmp-switch.spec.ts --project=mobile-chromium' }
+          - { name: switch-computer, tests: 'e2e/tmp-switch.spec.ts --project=desktop-chromium' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
