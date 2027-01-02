@@ -1,0 +1,363 @@
+/* ── Statistics room ──────────────────────────────────────────────────────────
+ * Materials come from the studio kit. The only names added here are the steel a
+ * mark is drawn in on the open page, and its softer half for what is not chosen. */
+.stats-room {
+  --stats-mark: var(--studio-steel);
+  --stats-mark-soft: color-mix(in srgb, var(--studio-steel) 62%, var(--bg));
+}
+
+[data-mode='light'] .stats-room {
+  --stats-mark: var(--studio-steel-lo);
+  --stats-mark-soft: color-mix(in srgb, var(--studio-steel-lo) 45%, var(--studio-steel));
+}
+
+/* A name can be one long word in very large type. */
+.stats-room :where(.studio-headline, .studio-name) {
+  overflow-wrap: anywhere;
+}
+
+/* ── The shelf of years ─────────────────────────────────────────────────────── */
+.stats-shelf {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The view is the frame of everything inside it: text for screen readers is
+   positioned, and without a frame here it would widen the page on a phone. */
+.stats-shelf__view {
+  position: relative;
+  overflow-x: auto;
+  padding-block-start: 1.25rem;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--stats-mark-soft) transparent;
+}
+
+.stats-shelf__view:focus-visible {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--ev-lead);
+  outline-offset: 3px;
+}
+
+.stats-shelf__years {
+  display: grid;
+  grid-template-columns: repeat(var(--stats-years), minmax(5rem, 7rem));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-year {
+  --stats-tint: 0%;
+  position: relative;
+  display: grid;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ev-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Inside a row that scrolls, a ring drawn outwards would be cut. */
+.stats-room .stats-year:focus-visible {
+  outline-offset: -2px;
+}
+
+.stats-year:hover {
+  --stats-tint: 26%;
+}
+
+.stats-year[aria-pressed='true'] {
+  --stats-tint: 64%;
+}
+
+.stats-pile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  inline-size: 100%;
+  padding-inline: 5%;
+}
+
+.stats-pile__cover {
+  display: block;
+  flex: none;
+  transition:
+    transform 460ms var(--ev-ease) calc(var(--stats-turn) * 70ms + 460ms),
+    opacity 180ms linear calc(var(--stats-turn) * 70ms + 460ms),
+    translate var(--motion-feedback) ease;
+}
+
+/* Its own property, so picking up a record never waits for the arrival's delay. */
+.stats-year:hover .stats-pile__cover {
+  translate: 0 -0.3rem;
+}
+
+.stats-pile__stack {
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.stats-pile__stack svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transition: transform 640ms var(--ev-ease) calc(var(--stats-turn) * 70ms);
+}
+
+/* The one authored move: each pile rises from the board, then its record lands. */
+.stats-shelf[data-arrived='false'] .stats-pile__stack svg {
+  transform: translateY(101%);
+}
+
+.stats-shelf[data-arrived='false'] .stats-pile__cover {
+  opacity: 0;
+  transform: translateY(-1.75rem) rotate(-5deg);
+}
+
+/* Cool inks, and the chosen year is the same pile with the light on it. */
+.stats-ink {
+  --stats-ink: var(--studio-steel);
+  fill: color-mix(in srgb, var(--ev-lead) var(--stats-tint), var(--stats-ink));
+  transition: fill var(--motion-navigation) ease;
+}
+
+.stats-ink[data-ink='1'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 56%, var(--studio-steel-lo)); }
+.stats-ink[data-ink='2'] { --stats-ink: color-mix(in srgb, var(--studio-steel-lo) 78%, var(--studio-lead)); }
+.stats-ink[data-ink='3'] { --stats-ink: color-mix(in srgb, var(--studio-steel-hi) 42%, var(--studio-steel)); }
+.stats-ink[data-ink='4'] { --stats-ink: color-mix(in srgb, var(--studio-steel-lo) 88%, var(--studio-steel)); }
+.stats-ink[data-ink='5'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 88%, var(--studio-lead)); }
+
+/* The pale inks would fade into a light page, so there they go a step darker. */
+[data-mode='light'] .stats-ink[data-ink='0'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 74%, var(--studio-steel-lo)); }
+[data-mode='light'] .stats-ink[data-ink='1'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 50%, var(--studio-steel-lo)); }
+[data-mode='light'] .stats-ink[data-ink='3'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 82%, var(--studio-steel-lo)); }
+[data-mode='light'] .stats-ink[data-ink='5'] { --stats-ink: color-mix(in srgb, var(--studio-steel) 66%, var(--studio-lead)); }
+
+.stats-print {
+  fill: none;
+  stroke: color-mix(in srgb, var(--studio-vinyl) 46%, transparent);
+  stroke-width: 1.1;
+}
+
+/* No record on file: a plain paper sleeve with the face in its window. */
+.stats-plain {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 0.3rem;
+  background: linear-gradient(150deg, var(--stats-mark), color-mix(in srgb, var(--studio-steel-lo) 82%, var(--studio-night)));
+  box-shadow: inset 0 0 0 1px rgb(214 236 255 / 0.2), 0 10px 26px rgb(2 6 23 / 0.38);
+}
+
+.stats-year__board {
+  position: relative;
+  display: block;
+  block-size: 0.4rem;
+  box-shadow: 0 12px 20px -10px rgb(2 6 23 / 0.7);
+}
+
+.stats-year__board::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ev-lead);
+  content: '';
+  opacity: 0;
+  transition: opacity var(--motion-navigation) ease;
+}
+
+.stats-year[aria-pressed='true'] .stats-year__board::after {
+  opacity: 1;
+}
+
+.stats-year__label {
+  display: grid;
+  align-content: start;
+  padding: 0.7rem 0.15rem 0.35rem;
+  line-height: 1.3;
+}
+
+/* In some themes the light is as bright as the steel, so the chosen year also
+   stands on the ground that marks a chosen row in the months below. */
+.stats-year[aria-pressed='true'] .stats-year__label {
+  border-radius: 0 0 0.6rem 0.6rem;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.stats-year__label b {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.stats-year__plays {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.stats-year__note {
+  color: var(--ev-ink-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* ── What the chosen year says, right under the shelf ───────────────────────── */
+.stats-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  inline-size: 100%;
+}
+
+.stats-picked {
+  display: grid;
+  gap: 1.25rem 2rem;
+  align-items: start;
+  inline-size: 100%;
+}
+
+.stats-picked__words {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+/* A single year has nothing to be compared with. */
+.stats-picked__words p:empty {
+  display: none;
+}
+
+@container nova-room (min-width: 56rem) {
+  .stats-picked {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* A young archive has a short shelf: its words stand beside it, not under. */
+  .stats-opening[data-few='true'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    column-gap: 3rem;
+  }
+
+  .stats-opening[data-few='true'] .stats-picked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Spreads one column wide ──────────────────────────────────────────────────
+ * The kit lines text up at the start; a chart takes the whole line instead. */
+.stats-wide > .studio-spread__copy {
+  gap: 1.5rem;
+  justify-items: stretch;
+}
+
+/* ── The most repeated song, over the last figures ──────────────────────────── */
+.stats-encore {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.stats-encore .studio-body {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Borrowed pieces ──────────────────────────────────────────────────────────
+ * The map of days and the yearly table also live in other rooms, so their files
+ * stay as they are. Here they drop their own box and speak in this room's type:
+ * nothing under 12 px, no capitals and no typewriter. */
+.stats-borrowed {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.stats-borrowed .glass-panel,
+.stats-borrowed .glass-panel:hover {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Without a box there is no edge for its light to run along. */
+.stats-borrowed .glass-panel::before {
+  content: none;
+}
+
+.stats-borrowed [class*='blur-['] {
+  display: none;
+}
+
+.stats-borrowed [class*='font-mono'] {
+  font-family: inherit;
+}
+
+.stats-borrowed [class*='uppercase'] {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.stats-borrowed :is([class*='text-[9px]'], [class*='text-[10px]']) {
+  font-size: 0.75rem;
+}
+
+.stats-borrowed :is([class*='text-gray-'], [class*='text-amber-']) {
+  color: var(--ev-ink-muted);
+}
+
+.stats-borrowed h3 {
+  color: var(--ev-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.stats-borrowed h3 + p {
+  font-size: 0.875rem;
+}
+
+.stats-borrowed th {
+  text-align: start;
+}
+
+.stats-borrowed td span {
+  font-size: 0.875rem;
+}
+
+/* A ruled page instead of a pile of small boxes, one per year. */
+.stats-borrowed td {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+/* A year of days fills the line: the squares grow with it and stay square. */
+.stats-borrowed--days [role='row'] > [role='gridcell'] {
+  flex: 1 1 0;
+  inline-size: auto;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+/* A silent day is a square too, also on a light page. */
+.stats-borrowed--days [role='row'] > :is(button, [data-observed]) {
+  outline: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  outline-offset: -1px;
+}
+
+.stats-borrowed--days .glass-panel > :last-child {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}

@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StatsDeepDive from './StatsDeepDive';
 import { AppProvider } from '../context/AppContext';
@@ -118,5 +118,58 @@ describe('StatsDeepDive monthly matrix accessibility', () => {
     expect(screen.getByTestId('stats-genre-treemap-summary'))
       .toHaveTextContent('“Sin clasificar” permanece separado');
     expect(screen.getByTestId('stats-genre-treemap-summary')).not.toHaveTextContent('incluye Otros');
+  });
+});
+
+describe('StatsDeepDive shelf of years', () => {
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+  });
+
+  it('holds one button per year inside a single labelled region that a keyboard can scroll', () => {
+    render(
+      <AppProvider>
+        <StatsDeepDive data={data} />
+      </AppProvider>,
+    );
+
+    const region = screen.getByRole('region', { name: 'Shelf of years, scrolls sideways' });
+    expect(region).toHaveAttribute('tabindex', '0');
+    const piles = within(region).getAllByRole('button');
+    expect(piles).toHaveLength(data.yearly_eras.length);
+    expect(piles.filter(pile => pile.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+  });
+
+  it('keeps the shelf, the month rows and the year buttons on the same year', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppProvider>
+        <StatsDeepDive data={data} />
+      </AppProvider>,
+    );
+
+    const { year } = data.yearly_eras[0];
+    await user.click(screen.getByRole('button', { name: `Show ${year} monthly breakdown` }));
+    const region = screen.getByRole('region', { name: 'Shelf of years, scrolls sideways' });
+    const picker = screen.getByRole('group', { name: 'Choose a year' });
+    expect(within(region).getByRole('button', { name: new RegExp(`^${year}:`) })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(picker).getByRole('button', { name: String(year) })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(picker).getAllByRole('button', { pressed: true })).toHaveLength(1);
+  });
+
+  it('opens with the years and leaves the whole-archive figures for later', () => {
+    render(
+      <AppProvider>
+        <StatsDeepDive data={data} />
+      </AppProvider>,
+    );
+
+    const figure = screen.getByText('Consistency');
+    const region = screen.getByRole('region', { name: 'Shelf of years, scrolls sideways' });
+    expect(region.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const label of ['Consistency', 'Catalog breadth', 'Obsession', 'Peak Year']) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
   });
 });

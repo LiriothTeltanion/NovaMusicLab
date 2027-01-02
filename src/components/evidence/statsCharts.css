@@ -1,0 +1,425 @@
+/* ── Genre map ────────────────────────────────────────────────────────────────
+ * Positions come in pixels from the measured width, and so does the type on a
+ * tile: the layout counted with these sizes, paddings and gaps to fit a name. */
+.stats-genres__note.ev-note {
+  margin-block-end: 1rem;
+}
+
+.stats-genres {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-genres > li {
+  position: absolute;
+  padding: 2px;
+}
+
+.stats-genre {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--studio-lead) var(--stats-light), var(--studio-night));
+  color: var(--ev-ink);
+  transition: transform 420ms var(--ev-ease) calc(var(--stats-turn) * 34ms), opacity 260ms linear calc(var(--stats-turn) * 34ms);
+}
+
+/* The largest genre first and the smallest last. */
+.stats-genres[data-arrived='false'] .stats-genre {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+/* What has no name of its own is drawn as empty shelf, not as a genre. */
+.stats-genres > li[data-kind='unclassified'] .stats-genre {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fg) 9%, transparent) 0 2px, transparent 2px 9px);
+  box-shadow: inset 0 0 0 1px var(--ev-rule-strong);
+}
+
+.stats-genres > li[data-kind='grouped'] .stats-genre {
+  border: 1px dashed var(--ev-rule-strong);
+  background: none;
+}
+
+.stats-genre .stats-genre__art {
+  aspect-ratio: auto;
+  block-size: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* A cover that is missing or still loading prints its title. In a low, wide box
+   it gets two lines of it at most, and the artist is already on the label. */
+.stats-genre__art .ev-tile__type {
+  align-content: center;
+  padding: 0.4rem 0.6rem;
+}
+
+.stats-genre__art .ev-tile__type::before {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(0.75rem, 11cqi, 1.25rem);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.stats-genre__art .ev-tile__type::after {
+  content: none;
+}
+
+.stats-genre__words {
+  display: grid;
+  grid-row: 2;
+  justify-items: start;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--studio-lead) var(--stats-light), var(--studio-night));
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.stats-genres > li:not([data-kind='family']) .stats-genre__words {
+  background: none;
+}
+
+.stats-genre__words b {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Muted ink is mixed for the page. On the brightest glass it would be too faint. */
+.stats-genre__words > span:nth-child(3) {
+  color: color-mix(in srgb, var(--ev-ink) 80%, transparent);
+}
+
+.stats-genres > li[data-first='true'] .stats-genre {
+  box-shadow: 0 0 0 2px var(--ev-lead);
+}
+
+.stats-genre-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* ── Seven faders ─────────────────────────────────────────────────────────────
+ * Upright like a mixing desk, or lying down where seven columns get too thin.
+ * The travel is as long as its slot and only slides, so a cap never stretches. */
+.stats-desk-box {
+  container: stats-desk / inline-size;
+}
+
+.stats-desk {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-desk li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3.5rem;
+  gap: 0.75rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.stats-desk__day {
+  color: var(--ev-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.stats-desk__value {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+}
+
+.stats-desk li[data-top='true'] .stats-desk__day {
+  color: var(--ev-ink);
+  font-weight: 700;
+}
+
+.stats-desk__slot {
+  position: relative;
+  display: block;
+  block-size: 1.5rem;
+  padding-inline: 0.5rem;
+}
+
+/* The slot itself: a dark groove with a light on its far edge. */
+.stats-desk__slot::before {
+  position: absolute;
+  inset-block: calc(50% - 3px);
+  inset-inline: 0;
+  border-radius: 3px;
+  background: var(--studio-well);
+  box-shadow: inset 0 1px 2px rgb(2 6 23 / 0.6), 0 1px 0 color-mix(in srgb, var(--studio-steel-hi) 26%, transparent);
+  content: '';
+}
+
+.stats-desk__travel {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  transform: translateX(calc((var(--stats-level) - 1) * 100%));
+  transition: transform 900ms var(--ev-ease) calc(var(--stats-day) * 70ms);
+}
+
+.stats-desk[data-arrived='false'] .stats-desk__travel {
+  transform: translateX(-100%);
+}
+
+.stats-desk__cap {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -0.5rem;
+  inline-size: 1rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--studio-steel-lo), var(--studio-steel-hi) 22%, var(--studio-steel) 46%, var(--studio-steel-lo) 50%, var(--studio-steel) 54%, var(--studio-steel-hi) 80%, var(--studio-steel-lo));
+  box-shadow: 0 4px 10px rgb(2 6 23 / 0.5);
+}
+
+/* The line on the cap is its pointer, and only the loudest day has it lit. */
+.stats-desk__cap::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 1.5px);
+  background: var(--studio-vinyl);
+  content: '';
+}
+
+.stats-desk li[data-top='true'] .stats-desk__cap::after {
+  background: var(--ev-lead);
+}
+
+@container stats-desk (min-width: 30rem) {
+  .stats-desk {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .stats-desk li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 15rem auto;
+    justify-items: center;
+  }
+
+  .stats-desk__value { grid-row: 1; text-align: center; }
+  .stats-desk__day { grid-row: 3; font-size: 1rem; }
+
+  .stats-desk__slot {
+    grid-row: 2;
+    inline-size: 2.75rem;
+    block-size: 100%;
+    padding-block: 0.6rem;
+    padding-inline: 0;
+    /* Ten steps of the scale, as thin as they can be. */
+    background: repeating-linear-gradient(0deg, var(--ev-rule) 0 1px, transparent 1px calc((100% - 1px) / 10)) center / 100% calc(100% - 1.2rem) no-repeat;
+  }
+
+  .stats-desk__slot::before {
+    inset-block: 0;
+    inset-inline: calc(50% - 4px);
+  }
+
+  .stats-desk__travel {
+    transform: translateY(calc((1 - var(--stats-level)) * 100%));
+  }
+
+  .stats-desk[data-arrived='false'] .stats-desk__travel {
+    transform: translateY(100%);
+  }
+
+  .stats-desk__cap {
+    inset-block: -0.6rem auto;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: 1.2rem;
+    background: linear-gradient(180deg, var(--studio-steel-lo), var(--studio-steel-hi) 22%, var(--studio-steel) 46%, var(--studio-steel-lo) 50%, var(--studio-steel) 54%, var(--studio-steel-hi) 80%, var(--studio-steel-lo));
+  }
+
+  .stats-desk__cap::after {
+    inset-block: calc(50% - 1.5px);
+    inset-inline: 0;
+  }
+}
+
+/* ── One measure, year by year ────────────────────────────────────────────── */
+.stats-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.stats-metrics .ev-button[aria-pressed='true'] {
+  border-color: var(--ev-ink-muted);
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
+.stats-metrics .ev-button[aria-pressed='false'] {
+  border-color: var(--ev-rule);
+  color: var(--ev-ink-muted);
+}
+
+.stats-line__plot {
+  position: relative;
+  block-size: 12rem;
+  margin-block-start: 8.5rem;
+  border-block-end: 1px solid var(--ev-rule-strong);
+}
+
+.stats-line__window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: transform 1100ms var(--ev-ease);
+}
+
+.stats-line__window svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  transition: transform 1100ms var(--ev-ease);
+}
+
+[data-arrived='false'] .stats-line__window { transform: translateX(-100%); }
+[data-arrived='false'] .stats-line__window svg { transform: translateX(100%); }
+
+.stats-line__field {
+  fill: color-mix(in srgb, var(--stats-mark) 13%, transparent);
+}
+
+.stats-line__path {
+  fill: none;
+  stroke: var(--stats-mark);
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The year that is not over is a promise, not a stretch already walked. */
+.stats-line__path--open {
+  stroke-dasharray: 4 5;
+}
+
+.stats-line__point {
+  position: absolute;
+  display: block;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  margin: 0 0 -0.3rem -0.3rem;
+  border-radius: 50%;
+  background: var(--stats-mark);
+}
+
+.stats-line__point[data-open='true'] {
+  background: var(--studio-night);
+  box-shadow: inset 0 0 0 2px var(--stats-mark);
+}
+
+.stats-line__point[data-top='true'] {
+  background: var(--ev-lead);
+  box-shadow: none;
+}
+
+.stats-line__value {
+  position: absolute;
+  inset-block-end: 0.85rem;
+  left: 50%;
+  display: none;
+  color: var(--ev-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.stats-line__point[data-always='true'] .stats-line__value {
+  display: block;
+}
+
+/* Record of the year on top of its own mark, held inside the panel at both ends. */
+.stats-line__leader {
+  --stats-side: 4.5rem;
+  position: absolute;
+  inset-block-end: calc(100% + 2rem);
+  left: clamp(0rem, calc(var(--stats-x) - var(--stats-side) / 2), calc(100% - var(--stats-side)));
+  inline-size: var(--stats-side);
+  transition: transform 460ms var(--ev-ease) 820ms, opacity 200ms linear 820ms;
+}
+
+[data-arrived='false'] .stats-line__leader {
+  opacity: 0;
+  transform: translateY(-1.5rem);
+}
+
+.stats-line__cover {
+  display: block;
+}
+
+.stats-line__who {
+  position: absolute;
+  inset-block-end: 0;
+  display: grid;
+  inline-size: max-content;
+  max-inline-size: 6rem;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.stats-line__who b {
+  color: var(--ev-ink);
+  font-weight: 700;
+}
+
+.stats-line__leader[data-side='right'] .stats-line__who { left: calc(100% + 0.75rem); text-align: left; }
+.stats-line__leader[data-side='left'] .stats-line__who { right: calc(100% + 0.75rem); text-align: right; }
+
+.stats-line__years {
+  display: flex;
+  padding-block-start: 0.5rem;
+  color: var(--ev-ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: center;
+}
+
+.stats-line__years > span {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.stats-line__long { display: none; }
+
+@container nova-room (min-width: 56rem) {
+  .stats-line__value { display: block; }
+  .stats-line__long { display: inline; }
+  .stats-line__short { display: none; }
+  .stats-line__leader { --stats-side: 5.5rem; }
+  .stats-line__who { max-inline-size: 12rem; }
+  .stats-line__plot { block-size: 14rem; margin-block-start: 9.5rem; }
+}
+
+/* Four screws hold the plate of the desk. */
+.stats-desk-panel::before {
+  position: absolute;
+  inset: 0.55rem;
+  background:
+    radial-gradient(circle at 0.25rem 0.25rem, var(--studio-steel) 0 0.14rem, var(--studio-steel-lo) 0.15rem 0.2rem, transparent 0.22rem),
+    radial-gradient(circle at calc(100% - 0.25rem) 0.25rem, var(--studio-steel) 0 0.14rem, var(--studio-steel-lo) 0.15rem 0.2rem, transparent 0.22rem),
+    radial-gradient(circle at 0.25rem calc(100% - 0.25rem), var(--studio-steel) 0 0.14rem, var(--studio-steel-lo) 0.15rem 0.2rem, transparent 0.22rem),
+    radial-gradient(circle at calc(100% - 0.25rem) calc(100% - 0.25rem), var(--studio-steel) 0 0.14rem, var(--studio-steel-lo) 0.15rem 0.2rem, transparent 0.22rem);
+  content: '';
+  pointer-events: none;
+}
