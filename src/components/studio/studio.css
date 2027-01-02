@@ -1,0 +1,372 @@
+/* Analog studio kit: blue glass, steel, vinyl and one cyan light.
+ *
+ * Every material of the rooms is defined here once and derived from the active
+ * theme, so changing the look means editing this file and nothing else. */
+.studio {
+  --studio-lead: var(--c1);
+  --studio-accent: var(--c2);
+  --studio-night: color-mix(in srgb, var(--bg) 70%, #0c2f60);
+  --studio-glass-top: color-mix(in srgb, var(--studio-night) 78%, #2a5f9e);
+  --studio-glass: color-mix(in srgb, var(--studio-night) 94%, transparent);
+  --studio-glass-edge: color-mix(in srgb, var(--studio-lead) 24%, transparent);
+  --studio-glass-shine: rgb(255 255 255 / 0.1);
+  --studio-glass-shadow: 0 28px 56px -34px rgb(0 4 14 / 0.9);
+  --studio-steel-hi: #e3ebf5;
+  --studio-steel: #93a4ba;
+  --studio-steel-lo: #3b4a5f;
+  --studio-vinyl: #0a0e17;
+  --studio-vinyl-ridge: #222c3d;
+  --studio-well: color-mix(in srgb, var(--bg) 82%, #000);
+  --studio-radius: 1.25rem;
+  --studio-radius-inner: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 2rem + 4.5vw, 6rem);
+}
+
+[data-mode='light'] .studio {
+  --studio-night: color-mix(in srgb, var(--bg) 88%, #7ba4d6);
+  --studio-glass-top: #fff;
+  --studio-glass: color-mix(in srgb, var(--studio-night) 92%, #fff);
+  --studio-glass-edge: color-mix(in srgb, var(--studio-lead) 30%, transparent);
+  --studio-glass-shine: #fff;
+  --studio-glass-shadow: 0 24px 48px -32px rgb(23 50 90 / 0.4);
+  --studio-well: color-mix(in srgb, var(--bg) 84%, #5a7395);
+}
+
+/* ── Spread: one idea, text beside a picture ─────────────────────────────── */
+.studio-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.studio-spread__copy,
+.studio-spread__media {
+  min-inline-size: 0;
+}
+
+.studio-spread__copy {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.studio-spread__copy > * {
+  max-inline-size: 100%;
+}
+
+.studio-spread--media-first > .studio-spread__media {
+  order: -1;
+}
+
+@container nova-room (min-width: 56rem) {
+  .studio-spread--split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .studio-spread--split > .studio-spread__copy {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .studio-spread--split > .studio-spread__media {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+
+  .studio-spread--media-start > .studio-spread__copy {
+    grid-column: 8 / -1;
+  }
+
+  .studio-spread--media-start > .studio-spread__media {
+    grid-column: 1 / span 7;
+  }
+}
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+.studio-headline {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: var(--type-tracking-title);
+  text-wrap: balance;
+}
+
+.studio-name {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-title);
+  unicode-bidi: isolate;
+}
+
+.studio-body {
+  max-inline-size: 66ch;
+  color: var(--type-ink-muted);
+  font-size: clamp(1rem, 0.97rem + 0.16vw, 1.125rem);
+  line-height: var(--type-leading-body);
+}
+
+/* ── Glass panel: for controls and dense charts, never for a whole room ──── */
+.studio-panel {
+  position: relative;
+  min-inline-size: 0;
+  padding: clamp(1.1rem, 0.8rem + 1.2vw, 2rem);
+  border: 1px solid var(--studio-glass-edge);
+  border-radius: var(--studio-radius);
+  background: linear-gradient(168deg, var(--studio-glass-top), var(--studio-glass) 46%);
+  box-shadow: inset 0 1px 0 var(--studio-glass-shine), var(--studio-glass-shadow);
+}
+
+.studio-steel {
+  background: linear-gradient(
+    180deg,
+    var(--studio-steel-hi),
+    var(--studio-steel) 38%,
+    var(--studio-steel-lo) 62%,
+    var(--studio-steel)
+  );
+}
+
+/* ── One big number ──────────────────────────────────────────────────────── */
+.studio-number {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.studio-number__value {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(3rem, 2rem + 5vw, 6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: var(--type-tracking-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.studio-number__value--missing {
+  color: var(--type-ink-muted);
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-title);
+}
+
+.studio-number__label {
+  color: var(--type-ink-muted);
+  font-size: 1rem;
+}
+
+/* ── Record half out of its sleeve ───────────────────────────────────────── */
+.studio-sleeve {
+  --studio-sleeve-size: 9rem;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: calc(var(--studio-sleeve-size) * 1.2);
+  block-size: var(--studio-sleeve-size);
+}
+
+.studio-sleeve__cover {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  line-height: 0;
+}
+
+.studio-sleeve__disc {
+  position: absolute;
+  inset-block-start: 3%;
+  inset-inline-start: 24%;
+  inline-size: calc(var(--studio-sleeve-size) * 0.94);
+  block-size: 94%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--studio-steel-hi) 0 2.5%, transparent 3%),
+    radial-gradient(circle, var(--studio-lead) 0 15%, var(--studio-vinyl) 15.6% 17%, transparent 17.4%),
+    conic-gradient(
+      from 24deg,
+      transparent 0 8%, rgb(255 255 255 / 0.2) 12%, transparent 17% 57%,
+      rgb(255 255 255 / 0.14) 62%, transparent 68%
+    ),
+    repeating-radial-gradient(
+      circle,
+      var(--studio-vinyl) 0 1.5px,
+      var(--studio-vinyl-ridge) 1.5px 2.25px
+    );
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.8);
+  transition: translate var(--motion-narrative) var(--motion-ease);
+}
+
+:is(a, button):is(:hover, :focus-visible) .studio-sleeve__disc,
+.studio-sleeve:hover .studio-sleeve__disc {
+  translate: 9% 0;
+}
+
+[dir='rtl'] :is(a, button):is(:hover, :focus-visible) .studio-sleeve__disc,
+[dir='rtl'] .studio-sleeve:hover .studio-sleeve__disc {
+  translate: -9% 0;
+}
+
+[data-motion='expressive'] .studio-sleeve:hover .studio-sleeve__disc,
+[data-motion='expressive'] :is(a, button):is(:hover, :focus-visible) .studio-sleeve__disc {
+  animation: studio-disc-turn 3.6s linear infinite;
+}
+
+@keyframes studio-disc-turn {
+  to { rotate: 360deg; }
+}
+
+/* ── Artist photo with its source ────────────────────────────────────────── */
+.studio-photo {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.studio-photo__frame {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border-radius: var(--studio-radius);
+  background: linear-gradient(160deg, var(--studio-glass-top), var(--studio-night));
+  box-shadow: inset 0 0 0 1px var(--studio-glass-edge), var(--studio-glass-shadow);
+}
+
+.studio-photo__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.studio-photo__initials {
+  color: var(--type-ink-muted);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 2rem + 6vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Painted, so the letters are not read out next to the artist's own name. */
+.studio-photo__initials::before {
+  content: attr(data-initials);
+}
+
+.studio-photo__credit {
+  color: var(--type-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.studio-photo__credit a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ── Segmented meter, like the lights of a mixing desk ───────────────────── */
+.studio-meter {
+  display: grid;
+  gap: 0.45rem;
+  inline-size: 100%;
+}
+
+.studio-meter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.studio-meter__label {
+  min-inline-size: 0;
+  color: var(--type-ink-strong);
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.studio-meter__value {
+  color: var(--type-ink-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.studio-meter__track {
+  block-size: 0.85rem;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--studio-steel) 45%, transparent);
+  border-radius: 0.3rem;
+  background: var(--studio-well);
+}
+
+.studio-meter__fill {
+  block-size: 100%;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--studio-lead) 62%, #2563eb),
+    var(--studio-lead)
+  );
+  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+}
+
+[dir='rtl'] .studio-meter__fill {
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--studio-lead) 62%, #2563eb),
+    var(--studio-lead)
+  );
+}
+
+/* ── Wave drawn from real values ─────────────────────────────────────────── */
+.studio-wave {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(4.5rem, 3rem + 6vw, 9rem);
+  overflow: visible;
+}
+
+.studio-wave__line,
+.studio-wave__halo {
+  fill: none;
+  stroke: var(--studio-lead);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.studio-wave__line { stroke-width: 2; }
+
+.studio-wave__halo {
+  stroke-width: 8;
+  opacity: 0.16;
+}
+
+.studio-wave__field {
+  fill: color-mix(in srgb, var(--studio-lead) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .studio-sleeve .studio-sleeve__disc {
+    animation: none;
+    transition: none;
+  }
+}
+
+[data-motion='static'] .studio .studio-sleeve .studio-sleeve__disc {
+  animation: none;
+  transition: none;
+}

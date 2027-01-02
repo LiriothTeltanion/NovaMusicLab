@@ -1,0 +1,331 @@
+/* Wrapped: a year printed as a poster, coming out of a steel slot. */
+
+/* ── Printer ─────────────────────────────────────────────────────────────── */
+.wr-print {
+  position: relative;
+  inline-size: min(100%, 31rem);
+  margin-inline: auto;
+}
+
+.wr-print__slot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  block-size: 1rem;
+  margin-inline: -0.6rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 12px 18px -8px rgb(0 0 0 / 0.75);
+}
+
+.wr-print__window {
+  overflow: hidden;
+  /* Room for the shadow under the paper. */
+  margin-inline: -0.75rem;
+  padding: 0 0.75rem 2rem;
+}
+
+.wr-print__feed {
+  container-type: inline-size;
+  animation: wr-print-out 1100ms cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+@keyframes wr-print-out { from { transform: translateY(-101%); } }
+
+/* ── Poster ──────────────────────────────────────────────────────────────── */
+.wr-poster {
+  --wr-paper: #071a38;
+  --wr-ink: #f3f8ff;
+  --wr-soft: #b9cbe4;
+  display: grid;
+  overflow: hidden;
+  min-block-size: 146cqi;
+  grid-template-rows: auto auto auto auto 1fr auto;
+  background: linear-gradient(180deg, #0c2a56, var(--wr-paper) 62%);
+  box-shadow: 0 30px 46px -26px rgb(0 0 0 / 0.9);
+  color: var(--wr-ink);
+}
+
+.wr-poster__art {
+  position: relative;
+  overflow: hidden;
+  block-size: 96cqi;
+  background: linear-gradient(150deg, #16427a, #0a1d3c);
+}
+
+/* Night rises over the picture, so the year always stands on the same ink. */
+.wr-poster:not([data-layout='grooves']) .wr-poster__art::after {
+  position: absolute;
+  background: linear-gradient(180deg, transparent 52%, rgb(7 26 56 / 0.72) 78%, var(--wr-paper));
+  content: '';
+  inset: 0;
+}
+
+.wr-poster__art .tm-cover,
+.wr-poster__art .tm-cover > *,
+.wr-poster__art .tm-cover img {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.wr-poster__sheet {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.wr-poster__sheet[data-covers='6'],
+.wr-poster__sheet[data-covers='9'] { grid-template-columns: repeat(3, 1fr); }
+
+.wr-poster[data-layout='grooves'] .wr-poster__art {
+  display: grid;
+  block-size: auto;
+  padding: 7cqi 7cqi 3cqi;
+  background: none;
+  place-items: center;
+}
+
+.wr-poster__year {
+  position: relative;
+  margin-block-start: -25cqi;
+  padding-inline: 5cqi;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 39cqi;
+  font-weight: 700;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums;
+  direction: ltr;
+}
+
+[dir='rtl'] .wr-poster__year { text-align: right; }
+
+.wr-poster[data-layout='grooves'] .wr-poster__year { margin-block-start: 0; }
+
+.wr-poster__title {
+  padding: 4.5cqi 6cqi 0;
+  color: #6ff0fb;
+  font-family: var(--font-display);
+  font-size: 5.4cqi;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wr-poster__credits {
+  display: grid;
+  gap: 3.2cqi;
+  padding: 5cqi 6cqi;
+}
+
+.wr-poster__credits button {
+  display: grid;
+  gap: 0.2em;
+  color: var(--wr-soft);
+  font-size: max(0.8125rem, 3.1cqi);
+  line-height: 1.3;
+  text-align: start;
+}
+
+.wr-poster__credits strong {
+  color: var(--wr-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 6.6cqi, 2.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.wr-poster__credits button:hover strong { text-decoration: underline 2px #6ff0fb; text-underline-offset: 0.2em; }
+
+.wr-poster__credits button:focus-visible {
+  outline: 2px solid #6ff0fb;
+  outline-offset: 4px;
+}
+
+.wr-poster__figures {
+  display: grid;
+  align-self: end;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3cqi 5cqi;
+  margin: 0;
+  padding: 0 6cqi 5cqi;
+}
+
+.wr-poster__figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.wr-poster__figures dt {
+  color: var(--wr-soft);
+  font-size: max(0.8125rem, 3.1cqi);
+}
+
+.wr-poster__figures dd {
+  margin: 0;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 9cqi;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.wr-poster__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
+  padding: 3.5cqi 6cqi 5cqi;
+  border-block-start: 1px solid rgb(185 203 228 / 0.28);
+  color: var(--wr-soft);
+  font-size: max(0.8125rem, 2.9cqi);
+  line-height: 1.35;
+}
+
+/* ── Wall of years ───────────────────────────────────────────────────────── */
+.wr-wall {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.6rem;
+}
+
+.wr-wall__poster {
+  position: relative;
+  overflow: hidden;
+  padding-block-end: 1.5rem;
+  background: #071a38;
+  color: #f3f8ff;
+  transition: translate var(--motion-navigation) var(--motion-ease);
+}
+
+.wr-wall__poster .tm-cover > * {
+  border-radius: 0 !important;
+}
+
+.wr-wall__poster > span:last-child {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.1rem 0.35rem 0.25rem;
+  background: linear-gradient(180deg, transparent, rgb(7 26 56 / 0.9) 45%, #071a38);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: start;
+}
+
+.wr-wall__poster:hover { translate: 0 -3px; }
+
+.wr-wall__poster[aria-pressed='true'] {
+  outline: 3px solid var(--studio-lead);
+  outline-offset: 2px;
+}
+
+/* ── Poster designs ──────────────────────────────────────────────────────── */
+.wr-layouts {
+  display: grid;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--type-ink-muted);
+}
+
+.wr-layouts legend {
+  padding: 0;
+  margin-block-end: 0.6rem;
+  color: var(--type-ink-strong);
+  font-weight: 700;
+}
+
+.wr-layouts .tm-keys { inline-size: fit-content; max-inline-size: 100%; }
+
+.wr-layouts__key {
+  position: relative;
+  padding-inline: 1rem;
+  cursor: pointer;
+}
+
+.wr-layouts__key input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.wr-layouts__key:has(input:checked) {
+  background: linear-gradient(180deg, #7ff3fd, #19c4da);
+  translate: 0 1px;
+}
+
+.wr-layouts__key:has(input:focus-visible) {
+  outline: 2px solid var(--studio-lead);
+  outline-offset: 3px;
+}
+
+.wr-layouts__key:has(input:disabled) {
+  background: color-mix(in srgb, var(--studio-steel) 20%, transparent);
+  color: var(--type-ink-muted);
+  cursor: default;
+}
+
+.wr-spinner { animation: wr-turn 900ms linear infinite; }
+@keyframes wr-turn { to { rotate: 360deg; } }
+
+.wr-error {
+  color: var(--type-ink-strong);
+  font-weight: 600;
+}
+
+/* ── Loops of the year ───────────────────────────────────────────────────── */
+.wr-loops {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--type-ink-muted);
+  line-height: 1.4;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.wr-loops .tm-cover { margin-block-end: 0.65rem; }
+
+.wr-loops__song {
+  color: var(--type-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+@container nova-room (min-width: 48rem) {
+  .wr-loops {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+.wr-reading {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.wr-reading h3 {
+  color: var(--type-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-print__feed,
+  .wr-spinner { animation: none; }
+  .wr-wall__poster { transition: none; }
+}
+
+[data-motion='static'] .wr-print__feed,
+[data-motion='static'] .wr-spinner { animation: none; }

@@ -1,0 +1,306 @@
+/* Achievements: certified records on a studio wall, and the desk below them. */
+
+.ac {
+  --ac-legendary: conic-gradient(from 20deg, #7ef0ff, #2f7dff 14%, #b9a6ff 27%, #eafcff 36%, #34d3ee 52%, #6a5cff 66%, #e8f7ff 78%, #7ef0ff);
+  --ac-platinum: conic-gradient(from 20deg, #f6fbff, #9fb0c6 14%, #e9f1fb 27%, #ffffff 36%, #8fa2ba 52%, #dfe9f6 66%, #a9bad0 82%, #f6fbff);
+  --ac-gold: conic-gradient(from 20deg, #ffe9a6, #b98417 14%, #f5cf63 27%, #fff6d4 36%, #a9760f 52%, #f0c34c 66%, #c8921f 82%, #ffe9a6);
+  --ac-silver: conic-gradient(from 20deg, #dfe4ea, #7b8594 14%, #b9c1cc 27%, #f1f4f8 36%, #6c7685 52%, #b0b9c5 66%, #8b95a3 82%, #dfe4ea);
+  --ac-bronze: conic-gradient(from 20deg, #f2c49b, #8a4a1e 14%, #cf8a53 27%, #ffdcbd 36%, #7a3f18 52%, #c47b43 66%, #97562a 82%, #f2c49b);
+}
+
+.ac-room {
+  display: grid;
+  gap: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+  min-inline-size: 0;
+}
+
+.ac-filter { inline-size: fit-content; max-inline-size: 100%; }
+.ac-filter .tm-key { padding-inline: 1rem; }
+
+.ac-filter .tm-key[aria-pressed='true'] {
+  background: linear-gradient(180deg, #7ff3fd, #19c4da);
+  translate: 0 1px;
+}
+
+/* ── Wall ────────────────────────────────────────────────────────────────── */
+.ac-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 2rem + 2vw, 4rem) clamp(1.25rem, 3cqi, 3rem);
+}
+
+@container nova-room (min-width: 38rem) {
+  .ac-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container nova-room (min-width: 62rem) {
+  .ac-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ac-award {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-inline-size: 0;
+  color: var(--type-ink-muted);
+  line-height: 1.5;
+}
+
+/* On a phone the disc hangs beside its plaque, so twelve of them stay short. */
+@container nova-room (max-width: 37.99rem) {
+  .ac-award {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 0.6rem 1rem;
+  }
+
+  .ac-award .ac-disc {
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-block-start: 0.35rem;
+  }
+
+  .ac-award > :not(.ac-disc) { grid-column: 2; }
+  .ac-award > .ac-award__details { grid-column: 1 / -1; }
+  .ac-award__value { overflow-wrap: anywhere; }
+}
+
+/* ── Disc ────────────────────────────────────────────────────────────────── */
+.ac-disc {
+  --ac-dir: 1;
+  position: relative;
+  aspect-ratio: 1.56;
+}
+
+[dir='rtl'] .ac-disc { --ac-dir: -1; }
+
+.ac-disc__sleeve {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 64.1%;
+  filter: drop-shadow(0 20px 20px rgb(0 0 0 / 0.45));
+}
+
+.ac-disc__metal {
+  position: absolute;
+  overflow: hidden;
+  inset-block: 3%;
+  inset-inline-end: 0;
+  display: grid;
+  inline-size: 60.25%;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 20px 26px -14px rgb(0 0 0 / 0.75);
+  /* The disc rolls out of its sleeve: it turns as far as it travels. */
+  animation: ac-press-out 820ms var(--motion-ease) both;
+  animation-delay: calc(var(--ac-order) * 55ms);
+}
+
+@keyframes ac-press-out {
+  from { transform: translateX(calc(var(--ac-dir) * -58%)) rotate(calc(var(--ac-dir) * -66deg)); }
+}
+
+.ac-disc[data-alone] .ac-disc__metal {
+  inset-inline: 0;
+  margin-inline: auto;
+  animation-name: ac-press-alone;
+}
+
+@keyframes ac-press-alone { from { opacity: 0; transform: scale(0.86); } }
+
+/* Grooves over the metal, a label in the middle and the hole. */
+.ac-disc__metal::before {
+  position: absolute;
+  background:
+    radial-gradient(circle, var(--studio-vinyl) 0 2.2%, transparent 2.6%),
+    radial-gradient(circle, rgb(255 255 255 / 0.55) 0 15%, rgb(0 0 0 / 0.34) 15.4% 16.4%, transparent 16.8%),
+    repeating-radial-gradient(circle, rgb(0 0 0 / 0.17) 0 1px, transparent 1px 3.2px);
+  content: '';
+  inset: 0;
+}
+
+.ac-disc[data-tier='legendary'] .ac-disc__metal { background: var(--ac-legendary); }
+.ac-disc[data-tier='platinum'] .ac-disc__metal { background: var(--ac-platinum); }
+.ac-disc[data-tier='gold'] .ac-disc__metal { background: var(--ac-gold); }
+.ac-disc[data-tier='silver'] .ac-disc__metal { background: var(--ac-silver); }
+.ac-disc[data-tier='bronze'] .ac-disc__metal { background: var(--ac-bronze); }
+
+.ac-disc__metal svg {
+  position: relative;
+  inline-size: 17%;
+  block-size: 17%;
+  color: #14233a;
+}
+
+/* One pass of light, not a loop. */
+.ac .tier-shine::after {
+  animation-delay: calc(900ms + var(--ac-order) * 120ms);
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+/* ── Plaque ──────────────────────────────────────────────────────────────── */
+.ac-award__plaque {
+  position: relative;
+  display: grid;
+  inline-size: 100%;
+  justify-items: start;
+  padding-inline-end: 2.25rem;
+  text-align: start;
+}
+
+.ac-award__tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.ac-award__tier::before {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  content: '';
+}
+
+[data-tier='legendary'] .ac-award__tier::before { background: var(--ac-legendary); }
+[data-tier='platinum'] .ac-award__tier::before { background: var(--ac-platinum); }
+[data-tier='gold'] .ac-award__tier::before { background: var(--ac-gold); }
+[data-tier='silver'] .ac-award__tier::before { background: var(--ac-silver); }
+[data-tier='bronze'] .ac-award__tier::before { background: var(--ac-bronze); }
+
+.ac-award__label {
+  color: var(--type-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ac-award__value {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+
+.ac-award__plaque > svg {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  transition: rotate var(--motion-navigation) var(--motion-ease);
+}
+
+.ac-award__plaque[aria-expanded='true'] > svg { rotate: 180deg; }
+
+.ac-award__reason { color: var(--type-ink-strong); }
+
+.ac-award__details {
+  display: grid;
+  gap: 0.6rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--studio-steel) 34%, transparent);
+}
+
+.ac-award__details[hidden] { display: none; }
+
+/* ── Mixing desk ─────────────────────────────────────────────────────────── */
+.ac-faders {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+@container nova-room (min-width: 44rem) {
+  .ac-faders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container nova-room (min-width: 66rem) {
+  .ac-faders { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.ac-faders li { min-inline-size: 0; }
+
+.ac-faders__track {
+  position: relative;
+  display: block;
+  inline-size: 3.25rem;
+  block-size: 12rem;
+  margin-block-end: 1rem;
+  background:
+    linear-gradient(90deg, transparent 46%, var(--studio-well) 46% 54%, transparent 54%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--studio-steel) 55%, transparent) 0 1px, transparent 1px 10%);
+}
+
+/* The wrapper travels the whole track, so a share moves the cap by transform. */
+.ac-faders__travel {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc((1 - var(--ac-level)) * (100% - 1.9rem)));
+  animation: ac-fade-up 760ms var(--motion-ease) both;
+  animation-delay: calc(var(--ac-order) * 70ms);
+}
+
+@keyframes ac-fade-up { from { transform: translateY(calc(100% - 1.9rem)); } }
+
+.ac-faders__cap {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0.35rem;
+  block-size: 1.9rem;
+  border-radius: 0.3rem;
+  box-shadow: 0 8px 12px -4px rgb(0 0 0 / 0.7);
+}
+
+.ac-faders__cap::after {
+  position: absolute;
+  background: var(--studio-lead);
+  block-size: 3px;
+  content: '';
+  inset-block-start: calc(50% - 1.5px);
+  inset-inline: 0;
+}
+
+.ac-faders h3 {
+  color: var(--type-ink-strong);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ac-faders__value {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ac-points {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: 52rem;
+  gap: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-disc .ac-disc__metal,
+  .ac-faders__travel,
+  .ac .tier-shine::after { animation: none; }
+  .ac .tier-shine::after { content: none; }
+  .ac-award__plaque > svg { transition: none; }
+}
+
+[data-motion='static'] .ac-disc .ac-disc__metal,
+[data-motion='static'] .ac-faders__travel { animation: none; }
+[data-motion='static'] .ac .tier-shine::after { content: none; }

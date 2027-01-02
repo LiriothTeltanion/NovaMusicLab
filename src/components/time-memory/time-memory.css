@@ -1,0 +1,261 @@
+/* Rooms of time and memory: capsule, on this day, wrapped, pulse, achievements.
+ *
+ * Materials come from ../studio/studio.css. This file only holds what those
+ * five rooms share: covers that fill their place, the record of a year and the
+ * credits of an artist. */
+
+/* ── Cover that fills its container ──────────────────────────────────────── */
+.tm-cover {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  line-height: 0;
+}
+
+/* CoverArt writes its size in pixels; here the layout decides. */
+.tm-cover > *,
+.tm-cover > * > img {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+}
+
+/* A record without a picture: its title is the sleeve. */
+.tm-cover__type {
+  display: grid;
+  overflow: hidden;
+  container-type: inline-size;
+  padding: 9%;
+  border-radius: 0.5rem;
+  background: linear-gradient(150deg, #16427a, #0a1d3c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: #f2f7ff;
+  place-items: end start;
+}
+
+.tm-cover__type[data-tone='1'] { background: linear-gradient(150deg, #0e5066, #082334); }
+.tm-cover__type[data-tone='2'] { background: linear-gradient(150deg, #33406b, #131a35); }
+
+.tm-cover__type > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 13cqi, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  text-align: start;
+  text-wrap: balance;
+  unicode-bidi: plaintext;
+}
+
+/* ── A record whose grooves are the months of a year ─────────────────────── */
+.tm-record {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 24deg,
+      transparent 0 9%, rgb(255 255 255 / 0.12) 13%, transparent 18% 58%,
+      rgb(255 255 255 / 0.09) 63%, transparent 69%
+    ),
+    repeating-radial-gradient(
+      circle,
+      var(--studio-vinyl) 0 1.5px,
+      var(--studio-vinyl-ridge) 1.5px 2.1px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 26px 46px -24px rgb(0 0 0 / 0.85);
+}
+
+.tm-record__grooves {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  /* The months are cut into the vinyl, so they show its rings. */
+  mask-image: repeating-radial-gradient(circle, #000 0 2.2px, rgb(0 0 0 / 0.34) 2.2px 3.2px);
+  -webkit-mask-image: repeating-radial-gradient(circle, #000 0 2.2px, rgb(0 0 0 / 0.34) 2.2px 3.2px);
+}
+
+.tm-record__month {
+  fill: #6f8fb8;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: tm-groove-cut 620ms var(--motion-ease) both;
+  animation-delay: calc(520ms + var(--tm-order, 0) * 34ms);
+}
+
+.tm-record__month--peak { fill: #2fe3f5; }
+
+/* From the label outwards, the way the needle would never travel but the eye does. */
+@keyframes tm-groove-cut {
+  from { opacity: 0; transform: scale(0.44); }
+}
+
+.tm-record__name {
+  position: absolute;
+  translate: -50% -50%;
+  color: #c3d0e2;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tm-record__name[data-state='peak'] {
+  color: #6ff0fb;
+  font-weight: 700;
+}
+
+.tm-record__name[data-state='missing'] { color: #8795ab; }
+
+.tm-record__label {
+  position: absolute;
+  inset: 33.5%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 0 0 3px var(--studio-vinyl);
+  color: #0a1220;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.7rem + 1.3vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── Credits of an artist ────────────────────────────────────────────────── */
+.tm-facts {
+  display: grid;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.tm-facts__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 2fr);
+  gap: 0.25rem 1.25rem;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--studio-steel) 26%, transparent);
+}
+
+.tm-facts__row dt { color: var(--type-ink-muted); }
+
+.tm-facts__row dd {
+  margin: 0;
+  color: var(--type-ink-strong);
+  overflow-wrap: anywhere;
+}
+
+/* ── Albums side by side ─────────────────────────────────────────────────── */
+.tm-shelf {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+}
+
+.tm-shelf ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--type-ink-muted);
+  line-height: 1.4;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.tm-shelf .tm-cover { margin-block-end: 0.6rem; }
+
+.tm-shelf__title {
+  color: var(--type-ink-strong);
+  font-weight: 600;
+}
+
+@container nova-room (min-width: 40rem) {
+  .tm-shelf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container nova-room (min-width: 60rem) {
+  .tm-shelf ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+/* ── Plain actions: a line of text that answers, with a full target ──────── */
+.tm-action {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--type-ink-strong);
+  font-weight: 600;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--studio-lead) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.tm-action:hover { text-decoration-color: currentColor; }
+
+.tm-action svg {
+  flex: none;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+.tm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.tm-focus:focus-visible,
+.tm-action:focus-visible {
+  border-radius: 0.35rem;
+  outline: 2px solid var(--studio-lead);
+  outline-offset: 4px;
+}
+
+/* ── Transport keys ──────────────────────────────────────────────────────── */
+.tm-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border-radius: 0.8rem;
+  background: var(--studio-well);
+}
+
+.tm-key {
+  display: inline-grid;
+  min-inline-size: 3.25rem;
+  min-block-size: 3rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: #0a1220;
+  font-weight: 700;
+  transition: translate var(--motion-feedback) var(--motion-ease);
+}
+
+.tm-key--today { padding-inline: 1.4rem; }
+.tm-key:active:not(:disabled) { translate: 0 2px; }
+
+.tm-key:disabled {
+  background: color-mix(in srgb, var(--studio-steel) 20%, transparent);
+  color: var(--type-ink-muted);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-record__month { animation: none; }
+}
+
+[data-motion='static'] .tm-record__month { animation: none; }

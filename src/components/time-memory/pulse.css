@@ -1,0 +1,396 @@
+/* Current Pulse: one dated day, patched into the whole archive. */
+
+/* ── The date, and what it is not ────────────────────────────────────────── */
+.pu-dateline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem 2.5rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid color-mix(in srgb, var(--studio-steel) 34%, transparent);
+  color: var(--type-ink-muted);
+  line-height: 1.55;
+}
+
+.pu-dateline__date {
+  color: var(--type-ink-strong);
+  font-weight: 700;
+}
+
+.pu-dateline__date time {
+  display: block;
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.9rem, 1.4rem + 1.8vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+[dir='rtl'] .pu-dateline__date time { text-align: right; }
+
+.pu-dateline .tm-action { justify-self: start; }
+
+.pu-dateline ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pu-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+@container nova-room (min-width: 52rem) {
+  .pu-dateline {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .pu-dateline ul { grid-column: 1 / -1; }
+}
+
+/* ── Patch bay ───────────────────────────────────────────────────────────── */
+.pu-patch {
+  --pu-row: 8rem;
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 0.6fr) minmax(0, 1.1fr);
+  row-gap: 0.75rem;
+}
+
+.pu-patch__head {
+  color: var(--type-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.pu-patch__head--archive { grid-column: 3; padding-inline-start: 1.75rem; }
+
+.pu-patch ol {
+  display: grid;
+  grid-auto-rows: var(--pu-row);
+  margin: 0;
+  padding: 0;
+  color: var(--type-ink-muted);
+  line-height: 1.3;
+  list-style: none;
+}
+
+.pu-patch li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.pu-patch__now { grid-column: 1; }
+.pu-patch__archive { grid-column: 3; }
+
+.pu-patch__now button {
+  display: grid;
+  inline-size: calc(100% - 1.25rem);
+  justify-items: start;
+  gap: 0.35rem;
+  color: var(--type-ink-strong);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.pu-patch__order { display: none; }
+
+/* A steel jack with its hole. */
+.pu-patch__socket {
+  position: absolute;
+  inset-inline-end: -0.5rem;
+  z-index: 1;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 3px solid var(--studio-steel);
+  border-radius: 50%;
+  background: var(--studio-vinyl);
+  box-shadow: 0 0 0 1px var(--studio-steel-lo);
+}
+
+.pu-patch__archive .pu-patch__socket {
+  inset-inline: -0.5rem auto;
+}
+
+.pu-patch__archive li { padding-inline-start: 1.75rem; font-size: 0.9375rem; }
+
+.pu-patch__rank {
+  color: var(--type-ink-strong);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.pu-patch__archive bdi { color: var(--type-ink-strong); font-weight: 600; }
+
+.pu-patch__cables {
+  inline-size: 100%;
+  block-size: calc(var(--pu-rows) * var(--pu-row));
+  grid-column: 2;
+  overflow: visible;
+}
+
+[dir='rtl'] .pu-patch__cables { transform: scaleX(-1); }
+
+.pu-patch__cables path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* On a phone the column title already says it. Readers still hear it. */
+.pu-patch__archive li:not([data-fresh]) .pu-patch__tag {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
+/* The cable is pulled from the day to the archive. */
+.pu-patch__cables g {
+  transform-box: view-box;
+  transform-origin: 0 50%;
+  animation: pu-plug 720ms var(--motion-ease) both;
+  animation-delay: calc(var(--pu-order) * 90ms);
+}
+
+@keyframes pu-plug { from { opacity: 0; transform: scaleX(0); } }
+
+.pu-patch__shadow {
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 11;
+  translate: 0 6px;
+}
+
+.pu-patch__cable {
+  stroke: color-mix(in srgb, var(--studio-steel) 62%, #24508c);
+  stroke-width: 6;
+}
+
+g[data-lead] .pu-patch__cable { stroke: var(--studio-lead); }
+
+@container nova-room (min-width: 44rem) {
+  .pu-patch { --pu-row: 6.25rem; }
+
+  .pu-patch__now li { gap: 1.1rem; }
+
+  .pu-patch__now button {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+    font-size: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
+  }
+
+  .pu-patch__order {
+    display: block;
+    flex: none;
+    inline-size: 1.5rem;
+    color: var(--type-ink-muted);
+    font-family: var(--font-feature, var(--font-display));
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .pu-patch__archive li > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+
+  .pu-patch__archive li > div > * { grid-column: 2; }
+
+  .pu-patch__archive li:not([data-fresh]) .pu-patch__tag {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+
+  .pu-patch__archive .pu-patch__rank {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+    font-size: 2.75rem;
+  }
+}
+
+/* ── Covers dealt on the desk ────────────────────────────────────────────── */
+.pu-decks {
+  display: grid;
+  inline-size: 100%;
+  gap: 1.1rem;
+}
+
+.pu-decks .studio-name:not(:first-child) { margin-block-start: 1.75rem; }
+
+.pu-songs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pu-songs li {
+  --pu-dir: 1;
+  animation: pu-deal 620ms var(--motion-ease) both;
+  animation-delay: calc(var(--pu-card) * 70ms);
+}
+
+[dir='rtl'] .pu-songs li { --pu-dir: -1; }
+
+/* Dealt from one pile at the start of the row. */
+@keyframes pu-deal {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--pu-dir) * -60%)) rotate(calc(var(--pu-dir) * -7deg));
+  }
+}
+
+.pu-songs button {
+  display: grid;
+  inline-size: 100%;
+  gap: 0.2rem;
+  color: var(--type-ink-muted);
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.pu-songs .tm-cover {
+  margin-block-end: 0.55rem;
+  transition: translate var(--motion-navigation) var(--motion-ease);
+}
+
+.pu-songs button:hover .tm-cover { translate: 0 -4px; }
+
+.pu-songs__title {
+  color: var(--type-ink-strong);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+@container nova-room (min-width: 44rem) {
+  .pu-songs { column-gap: 1.5rem; }
+  .pu-songs[data-size='large'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pu-songs[data-size='small'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ── A saved week ────────────────────────────────────────────────────────── */
+.pu-week {
+  display: grid;
+  gap: 1.75rem;
+  color: var(--type-ink-muted);
+  line-height: 1.55;
+}
+
+.pu-week h3,
+.pu-week h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--type-ink-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.pu-week h3 svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  color: var(--studio-lead);
+}
+
+.pu-week__head { display: grid; gap: 0.35rem; }
+
+.pu-week dl,
+.pu-week ol,
+.pu-week ul { margin: 0; }
+
+.pu-week dd {
+  margin: 0;
+  color: var(--type-ink-strong);
+}
+
+.pu-week__counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.pu-week__counts > div { display: flex; flex-direction: column-reverse; }
+
+.pu-week__counts dd {
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pu-week__fingerprint,
+.pu-week__rankings > div,
+.pu-week__source { display: grid; gap: 0.75rem; align-content: start; }
+
+.pu-week__fingerprint dl,
+.pu-week__source dl,
+.pu-week__rankings { display: grid; gap: 1rem 2rem; }
+
+.pu-week__rankings ol { padding-inline-start: 1.5rem; list-style: decimal; }
+
+.pu-week__rankings li {
+  padding-block: 0.3rem;
+  color: var(--type-ink-strong);
+  overflow-wrap: anywhere;
+}
+
+.pu-week__rankings small {
+  margin-inline-start: 0.75rem;
+  color: var(--type-ink-muted);
+  font-size: 0.875rem;
+}
+
+.pu-week__source ul { padding-inline-start: 1.25rem; list-style: disc; }
+
+@container nova-room (min-width: 48rem) {
+  .pu-week__counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pu-week__fingerprint dl,
+  .pu-week__source dl,
+  .pu-week__rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.pu-visitor,
+.pu-insight {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.pu-disclaimer {
+  max-inline-size: 70ch;
+  color: var(--type-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pu-patch__cables g,
+  .pu-songs li { animation: none; }
+  .pu-songs .tm-cover { transition: none; }
+}
+
+[data-motion='static'] .pu-patch__cables g,
+[data-motion='static'] .pu-songs li { animation: none; }
