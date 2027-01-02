@@ -20,8 +20,8 @@
 .wr-print__window {
   overflow: hidden;
   /* Room for the shadow under the paper. */
-  margin-inline: -1.5rem;
-  padding: 0 1.5rem 2rem;
+  margin-inline: -0.75rem;
+  padding: 0 0.75rem 2rem;
 }
 
 .wr-print__feed {
@@ -47,6 +47,7 @@
 
 .wr-poster__art {
   position: relative;
+  overflow: hidden;
   block-size: 96cqi;
   background: linear-gradient(150deg, #16427a, #0a1d3c);
 }

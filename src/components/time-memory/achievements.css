@@ -69,8 +69,7 @@
   inset-block: 3%;
   inset-inline-end: 0;
   display: grid;
-  block-size: 94%;
-  aspect-ratio: 1;
+  inline-size: 60.25%;
   place-items: center;
   border-radius: 50%;
   box-shadow: 0 20px 26px -14px rgb(0 0 0 / 0.75);

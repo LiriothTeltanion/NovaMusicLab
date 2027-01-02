@@ -178,6 +178,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
 
         <div role="tabpanel" id={panelId} aria-labelledby={tabId(open.era.year)} className="tc-panel">
           <StudioSpread
+            mediaFirst
             headline={copy.headline({
               artist: open.era.top_artist,
               year: open.era.year,

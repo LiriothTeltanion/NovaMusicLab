@@ -16,6 +16,8 @@
 }
 
 .otd-leaf__heading {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: inherit;
 }
@@ -35,6 +37,7 @@
     0 34px 50px -30px rgb(0 0 0 / 0.9);
   color: #0a1a33;
   text-align: center;
+  backface-visibility: hidden;
   transform-origin: 50% 0;
 }
 
@@ -64,15 +67,13 @@
 .otd-leaf__face--before {
   position: absolute;
   inset: 0;
-  backface-visibility: hidden;
 }
 
 /* Forward: the old leaf lifts over the rings. Back: the earlier one falls on top. */
 .otd-leaf[data-turn='forward'] .otd-leaf__face--before {
+  z-index: 2;
   animation: otd-leaf-over 620ms var(--motion-ease) both;
 }
-
-.otd-leaf[data-turn='back'] .otd-leaf__face--before { z-index: -1; visibility: hidden; }
 
 .otd-leaf[data-turn='back'] .otd-leaf__face--now {
   animation: otd-leaf-over 620ms var(--motion-ease) reverse both;
@@ -84,6 +85,7 @@
 
 .otd-leaf__rings {
   position: absolute;
+  z-index: 3;
   inset-block-start: -0.95rem;
   inset-inline: 24%;
   display: flex;
@@ -212,7 +214,7 @@ li[data-loudest] .otd-years__bar > span { background: var(--studio-lead); }
 
 @container nova-room (min-width: 56rem) {
   .otd-years {
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     gap: clamp(0.5rem, 1.1cqi, 1rem);
     align-items: start;
