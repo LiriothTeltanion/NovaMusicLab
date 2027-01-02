@@ -616,7 +616,7 @@ export default function RecentPulse({
             <span>{refreshCopy.snapshot}</span>
             <time dateTime={pulse.synced_at} dir="ltr">{pulse.synced_at}</time>
           </span>
-          <p className="max-w-2xl text-xs leading-relaxed text-gray-500">{refreshCopy.boundary}</p>
+          <p className="max-w-2xl rounded-xl bg-slate-950/85 px-3 py-2 text-xs leading-relaxed text-slate-200">{refreshCopy.boundary}</p>
         </div>
         <button
           type="button"

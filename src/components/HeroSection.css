@@ -69,10 +69,10 @@
 
 .nova-hero__viewport {
   display: flex;
-  min-height: max(42rem, calc(100svh - var(--nova-sticky-shell-height, 8rem)));
+  min-height: max(42rem, calc(100svh - var(--nova-app-header-height, 60px)));
   flex-direction: column;
-  padding-top: clamp(1rem, 2.5vw, 2rem);
-  padding-bottom: clamp(1.5rem, 3vw, 2.75rem);
+  padding-top: 0.75rem;
+  padding-bottom: clamp(1.25rem, 2.4vw, 2rem);
 }
 
 /* flex-end, not space-between: the masthead used to hold the wordmark on the
@@ -84,21 +84,12 @@
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
-  min-height: 3.25rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--hero-cyan) 16%, transparent);
-  padding-bottom: 0.8rem;
+  min-height: 2.75rem;
 }
 
 .nova-hero__source,
-.nova-hero__eyebrow,
 .nova-hero__panel-kicker,
 .nova-hero__archive-label,
-.nova-hero__visual-index {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums lining-nums;
-  text-transform: uppercase;
-}
-
 .nova-hero__source {
   display: inline-flex;
   align-items: center;
@@ -128,7 +119,7 @@
   color: color-mix(in srgb, var(--c3) 82%, var(--fg));
   background: color-mix(in srgb, var(--c3) 8%, var(--bg));
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -202,11 +193,14 @@
 
 .nova-hero__stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(20rem, 0.92fr);
+  grid-template-areas: 'opening cover' 'words cover';
+  grid-template-columns: minmax(0, 1.12fr) minmax(20rem, 0.88fr);
+  grid-template-rows: auto auto;
   flex: 1;
+  align-content: center;
   align-items: center;
-  gap: clamp(2rem, 6vw, 6.5rem);
-  padding-block: clamp(2.3rem, 5vw, 5.4rem);
+  column-gap: clamp(2rem, 5vw, 5.5rem);
+  padding-block: clamp(1rem, 2.2vw, 2rem);
 }
 
 .nova-hero__story {
@@ -214,15 +208,12 @@
   max-width: 49rem;
 }
 
-.nova-hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 1.15rem;
-  color: color-mix(in srgb, var(--hero-cyan) 84%, var(--fg));
-  font-size: clamp(0.75rem, 0.71rem + 0.12vw, 0.82rem);
-  font-weight: 700;
-  letter-spacing: 0.19em;
+.nova-hero__story--opening {
+  grid-area: opening;
+}
+
+.nova-hero__story--words {
+  grid-area: words;
 }
 
 /* A horizontal lockup: the app mark, then the two stacked words. The block is
@@ -236,7 +227,7 @@
   margin: 0;
   color: var(--fg);
   font-family: var(--font-display);
-  font-size: clamp(3.75rem, 7.25vw, 7.45rem);
+  font-size: clamp(3.9rem, 8.6vw, 8.6rem);
   font-weight: 760;
   letter-spacing: -0.075em;
   line-height: 0.76;
@@ -364,48 +355,43 @@
 }
 
 .nova-hero__question {
-  position: relative;
-  max-width: 35rem;
+  max-width: 23ch;
   margin: 1.35rem 0 0;
-  padding-inline-start: 1rem;
-  color: color-mix(in srgb, var(--fg) 88%, var(--hero-cyan));
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.2rem);
-  font-weight: 620;
-  letter-spacing: -0.012em;
-  line-height: 1.45;
+  color: var(--fg);
+  font-family: var(--font-feature);
+  font-size: clamp(1.9rem, 3.4vw, 3.3rem);
+  font-stretch: 84%;
+  font-weight: 760;
+  letter-spacing: -0.024em;
+  line-height: 1.03;
   text-wrap: balance;
 }
 
-.nova-hero__question::before {
-  position: absolute;
-  inset-block: 0.12em;
-  inset-inline-start: 0;
-  width: 2px;
-  border-radius: 999px;
-  background: linear-gradient(var(--hero-cyan), var(--hero-pink));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--hero-cyan) 44%, transparent);
-  content: '';
+.nova-hero__byline {
+  margin: 0.9rem 0 0;
+  color: color-mix(in srgb, var(--hero-cyan) 72%, var(--fg));
+  font-size: 0.8125rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
 }
 
 .nova-hero__subtitle {
   max-width: 34rem;
-  margin: 1rem 0 0;
-  color: var(--fg);
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1rem + 0.85vw, 1.8rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
+  margin: 0.95rem 0 0;
+  color: color-mix(in srgb, var(--fg) 94%, var(--hero-cyan));
+  font-size: 1.125rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
   text-wrap: balance;
 }
 
 .nova-hero__lede {
-  max-width: 37rem;
-  margin: 0.85rem 0 0;
-  color: var(--type-ink-muted);
-  font-size: clamp(0.94rem, 0.9rem + 0.18vw, 1.06rem);
-  line-height: 1.65;
+  max-width: 60ch;
+  margin: 0.4rem 0 0;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 .nova-hero__stats {
@@ -431,25 +417,22 @@
 }
 
 .nova-hero__stats dt {
-  overflow: hidden;
-  color: var(--type-ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
+  color: color-mix(in srgb, var(--fg) 76%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 520;
+  line-height: 1.25;
 }
 
 .nova-hero__stats dd {
-  margin: 0.28rem 0 0;
+  margin: 0.15rem 0 0;
   color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: clamp(1.15rem, 0.98rem + 0.72vw, 1.7rem);
-  font-weight: 700;
+  font-family: var(--font-feature);
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-stretch: 82%;
+  font-weight: 780;
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -458,16 +441,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.55rem;
+  margin-top: 1.3rem;
 }
 
 .nova-hero__upload-help {
   max-width: 38rem;
   margin-top: 0.55rem;
-  color: var(--type-ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  font-weight: 650;
+  color: color-mix(in srgb, var(--fg) 72%, transparent);
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -563,17 +544,23 @@
 }
 
 .nova-hero__visual {
-  position: relative;
   display: grid;
-  --satellite-size: clamp(4.2rem, 7vw, 5.65rem);
-  width: min(100%, 31rem);
-  aspect-ratio: 1;
-  place-items: center;
+  grid-area: cover;
+  width: min(100%, 33rem);
   justify-self: center;
   isolation: isolate;
 }
 
-.nova-hero__visual::before {
+.nova-hero__sky {
+  position: relative;
+  display: grid;
+  --satellite-size: clamp(4.6rem, 7.4vw, 6.4rem);
+  width: 100%;
+  aspect-ratio: 1 / 0.9;
+  place-items: center;
+}
+
+.nova-hero__sky::before {
   position: absolute;
   z-index: -1;
   width: 76%;
@@ -600,16 +587,6 @@
   inset: 12%;
   border: 1px solid color-mix(in srgb, var(--hero-pink) 26%, transparent);
   animation: nova-hero-spin 24s linear infinite reverse;
-}
-
-.nova-hero__visual-index {
-  position: absolute;
-  top: 8%;
-  inset-inline-end: 8%;
-  color: color-mix(in srgb, var(--hero-cyan) 60%, transparent);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.17em;
 }
 
 .nova-hero__artist-focus {
@@ -725,46 +702,32 @@
 
 .nova-hero__satellite-name {
   position: absolute;
-  top: calc(100% + 0.38rem);
-  inset-inline-start: 50%;
-  max-width: 10rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--hero-cyan) 24%, transparent);
-  border-radius: 999px;
-  padding: 0.28rem 0.5rem;
+  top: calc(100% + 0.2rem);
+  left: 50%;
+  width: max-content;
+  max-width: 8.5rem;
   color: var(--fg);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  box-shadow: 0 8px 18px color-mix(in srgb, #020617 52%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 750;
-  line-height: 1;
-  opacity: 0;
-  text-overflow: ellipsis;
-  translate: -50% -0.2rem;
-  transition: opacity 160ms ease, translate 160ms ease;
-  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 0 10px var(--bg), 0 1px 3px var(--bg);
+  transform: translateX(-50%);
 }
 
 .nova-hero__satellite:hover .nova-hero__satellite-name,
 .nova-hero__satellite:focus-visible .nova-hero__satellite-name {
-  opacity: 1;
-  translate: -50% 0;
+  text-decoration: underline;
+  text-decoration-color: var(--hero-cyan);
+  text-underline-offset: 0.25em;
 }
 
 .nova-hero__constellation-source {
-  position: absolute;
-  inset-inline: 4%;
-  bottom: -2.35rem;
+  grid-column: 1 / -1;
   margin: 0;
-  color: var(--type-ink-muted);
-  font-family: var(--font-mono);
+  color: color-mix(in srgb, var(--fg) 74%, transparent);
   font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
   line-height: 1.4;
-  text-align: center;
-  text-wrap: balance;
 }
 
 .nova-hero__portrait {
@@ -819,63 +782,62 @@
   box-shadow: 0 0 28px color-mix(in srgb, var(--hero-cyan) 42%, transparent);
 }
 
-.nova-hero__artist-caption {
-  position: absolute;
+/* The cover line: who is on the cover, and the song that goes with it. */
+.nova-hero__coverline {
+  position: relative;
   z-index: 4;
-  inset-inline-end: 2%;
-  bottom: 1%;
   display: grid;
-  max-width: 14rem;
-  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  border-radius: 1rem;
-  padding: 0.7rem 0.9rem;
-  text-align: end;
-  background: color-mix(in srgb, var(--bg) 74%, transparent);
-  backdrop-filter: blur(18px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.65rem 1.25rem;
+  margin-top: -1.6rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  border-radius: 1.25rem;
+  padding: 0.95rem 1.15rem;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, white 9%, transparent), transparent 42%),
+    color-mix(in srgb, var(--bg) 66%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 24%, transparent), 0 24px 54px color-mix(in srgb, #020617 46%, transparent);
+  backdrop-filter: blur(20px) saturate(1.35);
+}
+
+.nova-hero__artist-caption {
+  display: grid;
+  min-width: 0;
 }
 
 .nova-hero__artist-caption span,
 .nova-hero__track-note small {
-  color: var(--type-ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  color: color-mix(in srgb, var(--fg) 74%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 520;
 }
 
 .nova-hero__artist-caption strong {
-  overflow: hidden;
-  margin-top: 0.22rem;
+  order: -1;
   color: var(--fg);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-family: var(--font-feature);
+  font-size: clamp(1.55rem, 2.35vw, 2.3rem);
+  font-stretch: 80%;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+  text-wrap: balance;
   unicode-bidi: isolate;
 }
 
 .nova-hero__artist-caption small {
-  margin-top: 0.16rem;
-  color: var(--type-ink-muted);
-  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--hero-cyan) 74%, var(--fg));
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .nova-hero__track-note {
-  position: absolute;
-  z-index: 4;
-  bottom: 6%;
-  inset-inline-start: 0;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  max-width: 14rem;
-  border: 1px solid color-mix(in srgb, var(--hero-pink) 22%, transparent);
-  border-radius: 0.95rem;
-  padding-block: 0.42rem;
-  padding-inline: 0.42rem 0.65rem;
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
-  backdrop-filter: blur(18px);
+  max-width: 13rem;
 }
 
 .nova-hero__track-note > span:last-child {
@@ -1304,8 +1266,7 @@
 [data-mode='light'] .nova-hero__panel,
 [data-mode='light'] .nova-hero__archive-card,
 [data-mode='light'] .nova-hero__metric,
-[data-mode='light'] .nova-hero__artist-caption,
-[data-mode='light'] .nova-hero__track-note {
+[data-mode='light'] .nova-hero__coverline {
   background-color: rgba(255, 255, 255, 0.62);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 18px 50px rgba(15, 23, 42, 0.08);
 }
@@ -1394,7 +1355,7 @@
 @media (max-width: 1024px) {
   .nova-hero__stage {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.72fr);
-    gap: 2rem;
+    column-gap: 2rem;
   }
 
   .nova-hero__title {
@@ -1424,9 +1385,10 @@
   }
 
   .nova-hero__stage {
-    grid-template-columns: 1fr;
-    gap: 2.2rem;
-    padding-block: 2.3rem 3rem;
+    grid-template-areas: 'opening' 'cover' 'words';
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+    padding-block: 1rem 1.25rem;
   }
 
   .nova-hero__story {
@@ -1438,7 +1400,6 @@
     margin-inline: auto;
   }
 
-  .nova-hero__eyebrow,
   .nova-hero__actions,
   .nova-hero__utility-links {
     justify-content: center;
@@ -1452,8 +1413,11 @@
   }
 
   .nova-hero__visual {
-    --satellite-size: clamp(4rem, 12vw, 5.1rem);
     width: min(100%, 27rem);
+  }
+
+  .nova-hero__sky {
+    --satellite-size: clamp(4rem, 12vw, 5.1rem);
   }
 
   .nova-hero__artist-focus {
@@ -1489,13 +1453,19 @@
   }
 
   .nova-hero__masthead-meta {
+    max-width: none;
+    width: 100%;
     gap: 0.45rem;
   }
 
   .nova-hero__release-jump {
-    min-width: 2.5rem;
+    flex: 0 0 auto;
     justify-content: center;
-    padding-inline: 0.65rem;
+    padding-inline: 0.75rem;
+  }
+
+  .nova-hero__release-jump svg {
+    display: none;
   }
 
   .nova-hero__release-jump-label--full {
@@ -1507,21 +1477,30 @@
   }
 
   .nova-hero__archive-state {
-    max-width: min(58vw, 13rem);
-    padding: 0.4rem 0.6rem;
+    max-width: none;
+    padding: 0.4rem 0.75rem;
+  }
+
+  /* Where the archive lives is a promise, so it stays readable on a phone:
+     the pill takes the rest of the row and its sentence wraps in the text face. */
+  .nova-hero__archive-state {
+    flex: 1 1 auto;
+    border-radius: 1.15rem;
   }
 
   .nova-hero__archive-state strong,
   .nova-hero__archive-state small {
     overflow: visible;
-    font-size: 0.625rem;
-    line-height: 1.25;
+    font-size: 0.75rem;
+    line-height: 1.3;
     text-overflow: clip;
     white-space: normal;
   }
 
   .nova-hero__archive-state small {
     display: block;
+    margin-top: 0.05rem;
+    font-family: var(--font-body, inherit);
   }
 
   .nova-hero__source {
@@ -1543,27 +1522,8 @@
     margin-inline-end: -0.219em;
   }
 
-  .nova-hero__question {
-    margin-top: 1.1rem;
-    padding-inline: 0.8rem;
-    font-size: 1rem;
-  }
-
-  .nova-hero__question::before {
-    display: none;
-  }
-
-  .nova-hero__subtitle {
-    font-size: 1.18rem;
-  }
-
   .nova-hero__stats > div {
     padding-inline: 0.45rem;
-  }
-
-  .nova-hero__stats dt {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
   }
 
   .nova-hero__actions {
@@ -1575,53 +1535,61 @@
     width: 100%;
   }
 
-  .nova-hero__visual {
+  .nova-hero__sky {
     --satellite-size: clamp(3.65rem, 17vw, 4.35rem);
-    width: min(100%, 22rem);
+  }
+
+  .nova-hero__coverline {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .nova-hero__artist-focus {
-    width: min(72vw, 17.5rem);
+    width: min(70vw, 17.5rem);
   }
 
-  .nova-hero__artist-caption {
-    inset-inline-end: 0;
-    bottom: -1%;
-    max-width: 12rem;
-  }
-
+  /* Two faces on each side with room for their names, which hang from the edge
+     of the screen instead of from the middle of the face. */
   .nova-hero__satellite--1 {
-    inset-inline-start: 1%;
+    top: 2%;
+    inset-inline-start: 0;
   }
 
   .nova-hero__satellite--2 {
-    inset-inline-end: -1%;
+    top: 2%;
+    inset-inline-end: 0;
   }
 
   .nova-hero__satellite--3 {
-    inset-inline-start: -1%;
-    bottom: 29%;
+    inset-inline-start: 0;
+    bottom: 17%;
   }
 
   .nova-hero__satellite--4 {
     inset-inline-end: 0;
-    bottom: 38%;
+    bottom: 17%;
   }
 
   .nova-hero__satellite-name {
-    display: none;
+    inset-inline: 0 auto;
+    max-width: 6.6rem;
+    text-align: start;
+    transform: none;
   }
 
-  .nova-hero__constellation-source {
-    inset-inline: 0;
-    bottom: -2.65rem;
-    font-size: 0.625rem;
-    letter-spacing: 0;
+  .nova-hero__satellite--2 .nova-hero__satellite-name,
+  .nova-hero__satellite--4 .nova-hero__satellite-name {
+    inset-inline: auto 0;
+    text-align: end;
   }
 
-  .nova-hero__track-note {
-    bottom: 2%;
-    max-width: 11.5rem;
+  .nova-hero__pulse-control {
+    inset-inline-end: 50%;
+    bottom: 4%;
+    translate: 50% 0;
+  }
+
+  [dir='rtl'] .nova-hero__pulse-control {
+    translate: -50% 0;
   }
 
   .nova-hero__deep {
@@ -1645,6 +1613,30 @@
   }
 }
 
+/* A laptop screen shows the whole first page, numbers included. */
+@media (min-width: 1025px) and (max-height: 940px) {
+  .nova-hero__stage {
+    padding-block: 0.5rem 0.9rem;
+  }
+
+  .nova-hero__title {
+    font-size: clamp(4.4rem, 8.4vw, 7.2rem);
+  }
+
+  .nova-hero__sky {
+    margin-top: -0.5rem;
+  }
+
+  .nova-hero__actions {
+    margin-top: 1rem;
+  }
+
+  .nova-hero__ledger {
+    margin-bottom: 0.4rem;
+    padding-block: 0.7rem;
+  }
+}
+
 @media (min-width: 761px) and (max-height: 820px) {
   .nova-hero__viewport {
     min-height: calc(100svh - 4rem);
@@ -1658,21 +1650,12 @@
   }
 
   .nova-hero__stage {
-    gap: clamp(1.75rem, 4vw, 4rem);
-    padding-block: 1.25rem;
-  }
-
-  .nova-hero__eyebrow {
-    margin-bottom: 0.65rem;
+    column-gap: clamp(1.75rem, 4vw, 4rem);
+    padding-block: 0.75rem;
   }
 
   .nova-hero__title {
-    font-size: clamp(4.2rem, 7.4vw, 6.25rem);
-  }
-
-  .nova-hero__subtitle {
-    margin-top: 0.9rem;
-    font-size: clamp(1.08rem, 0.95rem + 0.6vw, 1.45rem);
+    font-size: clamp(4.2rem, 7.6vw, 6.6rem);
   }
 
   .nova-hero__lede {
@@ -1699,7 +1682,7 @@
   }
 
   .nova-hero__visual {
-    width: min(100%, 27rem);
+    width: min(100%, 28rem);
   }
 }
 
@@ -1719,4 +1702,44 @@
   .nova-hero__satellite-name {
     transition: none !important;
   }
+}
+
+
+/* An engraved PCB author plate, in flow outside the lockup and archive info.
+   The drawn waveform is decorative, never a claim about the visitor's audio. */
+.nova-hero__masthead { justify-content: space-between; gap: clamp(.5rem, 1.4vw, 1rem); }
+.nova-hero__author-rail {
+  display: flex; align-items: center; gap: .38rem;
+  flex: 0 1 clamp(7.5rem, 18vw, 14.5rem); min-width: 0;
+  color: #38dafa; position: relative; isolation: isolate;
+  padding: .14rem .5rem;
+  border-radius: .55rem;
+  border: 1px solid color-mix(in srgb, #4db7ff 29%, transparent);
+  box-shadow: inset 0 1px 0 #d2efff26, inset 0 -9px 16px #050e2229;
+  background: repeating-linear-gradient(0deg,transparent 0 3px,#8cd6ff08 3px 4px),
+    linear-gradient(135deg,#071a37de,#0f2552b8);
+}
+.nova-hero__author-signature {
+  display: block; width: clamp(5rem, 9vw, 8.3rem); height: auto; flex: 0 0 auto;
+  filter: drop-shadow(0 1px 1px #020918c5);
+}
+.nova-hero__author-ink { fill: #70b1ff; stroke: #38daff; stroke-width: 1.6; stroke-linejoin: miter; }
+.nova-hero__author-traces { stroke: currentColor; opacity: .77; }
+.nova-hero__author-star { filter: drop-shadow(0 0 7px #68b9ff88); }
+.nova-hero__author-wave { flex: 1 1 auto; min-width: 0; max-height: 1.9rem; display:block; opacity:.8; }
+.nova-hero__author-signal { stroke-dasharray: 9 91; animation: nova-hero-author-signal 9s linear infinite; }
+@keyframes nova-hero-author-signal { to { stroke-dashoffset: -100; } }
+[data-motion='calm'] .nova-hero__author-signal,
+[data-motion='static'] .nova-hero__author-signal { animation: none; opacity:.5; }
+@media (prefers-reduced-motion: reduce) { .nova-hero__author-signal { animation:none; opacity:.5; } }
+@media (max-width: 760px) {
+  .nova-hero__masthead { flex-wrap: wrap; justify-content: center; row-gap:.36rem; }
+  .nova-hero__author-rail { flex:0 0 9.25rem; margin-inline:auto; }
+  .nova-hero__author-signature { width:5.4rem; }
+  .nova-hero__masthead-meta { max-width:100%; }
+}
+@media (forced-colors: active) {
+  .nova-hero__author-rail { background:none; border-color:CanvasText; color:CanvasText; }
+  .nova-hero__author-ink { stroke:CanvasText; fill:CanvasText; }
+  .nova-hero__author-traces,.nova-hero__author-wave { filter:none; }
 }

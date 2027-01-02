@@ -1,3 +1,4 @@
+import { PrismMark } from './PrismMark';
 import { BookOpenText, FlaskConical, House, Map, MapPinned, Radio } from 'lucide-react';
 
 import { directionFor, pickLanguage, type Lang } from '../../utils/i18n';
@@ -97,7 +98,7 @@ export default function HubNavigation({ activeHub, lang, onSelect }: HubNavigati
                 title={copy[id]}
                 onClick={() => onSelect(id)}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <PrismMark name={id} fallback={Icon} />
                 <span>{copy[id]}</span>
               </button>
             </span>

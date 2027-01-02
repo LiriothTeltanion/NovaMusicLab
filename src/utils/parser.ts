@@ -32,6 +32,36 @@ export class ParseError extends Error {
   }
 }
 
+/**
+ * A file that could not be read as the format it was offered as. Reported to
+ * the caller that asked for it instead of aborting every other file.
+ */
+export interface ParseFileIssue {
+  code: 'INVALID_JSON';
+  /** The input list the file arrived in. */
+  input: 'spotifyJsonTexts';
+  /** Position of the file within that list. */
+  index: number;
+}
+
+/**
+ * Days, hours and weekdays are facts about a place, not about an instant: the
+ * same play is "Tuesday 23:40" in one zone and "Wednesday 00:40" in the next.
+ * Reading them with Date#getHours() silently used the zone of whichever
+ * machine ran the parser, so an aggregate compiled on a machine in another
+ * zone would shift its heatmap, daily counts, streaks and eras without any
+ * check failing.
+ *
+ * Every calendar reading in this module goes through one explicit IANA zone.
+ * Callers pass it as `analysisTimeZone`; when they do not, the runtime's own
+ * zone is resolved once, by name, and applied the same way - for a visitor
+ * that is the zone their browser is in, which is what "my late nights" means.
+ */
+export interface ParseTimeOptions {
+  /** IANA zone name, e.g. "Europe/Lisbon". Defaults to the runtime's zone. */
+  analysisTimeZone?: string;
+}
+
 interface ParsedPlay {
   artist: string;
   track: string;
@@ -72,11 +102,211 @@ function isPlausiblePlayYear(year: number): boolean {
 }
 
 /**
+ * The plausibility window is a guard against corrupted timestamps, so it is
+ * read in UTC: the answer must not depend on where the parser happens to run.
+ */
+function hasPlausiblePlayYear(instant: Date): boolean {
+  return isPlausiblePlayYear(instant.getUTCFullYear());
+}
+
+// ── Analysis calendar ───────────────────────────────────────────────────────
+
+interface CalendarFields {
+  year: number;
+  /** 0-based, like Date#getMonth(). */
+  month: number;
+  hour: number;
+  /** Monday = 0 through Sunday = 6. */
+  weekday: number;
+  /** YYYY-MM-DD in the analysis zone. */
+  dateKey: string;
+}
+
+interface AnalysisCalendar {
+  timeZone: string;
+  /** Offset from UTC, in milliseconds, in force at the given instant. */
+  offsetAt(epochMs: number): number;
+  fieldsOf(instant: Date): CalendarFields;
+  /** The instant at which the analysis zone's wall clock shows these values. */
+  instantOf(year: number, month: number, day: number, hour: number, minute: number, second: number): Date;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Returns the canonical name of the zone the analysis will use. An explicit
+ * name the runtime does not know throws a RangeError: a typo in configuration
+ * must not quietly fall back to some other zone.
+ */
+export function resolveAnalysisTimeZone(requested?: string | null): string {
+  const candidate = requested?.trim();
+  if (candidate) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: candidate }).resolvedOptions().timeZone;
+  }
+  try {
+    return new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+const twoDigits = (value: number) => (value < 10 ? `0${value}` : String(value));
+
+function createAnalysisCalendar(timeZone: string): AnalysisCalendar {
+  const wallClock = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+  const measureOffset = (epochMs: number): number => {
+    const parts: Record<string, number> = {};
+    for (const part of wallClock.formatToParts(new Date(epochMs))) {
+      if (part.type !== 'literal') parts[part.type] = Number(part.value);
+    }
+    const shown = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    return shown - Math.floor(epochMs / 1000) * 1000;
+  };
+
+  // Asking Intl for every play would dominate a large import. A zone's offset
+  // only moves on a handful of days a year, so it is measured at both ends of
+  // each UTC day once: equal ends mean one offset for the whole day, and the
+  // rare day with a transition falls back to an exact per-instant reading.
+  const offsetByUtcDay = new Map<number, number | null>();
+  const offsetAt = (epochMs: number): number => {
+    const utcDay = Math.floor(epochMs / DAY_MS);
+    let steady = offsetByUtcDay.get(utcDay);
+    if (steady === undefined) {
+      const atStart = measureOffset(utcDay * DAY_MS);
+      const atEnd = measureOffset(utcDay * DAY_MS + DAY_MS - 1000);
+      steady = atStart === atEnd ? atStart : null;
+      offsetByUtcDay.set(utcDay, steady);
+    }
+    return steady ?? measureOffset(epochMs);
+  };
+
+  return {
+    timeZone,
+    offsetAt,
+    fieldsOf(instant) {
+      const epochMs = instant.getTime();
+      const shifted = new Date(epochMs + offsetAt(epochMs));
+      const year = shifted.getUTCFullYear();
+      const month = shifted.getUTCMonth();
+      const sundayFirst = shifted.getUTCDay();
+      return {
+        year,
+        month,
+        hour: shifted.getUTCHours(),
+        weekday: sundayFirst === 0 ? 6 : sundayFirst - 1,
+        dateKey: `${year}-${twoDigits(month + 1)}-${twoDigits(shifted.getUTCDate())}`,
+      };
+    },
+    instantOf(year, month, day, hour, minute, second) {
+      const asIfUtc = Date.UTC(year, month, day, hour, minute, second);
+      if (Number.isNaN(asIfUtc)) return new Date(Number.NaN);
+      // A wall-clock reading has two instants in the hour a zone repeats and
+      // none in the hour it skips. Both cases resolve the way a local Date
+      // does: the earlier instant when it repeats, the offset from before the
+      // change when it never happened.
+      const before = offsetAt(asIfUtc - DAY_MS);
+      const after = offsetAt(asIfUtc + DAY_MS);
+      const matches = [...new Set([before, offsetAt(asIfUtc), after])]
+        .map(offset => asIfUtc - offset)
+        .filter(candidate => offsetAt(candidate) === asIfUtc - candidate)
+        .sort((left, right) => left - right);
+      return new Date(matches[0] ?? asIfUtc - before);
+    },
+  };
+}
+
+const CALENDARS = new Map<string, AnalysisCalendar>();
+
+function analysisCalendarFor(requested?: string | null): AnalysisCalendar {
+  const timeZone = resolveAnalysisTimeZone(requested);
+  let calendar = CALENDARS.get(timeZone);
+  if (!calendar) {
+    calendar = createAnalysisCalendar(timeZone);
+    CALENDARS.set(timeZone, calendar);
+  }
+  return calendar;
+}
+
+// A timestamp that names its own zone is an instant and needs no calendar.
+const EXPLICIT_ZONE_SUFFIX = /(?:\dZ|\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?\s*[+-]\d{2}(?::?\d{2})?|\b(?:GMT|UTC|UT)(?:[+-]\d{1,2}(?::?\d{2})?)?|\b[ECMP][SD]T)(?:\s*\([^)]*\))?$/i;
+// Date-only ISO strings are UTC midnight by specification.
+const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3})\d*)?)?$/;
+
+/**
+ * Turns an exported timestamp into an instant. A string without a zone is a
+ * wall-clock reading, and `new Date()` would place it in the zone of the
+ * machine running the parser; here it is placed in the analysis zone instead,
+ * so the same export yields the same instants wherever it is processed.
+ */
+function parseTimestamp(input: unknown, calendar: AnalysisCalendar): Date {
+  if (typeof input === 'number') return new Date(input);
+  if (typeof input !== 'string') return new Date(Number.NaN);
+
+  const text = input.trim();
+  if (!text) return new Date(Number.NaN);
+  if (ISO_DATE_ONLY.test(text) || EXPLICIT_ZONE_SUFFIX.test(text)) return new Date(text);
+
+  const iso = ISO_WALL_CLOCK.exec(text);
+  if (iso) {
+    const [year, month, day, hour, minute, second = 0] = iso.slice(1, 7).map(part => Number(part ?? 0));
+    const validDay = new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day;
+    if (month < 1 || month > 12 || !validDay || hour > 23 || minute > 59 || second > 59) {
+      return new Date(Number.NaN);
+    }
+    const instant = calendar.instantOf(year, month - 1, day, hour, minute, second);
+    return iso[7] ? new Date(instant.getTime() + Number(iso[7].padEnd(3, '0'))) : instant;
+  }
+
+  // Any other shape is left to the engine's own date grammar, which reads it
+  // as machine-local time. Its wall-clock values are then re-read in the
+  // analysis zone unless the two zones already agree at that moment.
+  const machineLocal = new Date(text);
+  const epochMs = machineLocal.getTime();
+  if (Number.isNaN(epochMs)) return machineLocal;
+  if (calendar.offsetAt(epochMs) === -machineLocal.getTimezoneOffset() * 60_000) return machineLocal;
+  return calendar.instantOf(
+    machineLocal.getFullYear(),
+    machineLocal.getMonth(),
+    machineLocal.getDate(),
+    machineLocal.getHours(),
+    machineLocal.getMinutes(),
+    machineLocal.getSeconds(),
+  );
+}
+
+// ── Lookups and counters that survive hostile names ─────────────────────────
+
+/**
+ * Artist, track, album, channel and platform names come from untrusted files.
+ * On a plain object, `counts["constructor"]` is already a function and
+ * `counts["__proto__"] = 1` changes the prototype instead of storing a count,
+ * so a band named either way corrupted or vanished from every ranking. Every
+ * name-keyed tally in this module is a Map, and every lookup into bundled
+ * tables reads own entries only.
+ */
+type Counter = Map<string, number>;
+
+function increment(counter: Counter, key: string): void {
+  counter.set(key, (counter.get(key) ?? 0) + 1);
+}
+
+/**
  * Bundled offline artist metadata (446 entries): the 100 curated artists from
  * the app's own dataset plus ~350 well-known artists across genres, authored
  * once at build time - no runtime API calls, keeping the app fully client-side.
  */
-const KNOWN_ARTIST_META = artistMetaJson as Record<string, ArtistMeta>;
+const KNOWN_ARTIST_META = new Map(Object.entries(artistMetaJson as Record<string, ArtistMeta>));
 
 function artistMetadataKey(artist: string): string {
   return artist.normalize('NFC').trim().toLowerCase();
@@ -95,7 +325,7 @@ function artistCatalogKey(artist: string): string {
  * These fill silence only: metaForArtist consults the curated file first, so an
  * observation can never overwrite a hand-written genre.
  */
-const OBSERVED_ARTIST_GENRES = artistGenreFallbackJson as Record<string, string>;
+const OBSERVED_ARTIST_GENRES = new Map(Object.entries(artistGenreFallbackJson as Record<string, string>));
 
 type GenreProvenance = 'catalog' | 'observed' | 'unclassified';
 
@@ -105,10 +335,10 @@ function metaForArtist(artist: string): ArtistMeta & { provenance: GenreProvenan
   // stored in artist_meta.json - without this, every accented/non-Latin
   // artist from such an export silently falls back to Unclassified.
   const key = artistMetadataKey(artist);
-  const curated = KNOWN_ARTIST_META[key];
+  const curated = KNOWN_ARTIST_META.get(key);
   if (curated) return { ...curated, provenance: 'catalog' };
 
-  const observed = OBSERVED_ARTIST_GENRES[key];
+  const observed = OBSERVED_ARTIST_GENRES.get(key);
   // Country stays Unknown: a genre reading says nothing about origin, and
   // guessing one here would put an unsourced flag on the cultural map.
   if (observed) return { genre: observed, country: 'Unknown', provenance: 'observed' };
@@ -124,17 +354,39 @@ const SOURCE_LABELS: Record<RawSource, string> = {
   listenbrainz: 'ListenBrainz JSON',
 };
 
-export function parseMusicSources(options: {
+export function parseMusicSources(options: ParseTimeOptions & {
   /** CSV files of any supported shape - Last.fm and Apple Music are told apart by header sniffing. */
   csvTexts?: string[];
   spotifyJsonTexts?: string[];
   youtubeHtmlTexts?: string[];
+  /**
+   * Opt-in tolerance for unreadable files. Without it the first malformed JSON
+   * file aborts the whole import, as it always has. With it, each such file is
+   * reported here and skipped, and the import continues with the files that
+   * can be read; if nothing at all survives, the import still fails, with the
+   * code of the first reported problem.
+   */
+  onFileIssue?: (issue: ParseFileIssue) => void;
 }): MusicDnaData {
+  const calendar = analysisCalendarFor(options.analysisTimeZone);
+  const issues: ParseFileIssue[] = [];
+  const reportIssue = options.onFileIssue
+    ? (issue: ParseFileIssue) => {
+      issues.push(issue);
+      options.onFileIssue?.(issue);
+    }
+    : undefined;
+
   const parsedPlays = [
-    ...(options.csvTexts ?? []).flatMap(parseCsvSourceRows),
-    ...parseStreamingJsonRows(options.spotifyJsonTexts ?? []),
-    ...parseYoutubeHtmlRows(options.youtubeHtmlTexts ?? []),
+    ...(options.csvTexts ?? []).flatMap(text => parseCsvSourceRows(text, calendar)),
+    ...parseStreamingJsonRows(options.spotifyJsonTexts ?? [], calendar, reportIssue),
+    ...parseYoutubeHtmlRows(options.youtubeHtmlTexts ?? [], calendar),
   ];
+  // "No valid rows" would be a misleading verdict when the reason nothing was
+  // read is that the files themselves were broken.
+  if (!parsedPlays.length && issues.length) {
+    throw new ParseError(issues[0].code, 'None of the uploaded files could be read.');
+  }
   // Canonicalize only evidence-backed, explicitly registered aliases. This
   // happens before both cross-source dedupe and every downstream aggregation,
   // so tracks, albums, eras, sessions and obsessions share one identity.
@@ -153,7 +405,7 @@ export function parseMusicSources(options: {
   const sourceLabel = detectedSources.length
     ? detectedSources.map(source => SOURCE_LABELS[source]).join(' + ')
     : 'Imported Files';
-  return aggregateData(deduped, sourceLabel, plays, dropped);
+  return aggregateData(deduped, sourceLabel, plays, dropped, { analysisTimeZone: calendar.timeZone });
 }
 
 /** Spotify counts a stream at 30 seconds listened; shorter events are skips/samples. */
@@ -219,20 +471,20 @@ function dedupeCrossSource(items: ParsedPlay[]): { items: ParsedPlay[]; dropped:
  * share the .csv extension but nothing else, so extension alone can't tell
  * them apart.
  */
-function parseCsvSourceRows(csvText: string): ParsedPlay[] {
+function parseCsvSourceRows(csvText: string, calendar: AnalysisCalendar): ParsedPlay[] {
   const rows = parseCsvRows(csvText);
   if (!rows.length) return [];
   const header = rows[0].map(cell => cell.trim().toLowerCase());
   return looksLikeAppleMusicHeader(header)
-    ? appleMusicRowsFromParsedRows(rows)
-    : lastfmRowsFromParsedRows(rows);
+    ? appleMusicRowsFromParsedRows(rows, calendar)
+    : lastfmRowsFromParsedRows(rows, calendar);
 }
 
-export function parseLastfmCsvRows(csvText: string): ParsedPlay[] {
-  return lastfmRowsFromParsedRows(parseCsvRows(csvText));
+export function parseLastfmCsvRows(csvText: string, options: ParseTimeOptions = {}): ParsedPlay[] {
+  return lastfmRowsFromParsedRows(parseCsvRows(csvText), analysisCalendarFor(options.analysisTimeZone));
 }
 
-function lastfmRowsFromParsedRows(rows: string[][]): ParsedPlay[] {
+function lastfmRowsFromParsedRows(rows: string[][], calendar: AnalysisCalendar): ParsedPlay[] {
   const plays: ParsedPlay[] = [];
 
   rows.forEach((row, index) => {
@@ -242,7 +494,7 @@ function lastfmRowsFromParsedRows(rows: string[][]): ParsedPlay[] {
 
     const [artist, album, track] = clean;
     const tsStr = clean.slice(3).join(',').trim();
-    const ts = parseLastfmDate(tsStr);
+    const ts = parseLastfmDate(tsStr, calendar);
     if (!artist || !track || Number.isNaN(ts.getTime())) return;
 
     plays.push({
@@ -308,11 +560,11 @@ function splitDashedArtistTrack(title: string): { artist: string; track: string 
   return artist && track ? { artist, track } : null;
 }
 
-export function parseAppleMusicCsvRows(csvText: string): ParsedPlay[] {
-  return appleMusicRowsFromParsedRows(parseCsvRows(csvText));
+export function parseAppleMusicCsvRows(csvText: string, options: ParseTimeOptions = {}): ParsedPlay[] {
+  return appleMusicRowsFromParsedRows(parseCsvRows(csvText), analysisCalendarFor(options.analysisTimeZone));
 }
 
-function appleMusicRowsFromParsedRows(rows: string[][]): ParsedPlay[] {
+function appleMusicRowsFromParsedRows(rows: string[][], calendar: AnalysisCalendar): ParsedPlay[] {
   if (!rows.length) return [];
   const header = rows[0].map(cell => cell.trim().toLowerCase());
   const col = {
@@ -345,9 +597,9 @@ function appleMusicRowsFromParsedRows(rows: string[][]): ParsedPlay[] {
     }
     if (!artist || !track) continue;
 
-    const ts = new Date(rawTimestamp);
+    const ts = parseTimestamp(rawTimestamp, calendar);
     if (Number.isNaN(ts.getTime())) continue;
-    if (!isPlausiblePlayYear(ts.getFullYear())) continue;
+    if (!hasPlausiblePlayYear(ts)) continue;
 
     const album = col.album !== -1 ? (row[col.album] ?? '').trim() : '';
     const playMs = col.playDurationMs !== -1 ? Number(row[col.playDurationMs]) || 0 : 0;
@@ -387,15 +639,23 @@ function extractJsonRowsArray(parsed: unknown): unknown[] | null {
   return null;
 }
 
-function parseStreamingJsonRows(jsonTexts: string[]): ParsedPlay[] {
+function parseStreamingJsonRows(
+  jsonTexts: string[],
+  calendar: AnalysisCalendar,
+  reportIssue?: (issue: ParseFileIssue) => void,
+): ParsedPlay[] {
   const plays: ParsedPlay[] = [];
 
-  jsonTexts.forEach(text => {
+  jsonTexts.forEach((text, index) => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
     } catch {
-      throw new ParseError('INVALID_JSON', 'One of the uploaded files is not valid JSON.');
+      if (!reportIssue) {
+        throw new ParseError('INVALID_JSON', 'One of the uploaded files is not valid JSON.');
+      }
+      reportIssue({ code: 'INVALID_JSON', input: 'spotifyJsonTexts', index });
+      return;
     }
     const rows = extractJsonRowsArray(parsed);
     if (!rows) return;
@@ -403,7 +663,7 @@ function parseStreamingJsonRows(jsonTexts: string[]): ParsedPlay[] {
     rows.forEach(item => {
       if (!item || typeof item !== 'object') return;
 
-      const spotifyPlay = spotifyPlayFromItem(item);
+      const spotifyPlay = spotifyPlayFromItem(item, calendar);
       if (spotifyPlay) {
         plays.push(spotifyPlay);
         return;
@@ -415,7 +675,7 @@ function parseStreamingJsonRows(jsonTexts: string[]): ParsedPlay[] {
         return;
       }
 
-      const youtubePlay = youtubePlayFromItem(item);
+      const youtubePlay = youtubePlayFromItem(item, calendar);
       if (youtubePlay) plays.push(youtubePlay);
     });
   });
@@ -423,8 +683,9 @@ function parseStreamingJsonRows(jsonTexts: string[]): ParsedPlay[] {
   return plays;
 }
 
-function parseYoutubeHtmlRows(htmlTexts: string[]): ParsedPlay[] {
+function parseYoutubeHtmlRows(htmlTexts: string[], calendar: AnalysisCalendar): ParsedPlay[] {
   const plays: ParsedPlay[] = [];
+  const isDateLine = (line?: string) => looksLikeYoutubeDate(line, calendar);
 
   htmlTexts.forEach(text => {
     const lines = htmlToLines(text);
@@ -432,12 +693,12 @@ function parseYoutubeHtmlRows(htmlTexts: string[]): ParsedPlay[] {
     lines.forEach((line, index) => {
       if (!looksLikeYoutubeHistoryTitle(line)) return;
 
-      const channelLine = lines[index + 1] && !looksLikeYoutubeDate(lines[index + 1])
+      const channelLine = lines[index + 1] && !isDateLine(lines[index + 1])
         ? lines[index + 1]
         : 'YouTube';
       const dateLine = [lines[index + 1], lines[index + 2], lines[index + 3]]
-        .find(looksLikeYoutubeDate);
-      const play = youtubePlayFromParts(line, channelLine, dateLine, 'YouTube Takeout HTML');
+        .find(isDateLine);
+      const play = youtubePlayFromParts(line, channelLine, dateLine, 'YouTube Takeout HTML', calendar);
 
       if (play) plays.push(play);
     });
@@ -446,15 +707,15 @@ function parseYoutubeHtmlRows(htmlTexts: string[]): ParsedPlay[] {
   return plays;
 }
 
-function spotifyPlayFromItem(item: any): ParsedPlay | undefined {
+function spotifyPlayFromItem(item: any, calendar: AnalysisCalendar): ParsedPlay | undefined {
   const tsStr = item.ts || item.endTime;
   const artist = item.master_metadata_album_artist_name || item.artistName;
   const track = item.master_metadata_track_name || item.trackName;
   const album = item.master_metadata_album_album_name || item.albumName || '';
-  const ts = new Date(tsStr);
+  const ts = parseTimestamp(tsStr, calendar);
 
   if (!artist || !track || !tsStr || Number.isNaN(ts.getTime())) return undefined;
-  if (!isPlausiblePlayYear(ts.getFullYear())) return undefined;
+  if (!hasPlausiblePlayYear(ts)) return undefined;
 
   return {
     artist: String(artist).trim(),
@@ -465,8 +726,12 @@ function spotifyPlayFromItem(item: any): ParsedPlay | undefined {
     source: 'spotify',
     ms_played: Number(item.ms_played ?? item.msPlayed ?? 0) || 0,
     skipped: Boolean(item.skipped),
-    conn_country: item.conn_country ? countryCodeToName(item.conn_country) : 'Unknown',
-    platform: item.platform || 'Unknown',
+    // Exports are untrusted: a non-string here would otherwise throw deep in
+    // the aggregation and take the whole import down with it.
+    conn_country: typeof item.conn_country === 'string' && item.conn_country
+      ? countryCodeToName(item.conn_country)
+      : 'Unknown',
+    platform: typeof item.platform === 'string' && item.platform ? item.platform : 'Unknown',
     reason_start: item.reason_start,
     reason_end: item.reason_end,
     offline: Boolean(item.offline),
@@ -506,7 +771,7 @@ function listenBrainzPlayFromItem(item: any): ParsedPlay | undefined {
   };
 }
 
-function youtubePlayFromItem(item: any): ParsedPlay | undefined {
+function youtubePlayFromItem(item: any, calendar: AnalysisCalendar): ParsedPlay | undefined {
   const title = typeof item.title === 'string' ? item.title : '';
   const tsStr = item.time || item.timestamp;
   const header = typeof item.header === 'string' ? item.header : '';
@@ -517,11 +782,17 @@ function youtubePlayFromItem(item: any): ParsedPlay | undefined {
   if (!looksLikeYoutube) return undefined;
 
   const channelName = youtubeSubtitleName(item) ?? 'YouTube';
-  return youtubePlayFromParts(title, channelName, tsStr, header || 'YouTube');
+  return youtubePlayFromParts(title, channelName, tsStr, header || 'YouTube', calendar);
 }
 
-function youtubePlayFromParts(title: string, channelName: string, tsStr?: string, platform = 'YouTube'): ParsedPlay | undefined {
-  const ts = parseYoutubeTakeoutDate(tsStr);
+function youtubePlayFromParts(
+  title: string,
+  channelName: string,
+  tsStr: string | undefined,
+  platform: string,
+  calendar: AnalysisCalendar,
+): ParsedPlay | undefined {
+  const ts = parseYoutubeTakeoutDate(tsStr, calendar);
   if (!title || !tsStr || Number.isNaN(ts.getTime())) return undefined;
 
   const cleanTitle = cleanYoutubeTitle(title);
@@ -575,7 +846,7 @@ function youtubeMusicAttribution(title: string, channelName: string): { artist: 
     const track = cleanTrackDescriptor(dashParts.slice(1).join(' - '));
     if (!artist || !track || /^youtube( music)?$/i.test(artist)) return undefined;
 
-    const isKnownArtist = Boolean(KNOWN_ARTIST_META[artist.normalize('NFC').trim().toLowerCase()]);
+    const isKnownArtist = KNOWN_ARTIST_META.has(artistMetadataKey(artist));
     const isVevoChannel = /vevo$/i.test(channel.replace(/\s+/g, ''));
     const hasMusicMarker = YT_MUSIC_TITLE_MARKERS.test(title);
     if (isKnownArtist || isVevoChannel || hasMusicMarker) return { artist, track };
@@ -628,16 +899,16 @@ function looksLikeYoutubeHistoryTitle(line: string) {
 // Takeout localizes month abbreviations to the ACCOUNT language - a Spanish
 // account's watch history says "3 jul 2026, 5:00:15 p.m. IDT", which
 // `new Date()` cannot parse (this once silently dropped 42,000 real rows).
-const YT_MONTH_ABBREV: Record<string, number> = {
+const YT_MONTH_ABBREV = new Map<string, number>(Object.entries({
   // English
   jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7,
   sep: 8, sept: 8, oct: 9, nov: 10, dec: 11,
   // Spanish
   ene: 0, abr: 3, ago: 7, dic: 11,
-};
+}));
 
-function parseYoutubeTakeoutDate(input?: string) {
-  if (!input) return new Date(Number.NaN);
+function parseYoutubeTakeoutDate(input: unknown, calendar: AnalysisCalendar) {
+  if (!input || typeof input !== 'string') return new Date(Number.NaN);
   const normalized = decodeHtmlEntities(input)
     .replace(/[\u00a0\u202f]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -648,14 +919,15 @@ function parseYoutubeTakeoutDate(input?: string) {
   }
 
   // Localized "D MMM YYYY, H:MM:SS a.m./p.m. TZ" (Spanish-style) branch first.
-  // Parsed as wall-clock local time: the timezone abbreviation is where the
-  // user actually was, which is exactly what the hour/day heatmaps want.
+  // Parsed as wall-clock time in the analysis zone: the abbreviation is where
+  // the user actually was, which is exactly what the hour/day heatmaps want,
+  // and it cannot be resolved to an offset reliably ("IST" names three zones).
   const localized = normalized.match(
     /^(\d{1,2})\s+([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc]{3,5})\.?\s+(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i,
   );
   if (localized) {
     const [, day, monthName, year, hourRaw, minute, second, ampm] = localized;
-    const month = YT_MONTH_ABBREV[monthName.toLowerCase().replace(/\./g, '')];
+    const month = YT_MONTH_ABBREV.get(monthName.toLowerCase().replace(/\./g, ''));
     if (month !== undefined) {
       if (!isPlausiblePlayYear(Number(year))) return new Date(Number.NaN);
       let hour = Number(hourRaw);
@@ -664,20 +936,19 @@ function parseYoutubeTakeoutDate(input?: string) {
         if (isPm && hour < 12) hour += 12;
         if (!isPm && hour === 12) hour = 0;
       }
-      return new Date(Number(year), month, Number(day), hour, Number(minute), Number(second ?? 0));
+      return calendar.instantOf(Number(year), month, Number(day), hour, Number(minute), Number(second ?? 0));
     }
   }
 
-  const direct = new Date(normalized);
-  const yr = direct.getFullYear();
-  if (!Number.isNaN(yr) && !isPlausiblePlayYear(yr)) {
+  const direct = parseTimestamp(normalized, calendar);
+  if (!Number.isNaN(direct.getTime()) && !hasPlausiblePlayYear(direct)) {
     return new Date(Number.NaN);
   }
   return direct;
 }
 
-function looksLikeYoutubeDate(line?: string) {
-  return !Number.isNaN(parseYoutubeTakeoutDate(line).getTime());
+function looksLikeYoutubeDate(line: string | undefined, calendar: AnalysisCalendar) {
+  return !Number.isNaN(parseYoutubeTakeoutDate(line, calendar).getTime());
 }
 
 function cleanYoutubeTitle(title: string) {
@@ -702,27 +973,29 @@ export function aggregateData(
   // while every counted metric comes from the deduped `items`.
   rawItems: ParsedPlay[] = items,
   crossSourceDuplicates = 0,
+  options: ParseTimeOptions = {},
 ): MusicDnaData {
+  const calendar = analysisCalendarFor(options.analysisTimeZone);
   const sortedItems = [...items].sort((a, b) => a.ts.getTime() - b.ts.getTime());
   if (sortedItems.length === 0) {
     throw new ParseError('NO_VALID_ROWS', 'No valid rows were found in the uploaded files.');
   }
 
-  const artistCounts: Record<string, number> = {};
+  const artistCounts: Counter = new Map();
   // Items are sorted ascending, so the first date seen per artist is earliest.
   const artistFirstDates = new Map<string, string>();
-  const trackCounts: Record<string, number> = {};
-  const albumCounts: Record<string, number> = {};
-  const genreCounts: Record<string, number> = {};
+  const trackCounts: Counter = new Map();
+  const albumCounts: Counter = new Map();
+  const genreCounts: Counter = new Map();
   const yearBuckets = new Map<number, ParsedPlay[]>();
   const monthlyCounts = new Map<string, number>();
   const dateCounts = new Map<string, number>();
   // Separate from `countryCounts`: this tracks the artists' home countries
   // across the entire counted history, while `countryCounts` is listener-side
   // Spotify connection telemetry.
-  const artistOriginCountryCounts: Record<string, number> = {};
-  const countryCounts: Record<string, number> = {};
-  const platformCounts: Record<string, number> = {};
+  const artistOriginCountryCounts: Counter = new Map();
+  const countryCounts: Counter = new Map();
+  const platformCounts: Counter = new Map();
   const heatmap: number[][] = Array.from({ length: 24 }, () => Array(7).fill(0));
 
   let totalMs = 0;
@@ -731,41 +1004,31 @@ export function aggregateData(
     const artist = item.artist.trim();
     const track = item.track.trim();
     const album = item.album.trim();
-    const year = item.ts.getFullYear();
-    const month = item.ts.getMonth();
-    const dateKey = getLocalDateKey(item.ts);
+    const { year, month, hour, weekday, dateKey } = calendar.fieldsOf(item.ts);
     const trackKey = makeTrackKey(artist, track);
     const artistMeta = metaForArtist(artist);
     const msPlayed = item.ms_played && item.ms_played > 0 ? item.ms_played : FALLBACK_TRACK_MS;
 
     totalMs += msPlayed;
-    artistCounts[artist] = (artistCounts[artist] || 0) + 1;
+    increment(artistCounts, artist);
     if (!artistFirstDates.has(artist)) artistFirstDates.set(artist, dateKey);
-    trackCounts[trackKey] = (trackCounts[trackKey] || 0) + 1;
-    genreCounts[normalizeGenre(artistMeta.genre)] = (genreCounts[normalizeGenre(artistMeta.genre)] || 0) + 1;
+    increment(trackCounts, trackKey);
+    increment(genreCounts, normalizeGenre(artistMeta.genre));
     if (artistMeta.country && artistMeta.country !== 'Unknown') {
-      artistOriginCountryCounts[artistMeta.country] = (artistOriginCountryCounts[artistMeta.country] || 0) + 1;
+      increment(artistOriginCountryCounts, artistMeta.country);
     }
 
-    if (album) {
-      const albumKey = makeAlbumKey(artist, album);
-      albumCounts[albumKey] = (albumCounts[albumKey] || 0) + 1;
-    }
+    if (album) increment(albumCounts, makeAlbumKey(artist, album));
 
     if (!yearBuckets.has(year)) yearBuckets.set(year, []);
     yearBuckets.get(year)?.push(item);
     monthlyCounts.set(`${year}-${month}`, (monthlyCounts.get(`${year}-${month}`) || 0) + 1);
     dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
 
-    const hour = item.ts.getHours();
-    const weekday = mondayFirstWeekday(item.ts);
     heatmap[hour][weekday]++;
 
-    if (item.conn_country) countryCounts[item.conn_country] = (countryCounts[item.conn_country] || 0) + 1;
-    if (item.platform) {
-      const safePlatform = platformFamily(item.platform);
-      platformCounts[safePlatform] = (platformCounts[safePlatform] || 0) + 1;
-    }
+    if (item.conn_country) increment(countryCounts, item.conn_country);
+    if (item.platform) increment(platformCounts, platformFamily(item.platform));
   });
 
   const totalPlays = sortedItems.length;
@@ -794,7 +1057,7 @@ export function aggregateData(
   });
   const artistGenreCatalog: ArtistGenreCatalogEntry[] = entriesByCount(
     artistCounts,
-    Object.keys(artistCounts).length,
+    artistCounts.size,
   ).map(([name, plays]) => {
     const meta = metaForArtist(name);
     const source = meta.provenance;
@@ -815,7 +1078,7 @@ export function aggregateData(
     .filter(c => c.country && c.country !== 'Unknown');
   const artistOriginCountries = entriesByCount(
     artistOriginCountryCounts,
-    Object.keys(artistOriginCountryCounts).length,
+    artistOriginCountryCounts.size,
   ).map(([country, plays]) => ({ country, plays }));
   const platformBreakdown: PlatformPlay[] = entriesByCount(platformCounts, 30).map(([platform, plays]) => ({ platform, plays }));
   const monthlyActivity = Array.from(monthlyCounts.entries())
@@ -825,7 +1088,7 @@ export function aggregateData(
     })
     .sort((a, b) => a.year - b.year || a.month - b.month);
 
-  const yearlyEras = buildYearlyEras(yearBuckets);
+  const yearlyEras = buildYearlyEras(yearBuckets, calendar);
   const generatedAt = new Date().toISOString();
   const observedDateKeys = [...dateCounts.keys()].sort((left, right) => left.localeCompare(right));
 
@@ -842,9 +1105,9 @@ export function aggregateData(
     },
     core_metrics: {
       total_plays: totalPlays,
-      unique_artists: Object.keys(artistCounts).length,
-      unique_tracks: Object.keys(trackCounts).length,
-      unique_albums: Object.keys(albumCounts).length,
+      unique_artists: artistCounts.size,
+      unique_tracks: trackCounts.size,
+      unique_albums: albumCounts.size,
       listening_minutes: round1(totalMinutes),
       listening_hours: round1(totalMinutes / 60),
       listening_days: round1(totalMinutes / 60 / 24),
@@ -865,13 +1128,13 @@ export function aggregateData(
     // genreAssignments.ts already rebuilds this untruncated at runtime with the
     // same tiebreak, so emitting the full list makes the artefact match what the
     // app computes. Every consumer slices to its own top-N anyway.
-    top_genres: Object.entries(genreCounts)
+    top_genres: [...genreCounts]
       .map(([name, plays]) => ({ name, plays }))
       .sort((left, right) => right.plays - left.plays || left.name.localeCompare(right.name, 'en')),
     artist_genre_catalog: artistGenreCatalog,
     yearly_eras: yearlyEras,
     sessions: sessions.slice(0, 50),
-    obsessions: buildObsessions(sortedItems),
+    obsessions: buildObsessions(sortedItems, calendar),
     artist_first_listens: entriesByCount(artistCounts, FIRST_LISTEN_LIMIT).map(([name, plays]) => ({
       name,
       first_date: artistFirstDates.get(name) ?? '',
@@ -940,29 +1203,31 @@ function buildSourceSummary(items: ParsedPlay[]): SourceSummary {
   };
 }
 
-function buildYearlyEras(yearBuckets: Map<number, ParsedPlay[]>): YearlyEra[] {
+function buildYearlyEras(yearBuckets: Map<number, ParsedPlay[]>, calendar: AnalysisCalendar): YearlyEra[] {
   return Array.from(yearBuckets.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([year, plays]) => {
-      const artistCounts: Record<string, number> = {};
-      const trackCounts: Record<string, number> = {};
-      const dayparts: Record<string, number> = {
-        'Madrugada 00-05': 0,
-        'Mañana 06-11': 0,
-        'Tarde 12-17': 0,
-        'Noche 18-23': 0,
-      };
+      const artistCounts: Counter = new Map();
+      const trackCounts: Counter = new Map();
+      // Seeded in clock order so a tie between dayparts keeps resolving to the
+      // earlier one, as it did when this was an object literal.
+      const dayparts: Counter = new Map([
+        ['Madrugada 00-05', 0],
+        ['Mañana 06-11', 0],
+        ['Tarde 12-17', 0],
+        ['Noche 18-23', 0],
+      ]);
 
       plays.forEach(play => {
-        artistCounts[play.artist] = (artistCounts[play.artist] || 0) + 1;
-        trackCounts[play.track] = (trackCounts[play.track] || 0) + 1;
-        dayparts[daypartForHour(play.ts.getHours())]++;
+        increment(artistCounts, play.artist);
+        increment(trackCounts, play.track);
+        increment(dayparts, daypartForHour(calendar.fieldsOf(play.ts).hour));
       });
 
       const topArtist = entriesByCount(artistCounts, 1)[0]?.[0] ?? 'Unknown';
       const topTrack = entriesByCount(trackCounts, 1)[0]?.[0] ?? 'Unknown';
-      const uniqueArtists = Object.keys(artistCounts).length;
-      const uniqueTracks = Object.keys(trackCounts).length;
+      const uniqueArtists = artistCounts.size;
+      const uniqueTracks = trackCounts.size;
       const diversityIndex = plays.length ? round1((uniqueTracks / plays.length) * 100) : 0;
       const dominantDaypart = entriesByCount(dayparts, 1)[0]?.[0] ?? 'Tarde 12-17';
 
@@ -1022,16 +1287,20 @@ function summarizeSession(id: number, session: ParsedPlay[]): Session {
   };
 }
 
-function buildObsessions(items: ParsedPlay[]) {
-  const groups: Record<string, { artist: string; track: string; date: string; count: number }> = {};
+function buildObsessions(items: ParsedPlay[], calendar: AnalysisCalendar) {
+  const groups = new Map<string, { artist: string; track: string; date: string; count: number }>();
   items.forEach(item => {
-    const date = getLocalDateKey(item.ts);
+    const date = calendar.fieldsOf(item.ts).dateKey;
     const key = `${makeTrackKey(item.artist, item.track)}__${date}`;
-    groups[key] ??= { artist: item.artist, track: item.track, date, count: 0 };
-    groups[key].count++;
+    let group = groups.get(key);
+    if (!group) {
+      group = { artist: item.artist, track: item.track, date, count: 0 };
+      groups.set(key, group);
+    }
+    group.count++;
   });
 
-  return Object.values(groups)
+  return [...groups.values()]
     .filter(group => group.count >= OBSESSION_MIN_PLAYS_PER_DAY)
     .sort((a, b) => b.count - a.count)
     .slice(0, 50);
@@ -1044,15 +1313,15 @@ function buildRecords(dateCounts: Map<string, number>, sessions: Session[]): Rec
   let bestEnd: string | undefined;
   let currentStreak = 0;
   let currentStart: string | undefined;
-  let previousDate: Date | undefined;
+  let previousDay: number | undefined;
 
   dates.forEach(dateKey => {
-    const date = new Date(`${dateKey}T00:00:00`);
-    const consecutive = previousDate
-      ? Math.round((date.getTime() - previousDate.getTime()) / 86400000) === 1
-      : false;
+    // Calendar days are counted in UTC so that a streak never depends on the
+    // daylight-saving rules of the machine doing the arithmetic.
+    const day = Date.parse(`${dateKey}T00:00:00Z`) / DAY_MS;
+    const consecutive = previousDay !== undefined && day - previousDay === 1;
 
-    if (!previousDate || !consecutive) {
+    if (previousDay === undefined || !consecutive) {
       currentStreak = 1;
       currentStart = dateKey;
     } else {
@@ -1064,7 +1333,7 @@ function buildRecords(dateCounts: Map<string, number>, sessions: Session[]): Rec
       bestStart = currentStart;
       bestEnd = dateKey;
     }
-    previousDate = date;
+    previousDay = day;
   });
 
   const maxDay = Array.from(dateCounts.entries()).sort((a, b) => b[1] - a[1])[0];
@@ -1128,7 +1397,14 @@ function parseCsvRows(text: string): string[][] {
   return rows;
 }
 
-function parseLastfmDate(input: string) {
+const LASTFM_MONTHS = new Map<string, number>(Object.entries({
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+  may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8,
+  sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10,
+  dec: 11, december: 11,
+}));
+
+function parseLastfmDate(input: string, calendar: AnalysisCalendar) {
   const trimmed = input.trim();
   if (/^\d+$/.test(trimmed)) return new Date(Number.NaN);
 
@@ -1143,22 +1419,16 @@ function parseLastfmDate(input: string) {
     const yr = Number(year);
     if (!isPlausiblePlayYear(yr)) return new Date(Number.NaN);
 
-    const months: Record<string, number> = {
-      jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
-      may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8,
-      sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10,
-      dec: 11, december: 11,
-    };
-
-    const month = months[monthName.toLowerCase()];
+    const month = LASTFM_MONTHS.get(monthName.toLowerCase());
     if (month === undefined) return new Date(Number.NaN);
     return new Date(Date.UTC(yr, month, Number(day), Number(hour), Number(minute)));
   }
 
-  // Anything else (ISO strings etc.) carries its own timezone information.
-  const direct = new Date(trimmed);
+  // Anything else (ISO strings etc.) usually carries its own zone; one that
+  // does not is read as wall-clock time in the analysis zone.
+  const direct = parseTimestamp(trimmed, calendar);
   if (!Number.isNaN(direct.getTime())) {
-    if (isPlausiblePlayYear(direct.getFullYear())) return direct;
+    if (hasPlausiblePlayYear(direct)) return direct;
     return new Date(Number.NaN);
   }
 
@@ -1188,15 +1458,34 @@ function looksLikeHeader(row: string[]) {
     && LASTFM_HEADER_FIELDS.timestamp.has(timestamp);
 }
 
-function countBy(values: string[]) {
-  return values.reduce<Record<string, number>>((acc, value) => {
-    acc[value] = (acc[value] || 0) + 1;
-    return acc;
-  }, {});
+function countBy(values: string[]): Counter {
+  const counter: Counter = new Map();
+  values.forEach(value => increment(counter, value));
+  return counter;
 }
 
-function entriesByCount<T extends Record<string, number>>(record: T, limit: number) {
-  return Object.entries(record).sort((a, b) => b[1] - a[1]).slice(0, limit);
+/** The value of a name that is nothing but a whole number ("311"), else null. */
+function wholeNumberName(name: string): number | null {
+  return /^(?:0|[1-9]\d{0,9})$/.test(name) && Number(name) < 4_294_967_295 ? Number(name) : null;
+}
+
+/**
+ * Highest counts first; equal counts keep the order in which they were first
+ * seen. Acts whose whole name is a number ("3", "1414") lead their tie in
+ * ascending order. Plain objects used to impose that silently, every published
+ * list already follows it, and a recount must not move anybody's position.
+ */
+function entriesByCount(counter: Counter, limit: number): Array<[string, number]> {
+  return [...counter]
+    .sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      const left = wholeNumberName(a[0]);
+      const right = wholeNumberName(b[0]);
+      if (left === right) return 0;
+      if (left === null) return 1;
+      return right === null ? -1 : left - right;
+    })
+    .slice(0, limit);
 }
 
 function makeTrackKey(artist: string, track: string) {
@@ -1223,18 +1512,6 @@ function makeAlbumKey(artist: string, album: string) {
 function splitAlbumKey(key: string) {
   const [artist, title] = key.split('|||');
   return { artist: artist ?? 'Unknown', title: title ?? 'Unknown' };
-}
-
-function mondayFirstWeekday(date: Date) {
-  const day = date.getDay();
-  return day === 0 ? 6 : day - 1;
-}
-
-function getLocalDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 function daypartForHour(hour: number) {

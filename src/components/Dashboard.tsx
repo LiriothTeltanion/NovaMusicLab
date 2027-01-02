@@ -14,6 +14,7 @@ import { localizeEraLabel } from '../utils/localeText';
 import { localizeGenreName } from '../utils/localizedDatasetText';
 import { axisProps, barCursor, ChartCanvas, ChartFrame, ChartGradients, GlassTooltip, gridStroke, CHART_ANIMATION } from './chartKit';
 import { localeFor, pickLanguage } from '../utils/i18n';
+import { archiveTimeZone, formatArchiveMoment } from '../utils/archiveMoment';
 import { playMuseumSound } from '../audio/sonicFeedback';
 import { buildArtistStory } from './listener/artistStory';
 import DashboardOpening from './listener/DashboardOpening';
@@ -247,7 +248,7 @@ export default function Dashboard({ data }: DashboardProps) {
     {
       label: t.dashboard.recordBestSession,
       val: records.best_session_tracks,
-      unit: t.dashboard.recordBestSessionUnit(records.best_session_start ? new Date(records.best_session_start).toLocaleDateString(locale, { month: 'short', year: 'numeric' }) : t.dashboard.recordUnknownDate),
+      unit: t.dashboard.recordBestSessionUnit((records.best_session_start && formatArchiveMoment(records.best_session_start, locale, { month: 'short', year: 'numeric' }, archiveTimeZone(data))) || t.dashboard.recordUnknownDate),
       session: sessionStarting(records.best_session_start),
     },
   ];

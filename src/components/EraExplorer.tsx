@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BarChart2,
@@ -25,6 +25,123 @@ import {
   type EraMotif,
   type EraVisualIdentity,
 } from '../utils/eraVisualIdentity';
+import './EraExplorer.css';
+
+// Original, decorative collection marks. The year itself remains the tab label;
+ // these illustrations neither encode nor replace the listening-volume bar.
+const ERA_COLLECTION_MARKS: Readonly<Record<number, string>> = {
+  2015: 'M3 13L9 7l7 2 3 7-5 4-4-3-3 4-4-3 2-3z M16 9l8-7 2 2-8 8 M7 13l5 5 M10 11l5 5',
+  2016: 'M3 16v-4a9 9 0 0118 0v4 M3 14H1v7h6v-7z M21 14h2v7h-6v-7z M9 6l3-4 3 4',
+  2017: 'M18 4A10 10 0 1 0 20 20 9 9 0 0 1 18 4z M3 4v4 M1 6h4 M20 7v6 M17 10h6',
+  2018: 'M3 19h18V9H3z M7 9l2-5h6l2 5 M12 11a3 3 0 100 6 3 3 0 000-6z M4 16h2 M19 12h1',
+  2019: 'M12 21L3 12A5 5 0 0 1 12 6 5 5 0 0 1 21 12z M2 12h5l2-4 3 8 3-4h7',
+  2020: 'M5 8h14v12H5z M3 8h18l-3-5H6z M7 12h2 M15 12h2 M7 16h10 M10 20v2h4v-2',
+  2021: 'M13 1L3 14h8l-1 9L21 9h-8z M3 4h4 M5 2v4 M18 19h4 M20 17v4',
+  2022: 'M1 16q3-9 7 0t7 0 8 0 M1 20q3-9 7 0t7 0 8 0 M5 8l3-5 4 5 4-5 3 5',
+  2023: 'M2 6h20v13H2z M6 9a3 3 0 100 6 3 3 0 000-6z M17 9a3 3 0 100 6 3 3 0 000-6z M8 19l2-4h4l2 4',
+  2024: 'M12 2a10 10 0 100 20 10 10 0 000-20z M12 8a4 4 0 100 8 4 4 0 000-8z M5 11a7 7 0 016-6 M13 19a7 7 0 006-6',
+  2025: 'M3 2h18v20H3z M7 2v20 M10 7h7 M10 11h7 M10 15h4 M17 14l4 3-4 3',
+  2026: 'M8 16L3 21l5-2 2 2 3-5 M8 16Q8 4 22 2q-1 14-13 15 M15 8a2 2 0 104 0 2 2 0 00-4 0z M6 4v4 M4 6h4',
+};
+
+/** Small illustrated objects, not photographs or actual artist merchandise. */
+function EraCollectibleObject({ year, enamel, metal, dark }: { year: number; enamel: string; metal: string; dark: string }) {
+  const fasteners = <g fill="#c4d7e0">{[5, 23].flatMap(x => [6, 22].map(y => <circle key={x + ':' + y} cx={x} cy={y} r=".55" />))}</g>;
+  switch (year) {
+    case 2015: // Retro analogue synthesizer
+      return <g><path d="M2 10 5 5h21l-2 19H2z" fill="#080f20" stroke="#7795b3" strokeWidth=".5"/>
+        <path d="M3 10 5 5h21l-1 10H3z" fill={enamel}/><rect x="5" y="7" width="7" height="4" rx=".6" fill="#052234"/>
+        <path d="M6 9h1l1-1 1 2 1-2 1 1" stroke="#73faff" fill="none" strokeWidth=".4"/>
+        {[15,19,23].map(x=><circle key={x} cx={x} cy="9" r="1.2" fill={metal} stroke="#29394e" strokeWidth=".4"/>)}
+        {Array.from({length:8},(_,i)=><rect key={i} x={3+i*2.65} y="15" width="2.4" height="7" rx=".3" fill="#f2ead9"/>)}
+        {[4.8,7.5,12.7,15.4,18.1].map(x=><rect key={x} x={x} y="15" width="1.3" height="4.5" fill="#252a3b"/>)}</g>;
+    case 2016: // Lacquered electric guitar
+      return <g transform="rotate(38 14 14)"><path d="M11 11Q5 7 5 16v5q0 5 9 5t9-5v-5q0-9-6-5l-2 3h-2z" fill={enamel} stroke="#ffe4c8" strokeWidth=".5"/>
+        <rect x="12.2" y="3" width="3.6" height="16" rx=".5" fill={dark}/><path d="M12 3 11 0h6l-1 4z" fill={metal}/>
+        {[8,17].map(y=><rect key={y} x="10" y={y} width="8" height="1.7" rx=".2" fill={metal}/>)}
+        {[5,7,9,11,13,15].map(y=><path key={y} d={'M12.2 '+y+'h3.6'} stroke="#b4c4c8" strokeWidth=".3"/>)}
+        <path d="M13 2v19m1-19v19m1-19v19" stroke="#f5e8cf" strokeWidth=".26"/><circle cx="19" cy="20" r="1" fill={metal}/></g>;
+    case 2017: // Cinema reel and projector
+      return <g><rect x="4" y="12" width="17" height="10" rx="2" fill={metal} stroke="#25324e" strokeWidth=".8"/>
+        <path d="M20 15l6-2v7l-6-2z" fill={enamel}/><circle cx="25" cy="16.5" r="1.3" fill="#a4ebff"/>
+        {[{x:9,y:8,r:5.4},{x:20,y:8,r:4.5}].map(({x,y,r})=><g key={x}><circle cx={x} cy={y} r={r} fill={metal} stroke="#061328" strokeWidth=".5"/>
+        {[0,120,240].map(d=><circle key={d} cx={x} cy={y-r*.55} r={r*.22} transform={'rotate('+d+' '+x+' '+y+')'} fill="#20253c"/>)}<circle cx={x} cy={y} r="1" fill={enamel}/></g>)}
+        <path d="M10 22l-3 4m8-4 4 4" stroke="#b5c6d9" strokeWidth="1.7"/></g>;
+    case 2018: // Compact guitar amplifier
+      return <g><rect x="2" y="6" width="24" height="19" rx="2.5" fill={dark} stroke="#9395ad" strokeWidth=".65"/><path d="M9 5V3h10v2" stroke="#b7c9dc" strokeWidth="1.6" fill="none"/>
+        <rect x="4" y="8" width="20" height="4" rx=".5" fill={metal}/>{[7,11,15,19,22].map(x=><circle key={x} cx={x} cy="10" r=".9" fill="#2a3040"/>)}
+        <rect x="4" y="13" width="20" height="10" rx="1" fill={enamel}/>{Array.from({length:6},(_,i)=><path key={i} d={'M4 '+(13+i*1.8)+'h20'} opacity=".35" stroke="#1a2739" strokeWidth=".7"/>)}
+        <path d="M7 16h14M7 19h14" stroke="#d0e2e7" opacity=".2" strokeWidth=".5"/></g>;
+    case 2019: // Studio headphones with soft ear cushions
+      return <g><path d="M4 18V12a10 10 0 0120 0v6" fill="none" stroke="#0b1124" strokeWidth="5"/>
+        <path d="M4 17V12a10 10 0 0120 0v5" fill="none" stroke={metal} strokeWidth="3"/>
+        <path d="M7 10a7 7 0 0114 0" fill="none" stroke={enamel} strokeWidth="2"/>
+        {[2.5,19.5].map(x=><g key={x}><rect x={x} y="13" width="6" height="12" rx="3" fill={enamel}/><rect x={x+1} y="14" width="4" height="10" rx="2" fill={dark}/><path d={'M'+(x+2)+' 16v6'} stroke="#d0def0" opacity=".5" strokeWidth=".6"/></g>)}</g>;
+    case 2020: // Physical cassette
+      return <g transform="rotate(-9 14 14)"><rect x="1.5" y="5" width="25" height="19" rx="2.5" fill={enamel} stroke="#e1e4f1" strokeWidth=".45"/>{fasteners}
+        <rect x="4" y="7" width="20" height="3" rx=".5" fill="#e7d9bd"/><rect x="5" y="11" width="18" height="7" rx="1.3" fill="#141928"/>
+        {[9,19].map(x=><g key={x}><circle cx={x} cy="14.5" r="2.8" fill={metal}/><circle cx={x} cy="14.5" r="1.25" fill="#251d21"/></g>)}
+        <path d="M8 19h12l3 4H5z" fill={dark} stroke="#8a9bb7" strokeWidth=".4"/><path d="M10 21h8" stroke="#f6dcc2" strokeWidth=".7"/></g>;
+    case 2021: // Stompbox with a flashing power diode
+      return <g><path d="M4 2h18l3 4-2 21H3L1 7z" fill={dark} stroke="#718aa8" strokeWidth=".5"/><rect x="3" y="2" width="20" height="23" rx="2.4" fill={enamel}/>{fasteners}
+        {[7,13,19].map(x=><g key={x}><circle cx={x} cy="7" r="2.3" fill="#11192a"/><path d={'M'+x+' 5v2'} stroke="#cbd9eb" strokeWidth=".8"/></g>)}
+        <path d="M14 10l-4 7h4l-1 3 6-7h-5z" fill="#ffedb5"/><circle cx="13" cy="21" r="2.6" fill={metal}/><circle cx="13" cy="21" r="1.6" fill="#d8e8ed"/><circle cx="19" cy="11" r="1.1" fill="#ff8345"/></g>;
+    case 2022: // Brushed bronze cymbal and stand
+      return <g><path d="M14 14v10m0-2-5 4m5-4 6 4" stroke={metal} strokeWidth="1.5" strokeLinecap="round"/>
+        <ellipse cx="14" cy="13" rx="13" ry="5.5" fill="#9f6330"/><ellipse cx="14" cy="12" rx="13" ry="5.5" fill={metal} stroke="#fcda8e" strokeWidth=".7"/>
+        {[10,7.5,5].map(r=><ellipse key={r} cx="14" cy="12" rx={r} ry={r*.4} fill="none" stroke="#3d2d37" strokeWidth=".45" opacity=".5"/>)}
+        <ellipse cx="14" cy="10.7" rx="3.5" ry="1.8" fill="#eabf77"/><rect x="13" y="6" width="2" height="5" rx=".6" fill="#66758a"/>
+        <path d="M6 11 13 8" stroke="#fff5d0" strokeWidth=".8"/></g>;
+    case 2023: // Portable digital groovebox
+      return <g><path d="M2 5 5 2h20v23H2z" fill={dark} stroke="#7697b5" strokeWidth=".55"/><rect x="4" y="4" width="19" height="6" rx="1" fill="#132a47"/><path d="M5 8h2l1-2 2 3 2-4 2 3h8" fill="none" stroke="#6edaff" strokeWidth=".5"/>
+        {Array.from({length:12},(_,i)=><rect key={i} x={4+(i%4)*5} y={12+Math.floor(i/4)*4} width="3.8" height="3.2" rx=".6" fill={i%3===0?'#b6ebff':enamel} stroke="#202c41" strokeWidth=".35"/>)}</g>;
+    case 2024: // Record player with visible vinyl grooves
+      return <g><rect x="1.5" y="4" width="25" height="21" rx="2" fill={enamel} stroke="#d5bba9" strokeWidth=".55"/><circle cx="12" cy="14" r="9" fill="#0d1425" stroke="#7d8ca0" strokeWidth=".6"/>
+        {[3,5,6,7,8].map(r=><circle key={r} cx="12" cy="14" r={r} fill="none" stroke="#636e7b" strokeWidth=".25"/>)}
+        <circle cx="12" cy="14" r="3" fill={metal}/><circle cx="12" cy="14" r=".55" fill="#e7e4e0"/><path d="M23 7v10l-5 2" stroke={metal} fill="none" strokeWidth="1.5"/><circle cx="23" cy="7" r="1.4" fill="#d5dce3"/><rect x="21" y="21" width="3" height="1.5" rx=".5" fill="#8af3bd"/></g>;
+    case 2025: // Handwritten lyric journal and pencil
+      return <g transform="rotate(-8 14 14)"><rect x="4" y="3" width="18" height="23" rx="1.4" fill={dark}/><path d="M6 2h17v22H6z" fill={enamel} stroke="#e9dbba" strokeWidth=".4"/><rect x="8" y="4" width="13" height="17" rx=".8" fill="#f1e4ca"/>
+        <path d="M10 7h8m-8 3 9 0m-9 3h6m-6 3h8m-8 3h5" stroke="#78688a" strokeWidth=".7"/>
+        <path d="M11 9v-3l3-1v3" fill="none" stroke="#726b80" strokeWidth=".7"/><path d="M21 7 25 8 20 23 17 26l1-5z" fill={metal} stroke="#e4b97a" strokeWidth=".45"/><path d="M17 26l2-2" stroke="#111929" strokeWidth="1.1"/></g>;
+    case 2026: // Modern condenser microphone
+      return <g><path d="M6 12v5a8 8 0 0016 0v-5" fill="none" stroke={metal} strokeWidth="1.8"/><path d="M14 24v3m-6 0h12" stroke={metal} strokeWidth="1.3" strokeLinecap="round"/>
+        <rect x="8.3" y="1.8" width="11.4" height="17.8" rx="5.7" fill={metal} stroke="#c8e5ee" strokeWidth=".5"/>
+        <rect x="9.5" y="3.2" width="9" height="9.4" rx="4.5" fill={dark}/>
+        {Array.from({length:5},(_,i)=><path key={i} d={'M10 '+(4+i*1.7)+'h8M'+(11+i*1.5)+' 4v7'} stroke="#b6c9dc" strokeWidth=".3" opacity=".7"/>)}
+        <rect x="9.5" y="13" width="9" height="4.5" rx="1.5" fill={enamel}/><circle cx="14" cy="15.4" r="1" fill="#9effe7"/></g>;
+    default: return null;
+  }
+}
+
+function EraCollectionMark({ year }: { year: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const detailed = Object.hasOwn(ERA_COLLECTION_MARKS, year);
+  const url = (kind: string) => 'url(#' + id + '-' + kind + ')';
+  return (
+    <svg className="era-collection-mark" aria-hidden="true" focusable="false" viewBox="0 0 28 28">
+      <defs>
+        <linearGradient id={id+'-enamel'} x1="10%" y1="0%" x2="95%" y2="100%">
+          <stop offset="0" stopColor="#effcff" /><stop offset=".23" stopColor="var(--era-primary)" />
+          <stop offset=".7" stopColor="var(--era-secondary)" /><stop offset="1" stopColor="#121a38" />
+        </linearGradient>
+        <linearGradient id={id+'-metal'} x1="0%" y1="5%" x2="100%" y2="100%">
+          <stop offset="0" stopColor="#f5fafa"/><stop offset=".23" stopColor="#8dabc4"/>
+          <stop offset=".44" stopColor="#e9f6ff"/><stop offset=".72" stopColor="#475d78"/><stop offset="1" stopColor="#101925"/>
+        </linearGradient>
+        <linearGradient id={id+'-dark'}><stop stopColor="#465770"/><stop offset=".35" stopColor="#202d43"/><stop offset="1" stopColor="#071024"/></linearGradient>
+      </defs>
+      {detailed && <g className="era-collection-object">
+        <ellipse cx="14" cy="26" rx="10.5" ry="1.35" fill="#020611" opacity=".78" />
+        <EraCollectibleObject year={year} enamel={url('enamel')} metal={url('metal')} dark={url('dark')} />
+      </g>}
+      <g className={detailed ? 'era-collection-line-fallback' : undefined}>
+        <path className="era-collection-frame" d="M14 1 25 7v14l-11 6L3 21V7z" />
+        <path className="era-collection-facet" d="M14 1v4M3 7l4 2M25 7l-4 2M3 21l4-2M25 21l-4-2M14 27v-4" />
+        <path className="era-collection-glyph" transform="translate(3.4 3.4) scale(.88)" d={ERA_COLLECTION_MARKS[year] ?? 'M4 12h3l2-7 4 14 3-7h8'} />
+      </g>
+    </svg>
+  );
+}
 
 interface EraExplorerProps {
   data: MusicDnaData;
@@ -298,6 +415,8 @@ function EraMotifArt({ identity, reducedMotion }: { identity: EraVisualIdentity;
 export default function EraExplorer({ data, isPersonalArchive = false }: EraExplorerProps) {
   const eras = data.yearly_eras;
   const [selectedYear, setSelectedYear] = useState<number | null>(() => eras.at(-1)?.year ?? null);
+  const [hoverYear, setHoverYear] = useState<number | null>(null);
+  const [focusYear, setFocusYear] = useState<number | null>(null);
   const timelineScrollRef = useRef<HTMLDivElement | null>(null);
   const timelineTabsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const touchOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -353,6 +472,12 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
   }
 
   const fmtNum = (value: number) => Math.round(value).toLocaleString(locale);
+  const previewEra = eras.find(era => era.year === (hoverYear ?? focusYear)) ?? currentEra;
+  const previewCopy = pickLanguage(lang, {
+    es: { lead: 'Vista de la colección', plays: 'Reproducciones', artist: 'Artista principal', track: 'Canción principal' },
+    en: { lead: 'Collection preview', plays: 'Plays', artist: 'Top artist', track: 'Top track' },
+    he: { lead: 'תצוגה מקדימה של האוסף', plays: 'השמעות', artist: 'האמן המוביל', track: 'השיר המוביל' },
+  });
   const currentEraLabel = localizeEraLabel(currentEra.era_label, lang);
   const currentDaypartLabel = localizeDaypart(currentEra.dominant_daypart, lang);
   const currentEraDescription = localizeEraDescription(currentEra, lang, locale);
@@ -422,6 +547,17 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
 
   const previousEra = eras[selectedIdx - 1];
   const nextEra = eras[selectedIdx + 1];
+  const comparison = pickLanguage(lang, {
+    es: { title: 'Dos capítulos, una trayectoria', current: 'Era seleccionada', previous: 'Era anterior', plays: 'Reproducciones', artists: 'Artistas únicos', tracks: 'Canciones únicas', note: 'Totales registrados, sin ajustar por la cobertura de cada año.', first: 'Este es el primer capítulo del archivo. Selecciona otro año para comparar.' },
+    en: { title: 'Two chapters, one journey', current: 'Selected era', previous: 'Previous era', plays: 'Recorded plays', artists: 'Unique artists', tracks: 'Unique tracks', note: 'Recorded totals, not adjusted for the coverage of each year.', first: 'This is the first chapter in the archive. Select another year to compare.' },
+    he: { title: 'שני פרקים, מסע אחד', current: 'התקופה שנבחרה', previous: 'התקופה הקודמת', plays: 'השמעות מתועדות', artists: 'אמנים ייחודיים', tracks: 'שירים ייחודיים', note: 'סכומים מתועדים, ללא התאמה לכיסוי של כל שנה.', first: 'זהו הפרק הראשון בארכיון. בחר שנה אחרת כדי להשוות.' },
+  });
+  const comparisonRows = [
+    { key: 'plays', label: comparison.plays, current: currentEra.plays, previous: previousEra?.plays },
+    { key: 'artists', label: comparison.artists, current: currentEra.unique_artists, previous: previousEra?.unique_artists },
+    { key: 'tracks', label: comparison.tracks, current: currentEra.unique_tracks, previous: previousEra?.unique_tracks },
+  ];
+
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -478,7 +614,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-bgBase/80 to-transparent" />
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-5 bg-gradient-to-l from-bgBase/80 to-transparent" />
         <div ref={timelineScrollRef} className="touch-pan-x snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-[calc(50%_-_2rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4">
-          <div role="tablist" aria-label={copy.timeline} className="flex min-w-max items-end gap-1.5 pb-1 sm:gap-2">
+          <div role="tablist" aria-label={copy.timeline} className="era-collection-rail flex min-w-max items-end gap-1.5 pb-1 sm:gap-2">
             {eras.map((era, idx) => {
               const eraIdentity = visualIdentities[idx];
               const active = idx === selectedIdx;
@@ -489,27 +625,40 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
                   id={`era-tab-${era.year}`}
                   key={era.year}
                   ref={node => { timelineTabsRef.current[idx] = node; }}
-                  onClick={() => setSelectedYear(era.year)}
+                  onClick={() => { setHoverYear(null); setFocusYear(null); setSelectedYear(era.year); }}
+                  onPointerEnter={event => { if (event.pointerType !== 'touch') setHoverYear(era.year); }}
+                  onPointerLeave={() => setHoverYear(null)}
+                  onFocus={() => { setHoverYear(null); setFocusYear(era.year); }}
+                  onBlur={() => setFocusYear(null)}
+                  aria-describedby={'era-detail-' + era.year}
                   onKeyDown={event => handleTimelineKeyDown(event, idx)}
                   aria-label={copy.selectEra(era.year)}
                   aria-selected={active}
                   aria-controls={`era-poster-${era.year}`}
                   tabIndex={active ? 0 : -1}
-                  className="group relative flex min-w-[62px] snap-center touch-manipulation flex-col items-center gap-2 rounded-xl px-2 py-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-w-[68px]"
-                  style={active ? { backgroundColor: eraIdentity.palette.primarySoft } : undefined}
+                  className="era-collection-tab group relative flex min-w-[62px] snap-center touch-manipulation flex-col items-center gap-2 rounded-xl px-2 py-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-w-[68px]"
+                  style={{
+                    '--era-primary': eraIdentity.palette.primary,
+                    '--era-secondary': eraIdentity.palette.secondary,
+                    '--era-soft': eraIdentity.palette.primarySoft,
+                  } as React.CSSProperties}
                 >
-                  <div className="relative flex h-14 w-full items-end justify-center overflow-hidden rounded-lg bg-white/[0.035]">
+                  <div className="era-collection-plot relative flex h-14 w-full items-end justify-end overflow-hidden rounded-lg">
+                    <EraCollectionMark year={era.year} />
                     <span className="absolute inset-x-0 bottom-0 h-px opacity-70" style={{ backgroundColor: eraIdentity.palette.primary }} />
                     <motion.span
-                      className="block w-3 rounded-t-full"
+                      className="era-collection-volume block w-2 rounded-t-full"
                       style={{ background: `linear-gradient(to top, ${eraIdentity.palette.primary}, ${eraIdentity.palette.secondary})` }}
                       initial={{ height: 0 }}
                       animate={{ height: `${Math.max(8, eraIdentity.intensity)}%` }}
                       transition={reducedMotion ? { duration: 0 } : { duration: 0.65, delay: idx * 0.025, ease: 'easeOut' }}
                     />
                   </div>
-                  <span className="font-mono text-[10px] font-black" style={{ color: active ? eraIdentity.palette.primary : '#6b7280' }}>
+                  <span className="era-collection-year font-mono text-xs font-black">
                     {era.year}
+                  </span>
+                  <span id={'era-detail-' + era.year} className="sr-only">
+                    {localizeEraLabel(era.era_label, lang)}. {previewCopy.plays}: <bdi>{fmtNum(era.plays)}</bdi>. {previewCopy.artist}: <bdi>{era.top_artist || '—'}</bdi>. {previewCopy.track}: <bdi>{era.top_track || '—'}</bdi>.
                   </span>
                   {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full" style={{ backgroundColor: eraIdentity.palette.primary }} />}
                 </button>
@@ -517,7 +666,48 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
             })}
           </div>
         </div>
+        <div className="era-collection-detail" aria-hidden="true">
+          <div className="era-collection-intro">
+            <small>{previewCopy.lead}</small>
+            <strong><bdi>{previewEra.year}</bdi> <span aria-hidden="true">·</span> {localizeEraLabel(previewEra.era_label, lang)}</strong>
+          </div>
+          <div>
+            <small>{previewCopy.plays}</small>
+            <bdi className="era-collection-playcount">{fmtNum(previewEra.plays)}</bdi>
+          </div>
+          <div>
+            <small>{previewCopy.artist}</small>
+            <bdi>{previewEra.top_artist || '—'}</bdi>
+          </div>
+          <div>
+            <small>{previewCopy.track}</small>
+            <bdi>{previewEra.top_track || '—'}</bdi>
+          </div>
+        </div>
       </div>
+
+      <section className="era-comparison" aria-label={comparison.title} data-testid="era-comparison">
+        <div className="era-comparison-heading">
+          <BarChart2 size={22} aria-hidden="true" />
+          <div><h3>{comparison.title}</h3><p>{comparison.note}</p></div>
+        </div>
+        {previousEra ? (
+          <div className="era-comparison-grid" role="table" aria-label={comparison.title}>
+            <div className="era-comparison-row" role="row">
+              <span role="columnheader"> </span>
+              <span role="columnheader"><small>{comparison.previous}</small><bdi>{previousEra.year}</bdi></span>
+              <span role="columnheader"><small>{comparison.current}</small><bdi>{currentEra.year}</bdi></span>
+            </div>
+            {comparisonRows.map(row => (
+              <div className="era-comparison-row" role="row" key={row.key}>
+                <span role="rowheader">{row.label}</span>
+                <span role="cell"><bdi>{fmtNum(row.previous!)}</bdi></span>
+                <span role="cell"><bdi>{fmtNum(row.current)}</bdi></span>
+              </div>
+            ))}
+          </div>
+        ) : <p>{comparison.first}</p>}
+      </section>
 
       <AnimatePresence mode="wait">
         <motion.section
