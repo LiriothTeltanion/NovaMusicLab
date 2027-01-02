@@ -1,0 +1,374 @@
+/* ── Quality room, the deep dive ──────────────────────────────────────────────
+ * Ruled rows instead of cards: the term on one side, what it means on the
+ * other, and a word for every verdict. */
+
+/* ── Source profile ───────────────────────────────────────────────────────── */
+.qual-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  align-items: start;
+}
+
+@container nova-room (min-width: 56rem) {
+  .qual-profile {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.qual-sheet {
+  display: grid;
+  margin: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.qual-sheet > div {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: 0.9rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.qual-sheet dt {
+  color: var(--ev-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.qual-sheet dd {
+  margin: 0;
+}
+
+.qual-sheet__value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.qual-signals {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.qual-signals :where(th, td) {
+  padding: 0.62rem 0.5rem;
+  border-block-end: 1px solid var(--ev-rule);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.qual-signals :where(th, td):first-child { padding-inline-start: 0; }
+.qual-signals :where(th, td):last-child { padding-inline-end: 0; }
+.qual-signals tbody tr:last-child :where(th, td) { border-block-end: 0; }
+
+.qual-signals thead th {
+  color: var(--ev-ink-muted);
+  font-weight: 500;
+}
+
+.qual-signals tbody th {
+  font-weight: 600;
+}
+
+.qual-signals .qual-signals__count {
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+}
+
+.qual-signals tbody .qual-signals__count {
+  font-weight: 650;
+}
+
+/* ── Marks that never stand without their word ────────────────────────────── */
+.qual-confidence {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  color: var(--ev-ink);
+  font-weight: 600;
+}
+
+.qual-mark {
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: 2px solid var(--ev-ink);
+  border-radius: 50%;
+}
+
+.qual-mark[data-kind='exact'] { background: var(--ev-ink); }
+.qual-mark[data-kind='mixed'] { background: linear-gradient(90deg, var(--ev-ink) 50%, transparent 50%); }
+.qual-mark[data-kind='estimated'] { border-style: dotted; }
+.qual-mark[data-kind='curated'] { background: radial-gradient(circle, var(--ev-ink) 0 30%, transparent 36%); }
+
+.qual-mark[data-kind='unavailable'] {
+  block-size: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--ev-ink-muted);
+}
+
+.qual-lights {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: end;
+}
+
+.qual-lights > span {
+  inline-size: 5px;
+  block-size: 0.85rem;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+
+.qual-lights > [data-on='true'] {
+  background: var(--ev-ink);
+}
+
+/* ── People ───────────────────────────────────────────────────────────────── */
+.qual-block {
+  margin-block-start: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+}
+
+/* One clear step below the title of the section. */
+.qual-block .studio-name,
+.qual-glossary .studio-name {
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.6rem);
+}
+
+.qual-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.35rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qual-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.qual-person .qual-person__record {
+  inline-size: 3.75rem;
+}
+
+.qual-person__text {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.qual-person .qual-person__name {
+  min-block-size: 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ── Review queue ─────────────────────────────────────────────────────────── */
+.qual-queue__title {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.qual-queue__size {
+  color: var(--ev-ink-muted);
+  font-weight: 500;
+}
+
+.qual-queue {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  list-style: none;
+}
+
+.qual-queue__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem 1.75rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.qual-queue__gaps {
+  margin: 0;
+  padding: 0;
+  color: var(--ev-ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.qual-queue__gaps > li {
+  display: inline;
+}
+
+.qual-queue__gaps > li:not(:last-child)::after {
+  content: ', ';
+}
+
+.qual-queue__priority {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+@container nova-room (min-width: 48rem) {
+  .qual-queue__row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(7.5rem, 2fr);
+    align-items: center;
+  }
+
+  .qual-queue__priority {
+    display: grid;
+  }
+}
+
+/* ── Ruled rows ───────────────────────────────────────────────────────────── */
+.qual-rows,
+.qual-terms {
+  display: grid;
+  margin: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.qual-rows > div,
+.qual-terms > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem clamp(1.5rem, 1rem + 1.5vw, 3rem);
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.qual-rows dt {
+  color: var(--ev-ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.qual-rows dt small {
+  display: block;
+  margin-block-start: 0.15rem;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+
+.qual-rows dd,
+.qual-terms dd {
+  max-inline-size: 68ch;
+  margin: 0;
+  color: var(--ev-ink-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.qual-rows__verdict {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+}
+
+@container nova-room (min-width: 48rem) {
+  .qual-rows > div {
+    grid-template-columns: minmax(11rem, 3fr) minmax(0, 9fr);
+  }
+
+  .qual-rows--three > div {
+    grid-template-columns: minmax(11rem, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
+}
+
+/* ── Glossary ─────────────────────────────────────────────────────────────── */
+.qual-glossary {
+  display: grid;
+  gap: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+}
+
+.qual-glossary__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem clamp(1.5rem, 1rem + 1.5vw, 3rem);
+  align-items: start;
+}
+
+.qual-terms > div {
+  padding-block: 0.8rem;
+}
+
+.qual-terms dt {
+  color: var(--ev-ink);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+@container nova-room (min-width: 48rem) {
+  .qual-glossary__group {
+    grid-template-columns: minmax(11rem, 3fr) minmax(0, 9fr);
+  }
+
+  .qual-terms > div {
+    grid-template-columns: minmax(9rem, 2.5fr) minmax(0, 6.5fr);
+  }
+}
+
+/* ── Checklist ────────────────────────────────────────────────────────────── */
+.qual-checklist {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qual-checklist > li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  max-inline-size: 72ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.qual-checklist svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.15rem;
+  color: var(--ev-ink-muted);
+}
+
+/* ── Dynamic reading ──────────────────────────────────────────────────────── */
+.qual-lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  color: var(--ev-ink-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+  list-style: none;
+}
+
+.qual-lines > li {
+  padding-block: 0.8rem;
+  border-block-end: 1px solid var(--ev-rule);
+}

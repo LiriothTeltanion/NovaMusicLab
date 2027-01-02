@@ -1,0 +1,502 @@
+/* A name can be one long word in very large type. */
+.qual-opening .studio-headline {
+  overflow-wrap: anywhere;
+}
+
+/* Words beside words read from the same first line. */
+.qual-level.studio-spread {
+  align-items: start;
+}
+
+/* ── Blank sleeves ────────────────────────────────────────────────────────────
+ * Every cell is a sleeve with its record a sixth out of it. Row gaps are as
+ * much shorter than column gaps as a cell is shorter than wide, so the large
+ * sleeve always ends level with the two small rows beside it. */
+.qual-wall {
+  --qual-gap: clamp(0.75rem, 0.5rem + 0.9vw, 1.25rem);
+  --qual-side: 84%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--qual-gap) * 0.84) var(--qual-gap);
+  margin: 0;
+}
+
+.qual-wall__list {
+  display: contents;
+  list-style: none;
+}
+
+.qual-wall__list > li {
+  min-inline-size: 0;
+}
+
+.qual-wall__list > li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.qual-wall__caption {
+  grid-column: 1 / -1;
+  align-self: end;
+}
+
+/* An odd sleeve leaves half a row free on a phone: the caption takes it. */
+.qual-wall:is([data-count='2'], [data-count='4']) .qual-wall__caption {
+  grid-column: auto;
+}
+
+@container nova-room (min-width: 36rem) {
+  .qual-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .qual-wall .qual-wall__caption { grid-column: auto; }
+  .qual-wall[data-count='1'] .qual-wall__caption { grid-row: span 2; }
+  .qual-wall[data-count='3'] .qual-wall__caption { grid-column: 1 / -1; }
+  .qual-wall[data-count='4'] .qual-wall__caption { grid-column: span 2; }
+}
+
+.qual-sleeve {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 100 / 84;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  cursor: pointer;
+}
+
+.qual-sleeve .qual-sleeve__cover {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--qual-side);
+}
+
+/* Words of more than ten letters are set smaller instead of being cut in two. */
+.qual-sleeve__cover .ev-tile__type::before {
+  font-size: clamp(0.75rem, min(15cqi, 150cqi / var(--qual-letters, 1)), 2.5rem);
+}
+
+.qual-sleeve .qual-sleeve__disc {
+  --qual-tuck: -23%;
+  --qual-pull: 5%;
+  position: absolute;
+  inset-block-start: 3%;
+  inset-inline-end: 0;
+  inline-size: 79%;
+  transition: transform 900ms var(--ev-ease), translate 260ms var(--ev-ease);
+}
+
+:root[dir='rtl'] .qual-sleeve .qual-sleeve__disc {
+  --qual-tuck: 23%;
+  --qual-pull: -5%;
+}
+
+/* Pointing at a sleeve pulls its record a little further out. */
+.qual-sleeve:is(:hover, :focus-visible) .qual-sleeve__disc {
+  translate: var(--qual-pull) 0;
+}
+
+/* Before the wall is in view every record is still inside its sleeve. */
+.qual-wall[data-arrived='false'] .qual-sleeve__disc {
+  transform: translateX(var(--qual-tuck));
+}
+
+/* The large one first, then the others one by one. Pointing never waits. */
+.qual-wall__list > li:nth-child(2) .qual-sleeve__disc { transition-delay: 140ms, 0ms; }
+.qual-wall__list > li:nth-child(3) .qual-sleeve__disc { transition-delay: 240ms, 0ms; }
+.qual-wall__list > li:nth-child(4) .qual-sleeve__disc { transition-delay: 340ms, 0ms; }
+.qual-wall__list > li:nth-child(5) .qual-sleeve__disc { transition-delay: 440ms, 0ms; }
+
+@keyframes qual-turn {
+  to { rotate: 360deg; }
+}
+
+[data-motion='expressive'] .qual-sleeve:is(:hover, :focus-visible) .qual-sleeve__disc,
+[data-motion='expressive'] .qual-record:hover .qual-record__label {
+  animation: qual-turn 3.6s linear infinite;
+}
+
+/* ── The record under the lamp ────────────────────────────────────────────── */
+.qual-lamp {
+  display: grid;
+  gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  margin: 0;
+}
+
+.qual-lamp > figcaption {
+  justify-self: center;
+  max-inline-size: 38rem;
+}
+
+.qual-record {
+  --qual-rule: clamp(1.05rem, 4.3cqi, 1.5rem);
+  --qual-lit: var(--ev-lead);
+  --qual-pass: 1900ms;
+  --qual-glide: cubic-bezier(0.45, 0.05, 0.3, 1);
+  container-type: inline-size;
+  position: relative;
+  inline-size: min(100%, 38rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* Vinyl stays dark in every theme, so a light theme's deep lead colour needs
+   some white in it to read as light. */
+[data-mode='light'] .qual-record {
+  --qual-lit: color-mix(in srgb, var(--ev-lead) 74%, #fff);
+}
+
+.qual-record .qual-record__disc,
+.qual-record__layer,
+.qual-record__shade {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+}
+
+.qual-record__layer,
+.qual-record__arcs {
+  block-size: 100%;
+  overflow: visible;
+}
+
+.qual-record__groove,
+.qual-record__arc {
+  fill: none;
+  stroke-width: 8.5;
+}
+
+.qual-record__groove {
+  stroke: rgb(176 204 238 / 0.12);
+}
+
+.qual-record__arc {
+  stroke: color-mix(in srgb, var(--ev-steel-hi) 35%, var(--ev-steel));
+  transition: opacity var(--motion-feedback) ease;
+}
+
+.qual-record__arc[data-focus='true'] {
+  stroke: var(--qual-lit);
+  stroke-width: 10.5;
+}
+
+.qual-record__arc[data-dim='true'] {
+  opacity: 0.26;
+}
+
+/* A quarter wider than the record, so its soft edge ends outside of it. */
+.qual-record__window {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  inline-size: 125%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+  pointer-events: none;
+  transition: transform var(--qual-pass) var(--qual-glide);
+}
+
+.qual-record__arcs {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  inline-size: 80%;
+  transition: transform var(--qual-pass) var(--qual-glide);
+}
+
+.qual-record__shade {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The lamp has already left the record in the finished picture. */
+.qual-record__lamp {
+  position: absolute;
+  inset-block: -12%;
+  left: 0;
+  inline-size: 90%;
+  background: radial-gradient(closest-side, rgb(226 242 255 / 0.5), rgb(190 224 255 / 0.18) 46%, transparent);
+  opacity: 0;
+  transform: translateX(75%);
+  transition:
+    transform var(--qual-pass) var(--qual-glide),
+    opacity 520ms ease calc(var(--qual-pass) * 0.66);
+}
+
+.qual-record[data-arrived='false'] .qual-record__window { transform: translateX(-100%); }
+.qual-record[data-arrived='false'] .qual-record__arcs { transform: translateX(125%); }
+.qual-record[data-arrived='false'] .qual-record__lamp { opacity: 1; transform: translateX(-64%); }
+
+.qual-record__rule {
+  position: absolute;
+  top: 1.4%;
+  right: 50%;
+  inline-size: var(--qual-rule);
+  block-size: 33%;
+  border-radius: 0.2rem;
+  background: linear-gradient(
+    90deg,
+    var(--ev-steel) 0,
+    var(--ev-steel-hi) 26%,
+    var(--ev-steel-hi) 72%,
+    var(--ev-steel)
+  );
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.55);
+}
+
+.qual-record__number {
+  position: absolute;
+  right: 50%;
+  inline-size: var(--qual-rule);
+  color: #0a1424;
+  font-size: clamp(0.75rem, 2.6cqi, 0.9375rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.qual-record__label {
+  position: absolute;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ev-steel-hi), var(--ev-steel) 72%);
+  box-shadow: 0 0 0 3px #0a1424, 0 0 0 4px rgb(214 236 255 / 0.4);
+}
+
+.qual-record__label .ev-tile,
+.qual-record__label .ev-tile::after {
+  border-radius: 50%;
+}
+
+/* Type on a round label sits in the middle, where nothing cuts it. */
+.qual-record__label .ev-tile__type {
+  align-content: center;
+  padding: 16%;
+  text-align: center;
+}
+
+/* The spindle. */
+.qual-record__label::after {
+  position: absolute;
+  inset: 0;
+  inline-size: 8%;
+  block-size: 8%;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ev-steel-hi), var(--ev-steel-lo));
+  box-shadow: 0 0 0 2px rgb(6 11 21 / 0.55);
+  content: '';
+}
+
+/* ── The grooves as a list ────────────────────────────────────────────────── */
+.qual-checks {
+  display: grid;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ev-rule-strong);
+  list-style: none;
+}
+
+.qual-checks__row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding-block: 0.62rem;
+  border-block-end: 1px solid var(--ev-rule);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* The same steel tab that numbers the groove on the record. */
+.qual-checks__tab {
+  display: grid;
+  place-items: center;
+  block-size: 1.4rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(90deg, var(--ev-steel), var(--ev-steel-hi) 26%, var(--ev-steel-hi) 72%, var(--ev-steel));
+  color: #0a1424;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+
+.qual-checks__name small {
+  display: block;
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+}
+
+.qual-checks__value {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+}
+
+.qual-checks__row[data-focus='true'] {
+  border-block-end-color: var(--ev-lead);
+}
+
+.qual-checks__row[data-focus='true'] .qual-checks__name {
+  font-weight: 650;
+}
+
+.qual-checks__row[data-focus='true'] small {
+  font-weight: 450;
+}
+
+/* ── The report in plain words ────────────────────────────────────────────── */
+.qual-report {
+  display: grid;
+  border-block-start: 1px solid var(--ev-rule-strong);
+}
+
+.qual-report__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 1.75rem;
+  padding-block: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem);
+  border-block-end: 1px solid var(--ev-rule);
+}
+
+.qual-report__row h3 {
+  margin: 0;
+  color: var(--ev-ink);
+  font-family: var(--font-feature, var(--font-display));
+  font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--type-tracking-title);
+  text-wrap: balance;
+}
+
+.qual-report__row .studio-body {
+  margin: 0;
+}
+
+.qual-report__row .studio-body + .studio-body {
+  margin-block-start: 0.5rem;
+}
+
+@container nova-room (min-width: 64rem) {
+  .qual-report__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* ── Dated layers on one rail ─────────────────────────────────────────────── */
+.qual-rail {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qual-rail__stop {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  justify-items: start;
+  padding-block-end: 1.6rem;
+  padding-left: 1.9rem;
+}
+
+.qual-rail__stop:last-child {
+  padding-block-end: 0;
+}
+
+/* Each stop draws the piece of rail that leads on to the next one. */
+.qual-rail__stop:not(:last-child)::before {
+  position: absolute;
+  top: 0.6rem;
+  bottom: -0.6rem;
+  left: 0.42rem;
+  inline-size: 2px;
+  background: var(--ev-rule-strong);
+  content: '';
+  transform-origin: top left;
+  transition: transform 460ms ease calc(var(--qual-step) * 380ms + 120ms);
+}
+
+.qual-rail__dot {
+  position: absolute;
+  top: 0.18rem;
+  left: 0;
+  inline-size: 0.92rem;
+  block-size: 0.92rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ev-steel-hi), var(--ev-steel) 60%, var(--ev-steel-lo));
+  transition: transform 320ms var(--ev-ease) calc(var(--qual-step) * 380ms);
+}
+
+/* The newest layer is the one that answers how fresh all of this is. */
+.qual-rail__stop:last-child .qual-rail__dot {
+  background: var(--ev-lead);
+}
+
+.qual-rail__label {
+  color: var(--ev-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.qual-rail__date {
+  color: var(--ev-ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.qual-rail__later {
+  color: var(--ev-ink-muted);
+  font-size: 0.875rem;
+}
+
+.qual-rail[data-arrived='false'] .qual-rail__dot { transform: scale(0); }
+.qual-rail[data-arrived='false'] .qual-rail__stop::before { transform: scaleY(0); }
+
+@container nova-room (min-width: 48rem) {
+  .qual-rail {
+    grid-template-columns: repeat(var(--qual-stops), minmax(0, 1fr));
+  }
+
+  .qual-rail__stop {
+    padding: 1.9rem 1.5rem 0 0;
+  }
+
+  .qual-rail__stop:not(:last-child)::before {
+    top: 0.42rem;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    inline-size: auto;
+    block-size: 2px;
+  }
+
+  .qual-rail__dot {
+    top: 0;
+  }
+
+  .qual-rail[data-arrived='false'] .qual-rail__stop::before { transform: scaleX(0); }
+}
+
+.qual-footnotes {
+  display: grid;
+  gap: 0.35rem;
+}
