@@ -135,7 +135,11 @@ describe('MuseumChapterHeader', () => {
 
     MUSEUM_CHAPTER_TABS.forEach(tab => {
       rerender(<MuseumChapterHeader activeTab={tab} data={data} lang="es" />);
-      motifs.add(screen.getByTestId('museum-chapter').dataset.motif ?? '');
+      const chapter = screen.getByTestId('museum-chapter');
+      motifs.add(chapter.dataset.motif ?? '');
+      expect(chapter.querySelectorAll('.nml-dial')).toHaveLength(1);
+      expect(chapter.querySelector('.nml-foil')).toHaveAttribute('d');
+      expect(chapter.querySelectorAll('.nml-level')).toHaveLength(10);
     });
 
     expect(motifs.size).toBe(MUSEUM_CHAPTER_TABS.length);

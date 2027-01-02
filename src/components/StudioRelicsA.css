@@ -1,0 +1,28 @@
+/* Lirioth's physical exhibits. Every moving decoration is local to its object.
+   The static illustration remains complete; nothing depends on animation. */
+.nml-relic-a { pointer-events: none; }
+.nml-relic-a .relic-needle { transform-box: view-box; transform-origin: 166px 100px; }
+.nml-relic-a .relic-orbit { transform-box: view-box; transform-origin: 166px 100px; }
+.nml-relic-a .relic-globe { transform-origin: 166px 94px; transform-box: view-box; }
+.nml-relic-a .relic-sand { transform-box: fill-box; transform-origin: center top; }
+[data-motion='expressive'] .nml-relic-a .relic-needle { animation: relic-a-needle 11s ease-in-out infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-wire { animation: relic-a-current 4s linear infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-sand { animation: relic-a-sand 1.2s linear infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-sand-b { animation: relic-a-sand 1.2s -.6s linear infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-orbit { animation: relic-a-orbit 20s linear infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-globe { animation: relic-a-globe 9s ease-in-out infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-trace { animation: relic-a-current 5s linear infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-gem { animation: relic-a-gem 3.8s ease-in-out infinite alternate; }
+[data-motion='expressive'] .nml-relic-a .relic-diode { animation: relic-a-diode 2.4s ease-in-out infinite; }
+[data-motion='expressive'] .nml-relic-a .relic-calendar-leaf { animation: relic-a-paper 6s ease-in-out infinite; }
+@keyframes relic-a-needle { 0%,100% { transform: rotate(-21deg); } 42% { transform: rotate(19deg); } 62% { transform: rotate(10deg); } }
+@keyframes relic-a-current { to { stroke-dashoffset: -64; } }
+@keyframes relic-a-sand { from { opacity: 0; transform: translateY(-3px); } 17%,78% { opacity: 1; } to { opacity: 0; transform: translateY(46px); } }
+@keyframes relic-a-orbit { to { transform: rotate(360deg); } }
+@keyframes relic-a-globe { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes relic-a-gem { from { opacity: .44; } to { opacity: 1; } }
+@keyframes relic-a-diode { 0%,100% { opacity: .5; } 40% { opacity: 1; } 65% { opacity: .72; } }
+@keyframes relic-a-paper { 0%,66%,100% { opacity: 1; } 75% { opacity: .45; } 83% { opacity: .95; } }
+@media (prefers-reduced-motion:reduce) {
+  [data-motion='expressive'] .nml-relic-a :is(.relic-needle,.relic-wire,.relic-sand,.relic-sand-b,.relic-orbit,.relic-globe,.relic-trace,.relic-gem,.relic-diode,.relic-calendar-leaf) { animation: none !important; }
+}

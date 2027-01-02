@@ -1,0 +1,22 @@
+.nml-relic-b__reel { transform-box: fill-box; transform-origin: center; animation: nml-relic-b-spin 21s linear infinite; }
+.nml-relic-b__lamp { animation: nml-relic-b-lamp 4.4s ease-in-out infinite; }
+.nml-relic-b__scan { animation: nml-relic-b-scan 9s linear infinite; }
+.nml-relic-b__radio { animation: nml-relic-b-radio 9s ease-in-out infinite alternate; }
+.nml-relic-b__pulse-path { stroke-dasharray: 3 97; animation: nml-relic-b-trace 6.5s linear infinite; }
+.nml-relic-b__polish { animation: nml-relic-b-trace 14s linear infinite; }
+.nml-relic-b__archive-glint { animation: nml-relic-b-trace-long 10s linear infinite; }
+.nml-relic-b__flare { transform-box: fill-box; transform-origin: center; animation: nml-relic-b-flare 7s ease-in-out infinite; }
+.nml-relic-b__orbits { transform-origin: 166px 83px; transform-box: view-box; animation: nml-relic-b-orbits 22s ease-in-out infinite alternate; }
+.nml-relic-b__bar { animation: nml-relic-b-bar 3.7s ease-in-out infinite alternate; }
+@keyframes nml-relic-b-spin { to { transform: rotate(360deg); } }
+@keyframes nml-relic-b-lamp { 0%,100% { opacity:.58 } 52% { opacity:1 } }
+@keyframes nml-relic-b-scan { 0% { transform:translateX(0);opacity:0 } 12%,88% { opacity:.25 } 100% {transform:translateX(141px);opacity:0} }
+@keyframes nml-relic-b-radio { from {transform:translateX(0)} to {transform:translateX(86px)} }
+@keyframes nml-relic-b-trace { from { stroke-dashoffset:100 } to { stroke-dashoffset:0 } }
+@keyframes nml-relic-b-trace-long { from { stroke-dashoffset:233 } to { stroke-dashoffset:0 } }
+@keyframes nml-relic-b-flare { 0%,100% {opacity:.5;transform:scale(.8)} 55%{opacity:1;transform:scale(1.35)} }
+@keyframes nml-relic-b-orbits { from {transform:rotate(-8deg)} to {transform:rotate(10deg)} }
+@keyframes nml-relic-b-bar { from {opacity:.18} to {opacity:.95} }
+@media (prefers-reduced-motion: reduce) {
+ .nml-relic-b :is(.nml-relic-b__reel,.nml-relic-b__lamp,.nml-relic-b__scan,.nml-relic-b__radio,.nml-relic-b__pulse-path,.nml-relic-b__polish,.nml-relic-b__archive-glint,.nml-relic-b__flare,.nml-relic-b__orbits,.nml-relic-b__bar) { animation:none!important;transition:none!important; }
+}

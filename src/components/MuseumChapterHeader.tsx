@@ -1,3 +1,6 @@
+import StudioRelicsA from './StudioRelicsA';
+import StudioRelicsB from './StudioRelicsB';
+import { ChapterInstruments } from './ChapterInstruments';
 import React, { useId } from 'react';
 
 import type { MusicDnaData } from '../types';
@@ -633,20 +636,53 @@ function ChapterWaveDivider() {
   );
 }
 
-function ChapterArtwork({ motif }: { motif: MuseumChapterMotif }) {
+function ChapterArtwork({ motif, lang, title }: { motif: MuseumChapterMotif; lang: Lang; title: string }) {
+  const viewer = React.useRef<HTMLDialogElement>(null);
+  const [classic, setClassic] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [paused, setPaused] = React.useState(false);
+  const label = (en: string, es: string, he: string) => pickLanguage(lang, { en, es, he });
+  const original = motif === 'timeline' ? (
+    <>
+      <TurntableExhibit />
+      <g className="museum-chapter__timeline-alternative"><MotifGeometry motif={motif} /></g>
+    </>
+  ) : <MotifGeometry motif={motif} />;
+  const illustration = (
+    <svg viewBox="0 0 332 212" focusable="false" aria-hidden="true">
+      <ChapterInstruments motif={motif}>
+        {(classic || motif === 'timeline' || motif === 'star') && original}
+        {!classic && <>
+          <StudioRelicsA motif={motif} />
+          <StudioRelicsB motif={motif} />
+        </>}
+      </ChapterInstruments>
+    </svg>
+  );
   return (
-    <div className="museum-chapter__art" aria-hidden="true">
+    <div className="museum-chapter__art nml-case" data-design={classic ? 'classic' : 'studio'}>
       <span className="museum-chapter__halo museum-chapter__halo--one" />
       <span className="museum-chapter__halo museum-chapter__halo--two" />
-      <svg viewBox="0 0 332 212" focusable="false">
-        {motif === 'timeline' ? (
-          <>
-            <TurntableExhibit />
-            <g className="museum-chapter__timeline-alternative"><MotifGeometry motif={motif} /></g>
-          </>
-        ) : <MotifGeometry motif={motif} />}
-      </svg>
-      <span className="museum-chapter__art-caption">NOVA / {motif.toUpperCase()}</span>
+      {illustration}
+      <span className="museum-chapter__art-caption" aria-hidden="true">NOVA / {motif.toUpperCase()}</span>
+      <button className="nml-case__open" type="button" aria-haspopup="dialog"
+        aria-label={label('Inspect artwork', 'Ampliar ilustración', 'הגדלת האיור') + ': ' + title}
+        onClick={() => { setOpen(true); viewer.current?.showModal(); }}>
+        <span aria-hidden="true">⛶</span>
+      </button>
+      <dialog ref={viewer} className="nml-case__dialog" aria-label={title} data-pause={paused}
+        onClose={() => { setOpen(false); setPaused(false); }}>
+        {open && <>
+          <div className="nml-case__toolbar"><strong>{title}</strong>
+            <button type="button" aria-label={label('Close','Cerrar','סגירה')} onClick={() => viewer.current?.close()}>×</button>
+          </div>
+          <div className="nml-case__stage">{illustration}</div>
+          <div className="nml-case__toolbar">
+            <button type="button" onClick={() => setClassic(v => !v)}>{classic ? label('Studio','Estudio','אולפן') : label('Original drawing','Dibujo original','איור מקורי')}</button>
+            <button className="nml-case__pause" type="button" onClick={() => setPaused(v => !v)}>{paused ? label('Resume','Reanudar','המשך') : label('Pause','Pausar','השהיה')}</button>
+          </div>
+        </>}
+      </dialog>
     </div>
   );
 }
@@ -729,7 +765,7 @@ export default function MuseumChapterHeader({ activeTab, data, lang, density = '
           ))}
         </dl>
 
-        <ChapterArtwork motif={visualIdentity.chapterMotif} />
+        <ChapterArtwork key={activeTab} motif={visualIdentity.chapterMotif} lang={lang} title={copy('title')} />
       </div>
 
       <div className="museum-chapter__footer" aria-hidden="true">
