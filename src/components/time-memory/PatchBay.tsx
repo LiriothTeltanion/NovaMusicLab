@@ -43,13 +43,13 @@ export default function PatchBay({ artists, onOpen }: {
       <ol className="pu-patch__now">
         {artists.map((artist, index) => (
           <li key={artist.name}>
+            <span className="pu-patch__order" aria-hidden="true">{index + 1}</span>
             <button
               type="button"
               className="tm-focus"
               aria-label={copy.openTop(artist.name)}
               onClick={() => onOpen(artist.name)}
             >
-              <span className="pu-patch__order" aria-hidden="true">{index + 1}</span>
               <ArtistAvatar
                 name={artist.name}
                 size={72}

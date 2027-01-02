@@ -185,8 +185,10 @@ g[data-lead] .pu-patch__cable { stroke: var(--studio-lead); }
 @container nova-room (min-width: 44rem) {
   .pu-patch { --pu-row: 6.25rem; }
 
+  .pu-patch__now li { gap: 1.1rem; }
+
   .pu-patch__now button {
-    grid-template-columns: 1.5rem auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 1.1rem;
     align-items: center;
     font-size: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
@@ -194,8 +196,12 @@ g[data-lead] .pu-patch__cable { stroke: var(--studio-lead); }
 
   .pu-patch__order {
     display: block;
+    flex: none;
+    inline-size: 1.5rem;
     color: var(--type-ink-muted);
     font-family: var(--font-feature, var(--font-display));
+    font-size: 1.5rem;
+    font-weight: 700;
   }
 
   .pu-patch__archive li > div {

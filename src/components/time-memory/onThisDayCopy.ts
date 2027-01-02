@@ -318,11 +318,7 @@ export function onThisDayCopy(lang: Lang) {
         ? t(`${span} before`, `${span} antes`, `${span} לפני`)
         : t(`${span} after`, `${span} después`, `${span} אחרי`);
     },
-    goToDay: (date: string, title: string, artist: string) => t(
-      `Go to ${date}: ${isolate(title)}, ${isolate(artist)}`,
-      `Ir al ${date}: ${isolate(title)}, ${isolate(artist)}`,
-      `מעבר אל ${date}: ${isolate(title)}, ${isolate(artist)}`,
-    ),
+    goTo: t('Go to', 'Ir al', 'מעבר אל'),
     timesIn: (count: number, year: number) => t(
       `${n(count)} times in ${year}`,
       `${n(count)} veces en ${year}`,

@@ -124,12 +124,13 @@ export function timeCapsuleCopy(lang: Lang) {
     songBy: (artist: string | null) => (artist === null
       ? t('the archive does not say by whom', 'el archivo no dice de quién es', 'הארכיון לא מציין של מי')
       : t(`by ${isolate(artist)}`, `de ${isolate(artist)}`, `מאת ${isolate(artist)}`)),
-    openDossier: (artist: string, title: string) => t(
-      `Open ${artist} — ${title} in All-Time Top`,
-      `Abrir ${artist} — ${title} en Top Histórico`,
-      `פתיחת ${isolate(artist)} — ${isolate(title)} בדירוג של כל הזמנים`,
+    openDossier: t('Open dossier', 'Abrir expediente', 'פתיחת התיק'),
+    /** Said after the button text, for readers who do not see the row. */
+    dossierOf: (artist: string, title: string) => t(
+      `: ${artist} — ${title} in All-Time Top`,
+      `: ${artist} — ${title} en Top Histórico`,
+      `: ${isolate(artist)} — ${isolate(title)} בדירוג של כל הזמנים`,
     ),
-    openDossierShort: t('Open dossier', 'Abrir expediente', 'פתיחת התיק'),
     newTab: t('opens in a new tab', 'abre en una pestaña nueva', 'נפתח בכרטיסייה חדשה'),
   };
 }

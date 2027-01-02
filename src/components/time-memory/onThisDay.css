@@ -345,13 +345,28 @@ li[data-loudest] .otd-years__bar > span { background: var(--studio-lead); }
 }
 
 .otd-first__card {
+  position: relative;
   display: flex;
   gap: 1.1rem;
   align-items: center;
-  inline-size: 100%;
   min-block-size: 2.75rem;
+  border-radius: var(--studio-radius-inner);
   color: var(--type-ink-muted);
-  text-align: start;
+}
+
+/* The name is the button and its press area covers the whole card. */
+.otd-first__name { text-align: start; }
+.otd-first__name:focus-visible { outline: none; }
+
+.otd-first__name::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.otd-first__card:has(:focus-visible) {
+  outline: 3px solid var(--studio-lead);
+  outline-offset: 4px;
 }
 
 .otd-first__facts {

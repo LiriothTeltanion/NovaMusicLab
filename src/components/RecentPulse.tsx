@@ -134,7 +134,6 @@ export default function RecentPulse({
           <button
             type="button"
             className="tm-focus"
-            aria-label={`${song.title} — ${song.artist}`}
             onClick={() => openSong(song)}
           >
             <RecordCover
@@ -145,7 +144,8 @@ export default function RecentPulse({
               src={song.image}
               decorative
             />
-            <span className="pu-songs__title"><bdi>{song.title}</bdi></span>
+            <span className="pu-songs__title"><bdi>{song.title}</bdi></span>{' '}
+            <span className="sr-only">—</span>{' '}
             <span><bdi>{song.artist}</bdi></span>
           </button>
         </li>

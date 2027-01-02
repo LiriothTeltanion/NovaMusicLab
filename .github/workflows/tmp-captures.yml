@@ -30,9 +30,10 @@ jobs:
       - name: Measure and photograph the rooms
         if: always()
         run: |
-          npx vite preview --host 127.0.0.1 --port 4180 --strictPort > /tmp/preview.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4180 --strictPort > /tmp/preview.log 2>&1 &
           for i in {1..40}; do curl -sf http://127.0.0.1:4180/ > /dev/null && break; sleep 1; done
-          node tmp-captures/capture.mjs
+          node tmp-captures/capture.mjs; code=$?
+          kill %1; exit $code
       - name: Run the browser checks with readable failures
         if: always()
         run: npx playwright test --reporter=github

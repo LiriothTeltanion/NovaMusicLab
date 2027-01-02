@@ -277,16 +277,18 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
                       <button
                         type="button"
                         className="otd-nearest__card tm-focus"
-                        aria-label={copy.goToDay(date, loop.track, loop.artist)}
                         onClick={() => {
                           playMuseumSound('navigate');
                           setCalendar({ day: calendarDay, turn: daysAway < 0 ? 'back' : 'forward' });
                         }}
                       >
                         <RecordCover artist={loop.artist} title={loop.track} kind="track" size={240} decorative />
-                        <span className="otd-nearest__date">{date}</span>
-                        <span>{copy.distance(daysAway)}</span>
-                        <span className="otd-nearest__song">{loop.track}</span>
+                        <span className="otd-nearest__date">
+                          <span className="sr-only">{copy.goTo}</span>{' '}{date}
+                        </span>{' '}
+                        <span>{copy.distance(daysAway)}</span>{' '}
+                        <span className="otd-nearest__song">{loop.track}</span>{' '}
+                        <span><bdi>{loop.artist}</bdi></span>{' '}
                         <span>{copy.timesIn(loop.count, year)}</span>
                       </button>
                     </li>
@@ -310,21 +312,21 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
           {firstListens.length > 0 ? (
             <ul className="otd-first">
               {firstListens.map(entry => (
-                <li key={entry.name}>
-                  <button
-                    type="button"
-                    className="otd-first__card tm-focus"
-                    onClick={() => openArtist(entry.name)}
-                    aria-label={copy.openArtist(entry.name)}
-                  >
-                    <ArtistAvatar name={entry.name} size={88} tooltip={false} decorative />
-                    <span className="otd-first__facts">
-                      <span className="studio-name">{entry.name}</span>
-                      <span>{copy.firstPlayedIn(entry.year)} · {copy.yearsAgo(referenceYear - entry.year)}</span>
-                      <span>{copy.playsSince(formatCount(entry.plays, lang))}</span>
-                      {entry.nearArchiveStart ? <span>{copy.archiveStartNote}</span> : null}
-                    </span>
-                  </button>
+                <li key={entry.name} className="otd-first__card">
+                  <ArtistAvatar name={entry.name} size={88} tooltip={false} decorative />
+                  <div className="otd-first__facts">
+                    <button
+                      type="button"
+                      className="otd-first__name studio-name"
+                      onClick={() => openArtist(entry.name)}
+                      aria-label={copy.openArtist(entry.name)}
+                    >
+                      {entry.name}
+                    </button>
+                    <p>{copy.firstPlayedIn(entry.year)} · {copy.yearsAgo(referenceYear - entry.year)}</p>
+                    <p>{copy.playsSince(formatCount(entry.plays, lang))}</p>
+                    {entry.nearArchiveStart ? <p>{copy.archiveStartNote}</p> : null}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -334,19 +336,19 @@ export default function OnThisDay({ data, now }: OnThisDayProps) {
               <h4 className="otd-title">{copy.upcomingTitle}</h4>
               <ul className="otd-first">
                 {upcoming.map(entry => (
-                  <li key={`${entry.name}-${entry.first_date}`}>
-                    <button
-                      type="button"
-                      className="otd-first__card tm-focus"
-                      onClick={() => openArtist(entry.name)}
-                      aria-label={copy.openArtist(entry.name)}
-                    >
-                      <ArtistAvatar name={entry.name} size={64} tooltip={false} decorative />
-                      <span className="otd-first__facts">
-                        <span className="studio-name">{entry.name}</span>
-                        <span>{copy.inDays(entry.daysAhead)} · <bdi>{entry.year}</bdi></span>
-                      </span>
-                    </button>
+                  <li key={`${entry.name}-${entry.first_date}`} className="otd-first__card">
+                    <ArtistAvatar name={entry.name} size={64} tooltip={false} decorative />
+                    <div className="otd-first__facts">
+                      <button
+                        type="button"
+                        className="otd-first__name studio-name"
+                        onClick={() => openArtist(entry.name)}
+                        aria-label={copy.openArtist(entry.name)}
+                      >
+                        {entry.name}
+                      </button>
+                      <p>{copy.inDays(entry.daysAhead)} (<bdi>{entry.year}</bdi>)</p>
+                    </div>
                   </li>
                 ))}
               </ul>

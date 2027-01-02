@@ -39,7 +39,7 @@ describe('On This Day as a calendar', () => {
     renderOn(new Date(2026, 0, 2, 12));
 
     const loops = within(screen.getByTestId('on-this-day-loops'));
-    await user.click(loops.getByRole('button', { name: /Go to January 3: .*Under Control/ }));
+    await user.click(loops.getByRole('button', { name: /Go to January 3 .*Under Control/ }));
     expect(screen.getByRole('heading', { level: 2, name: 'January 3' })).toBeInTheDocument();
     expect(loops.getByText('17 times in 2017')).toBeInTheDocument();
 

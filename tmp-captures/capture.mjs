@@ -37,10 +37,13 @@ function measure() {
   const unique = list => [...new Set(list)].slice(0, 4);
   const small = unique(texts.filter(text => text.size < 12).map(text => `${text.size} ${name(text.owner)}`));
   const outside = unique(texts.filter(({ box }) => box.left < -1 || box.right > width + 1).map(text => name(text.owner)));
-  const cut = unique(texts.filter(({ owner }) => {
+  const cut = unique(texts.filter(({ owner, box }) => {
     for (let node = owner; node && node !== root; node = node.parentElement) {
       const style = getComputedStyle(node);
-      if (/hidden|clip/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1 && !node.closest('.tm-cover, .studio-photo')) return true;
+      if (style.clipPath !== 'none') return false;
+      if (!/hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) continue;
+      const edge = node.getBoundingClientRect();
+      if (box.left < edge.left - 2 || box.right > edge.right + 2 || box.top < edge.top - 6 || box.bottom > edge.bottom + 6) return true;
     }
     return false;
   }).map(text => name(text.owner)));

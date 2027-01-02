@@ -91,7 +91,7 @@ describe('TimeCapsule reading of the archive', () => {
     renderRoom(archive);
     const row = screen.getByRole('heading', { level: 3, name: 'Alcest' }).closest('li')!;
     expect(plain(row.textContent)).toContain('Vampires by The Midnight');
-    expect(within(row).getByRole('button', { name: 'Open The Midnight — Vampires in All-Time Top' })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Open dossier: The Midnight — Vampires in All-Time Top' })).toBeInTheDocument();
   });
 
   it('says which months are missing instead of drawing them as silence', () => {

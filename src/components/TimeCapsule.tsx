@@ -314,10 +314,12 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                     type="button"
                     className="tm-action"
                     onClick={() => openDossier(capsule)}
-                    aria-label={copy.openDossier(singer, anthem.title)}
                   >
                     <Disc3 aria-hidden="true" />
-                    {copy.openDossierShort}
+                    <span>
+                      {copy.openDossier}
+                      <span className="sr-only">{copy.dossierOf(singer, anthem.title)}</span>
+                    </span>
                   </button>
                   <a
                     className="tm-action"
