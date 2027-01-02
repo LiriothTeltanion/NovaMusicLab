@@ -5,6 +5,8 @@ import { AppProvider } from '../context/AppContext';
 import musicData from '../data/music_dna_compiled.json';
 import type { MusicDnaData } from '../types';
 import EraExplorer from './EraExplorer';
+import { buildForeignVisitorSpotifyJson } from '../utils/__fixtures__/foreignVisitorArchive';
+import { parseMusicSources } from '../utils/parser';
 
 const data = musicData as unknown as MusicDnaData;
 
@@ -65,6 +67,37 @@ describe('EraExplorer visual identity', () => {
     expect(within(poster).getAllByText(latestEra.top_track).length).toBeGreaterThan(0);
     expect(screen.getByRole('progressbar', { name: 'Pulso del archivo' })).toHaveAttribute('aria-valuenow');
     expect(screen.getByText(/No representa BPM ni audio acústico/i)).toBeInTheDocument();
+  });
+
+  const creditedTo = (source: MusicDnaData) => {
+    renderExplorer(source);
+    return screen.getByTestId('era-anthem-credit').textContent;
+  };
+  const withAnthem = (title: string, owners: string[]): MusicDnaData => ({
+    ...data,
+    yearly_eras: data.yearly_eras.map((era, index, all) => (index === all.length - 1 ? { ...era, top_track: title } : era)),
+    obsessions: [],
+    top_tracks: owners.map(artist => ({ ...data.top_tracks[0], artist, title })),
+  });
+
+  it('credits the song of the year to the artist who made it, not to the artist of the year', () => {
+    expect(creditedTo(withAnthem('Borrowed Song', ['Somebody Else']))).toBe('Somebody Else');
+  });
+
+  it('leaves the credit out when the archive cannot say whose song it is', () => {
+    renderExplorer(withAnthem('Shared Title', ['First Band', 'Second Band']));
+    expect(screen.getAllByText('Shared Title').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('era-anthem-credit')).not.toBeInTheDocument();
+  });
+
+  it('uses the visitor issue and does not borrow flagship covers or story', () => {
+    const visitor = parseMusicSources({ spotifyJsonTexts: [buildForeignVisitorSpotifyJson()] }) as MusicDnaData;
+    renderExplorer(visitor);
+    const issue = screen.getByTestId('era-issue');
+    expect(issue).toHaveAttribute('data-year', '2023');
+    expect(issue).toHaveTextContent('Lantern Harbor');
+    expect(issue).not.toHaveTextContent('Deafheaven');
+    expect(issue.querySelector('[src*="/visuals/eras/"]')).toBeNull();
   });
 
   it('switches poster, artist and anthem from the timeline controls', async () => {

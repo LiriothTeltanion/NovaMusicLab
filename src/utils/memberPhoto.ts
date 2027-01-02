@@ -11,5 +11,6 @@ const ENRICHMENT = memberEnrichment as Record<string, { photo?: string | null }>
 export function memberPhotoUrl(name: string): string | undefined {
   // JSON keys are NFC; a macOS export can write the same name as NFD.
   const key = name.normalize('NFC').trim().toLowerCase();
-  return ENRICHMENT[key]?.photo || IMAGES[key];
+  const metadata = Object.hasOwn(ENRICHMENT, key) ? ENRICHMENT[key] : undefined;
+  return metadata?.photo || (Object.hasOwn(IMAGES, key) ? IMAGES[key] : undefined);
 }

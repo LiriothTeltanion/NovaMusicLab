@@ -1,3 +1,4 @@
+import { mediaImage } from './mediaPolicy';
 import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -77,10 +78,10 @@ export default function WrappedCard({ data }: WrappedCardProps) {
     try {
       // 1. Resolve remote image URLs
       const artistKey = era.top_artist.trim().toLowerCase();
-      const artistUrl = ARTISTS[artistKey]?.thumb;
+      const artistUrl = mediaImage(ARTISTS[artistKey]?.thumb, 240);
 
       const trackKey = `${era.top_artist.toLowerCase()}|||${era.top_track.toLowerCase()}`;
-      const trackUrl = TRACKS[trackKey]?.thumb ?? ALBUMS[trackKey]?.thumb;
+      const trackUrl = mediaImage(TRACKS[trackKey]?.thumb ?? ALBUMS[trackKey]?.thumb, 240);
 
       // 2. Fetch base64 representations in parallel
       const [artistBase64, trackBase64] = await Promise.all([

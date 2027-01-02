@@ -638,6 +638,17 @@ function AppInner({ boot }: { boot: AppBoot }) {
     }
   });
   const effectiveMotionMode: MotionMode = reduceMotion ? 'static' : motionMode;
+  const localMediaOnly = document.documentElement.dataset.mediaPolicy === 'local';
+  const mediaPolicyCopy = pickLanguage(lang, {
+    en: { title: 'Media privacy', local: 'Local only', online: 'Online', switchMode: 'Switch media policy and reload', help: 'Local only blocks third-party pictures, players and connections. Local artwork and archive analysis remain available.' },
+    es: { title: 'Privacidad de medios', local: 'Solo local', online: 'En línea', switchMode: 'Cambiar privacidad de medios y recargar', help: 'Solo local bloquea imágenes, reproductores y conexiones de terceros. El arte y los análisis locales siguen disponibles.' },
+    he: { title: 'פרטיות מדיה', local: 'מקומי בלבד', online: 'מקוון', switchMode: 'שינוי פרטיות מדיה וטעינה מחדש', help: 'מצב מקומי חוסם תמונות, נגנים וחיבורים של צד שלישי. האמנות והניתוח המקומיים נשארים זמינים.' },
+  });
+  const toggleMediaPolicy = () => {
+    const next = new URL(window.location.href);
+    next.searchParams.set('media', localMediaOnly ? 'online' : 'local');
+    window.location.assign(next);
+  };
   const [isBackdropLive, setIsBackdropLive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(getMuseumSoundEnabled);
   const [baseMusicData, setBaseMusicData] = useState<MusicDnaData>(() => boot.data);
@@ -1503,6 +1514,18 @@ function AppInner({ boot }: { boot: AppBoot }) {
                       {THEMES[th].label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-label={mediaPolicyCopy.switchMode}
+                    data-testid="media-policy-control-wide"
+                    onClick={toggleMediaPolicy}
+                    className="flex min-h-11 w-full items-center gap-2 border-t border-white/10 px-4 py-2.5 text-start font-mono text-xs font-bold"
+                    style={{ color: tc.c1 }}
+                  >
+                    <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{mediaPolicyCopy.title}: {localMediaOnly ? mediaPolicyCopy.local : mediaPolicyCopy.online}</span>
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1611,6 +1634,22 @@ function AppInner({ boot }: { boot: AppBoot }) {
                     <span className="flex-1">{soundUi.control}</span>
                     <strong>{soundModeLabel}</strong>
                   </button>
+
+                  <button
+                    type="button"
+                    aria-label={mediaPolicyCopy.switchMode}
+                    aria-pressed={localMediaOnly}
+                    aria-describedby="nova-local-media-help"
+                    data-testid="media-policy-control"
+                    onClick={toggleMediaPolicy}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start font-mono text-xs font-bold transition-colors hover:bg-white/5"
+                    style={{ color: tc.c1 }}
+                  >
+                    <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="flex-1">{mediaPolicyCopy.title}</span>
+                    <strong>{localMediaOnly ? mediaPolicyCopy.local : mediaPolicyCopy.online}</strong>
+                  </button>
+                  <p id="nova-local-media-help" className="px-3 pb-2 text-xs" style={{ color: 'var(--fg)' }}>{mediaPolicyCopy.help}</p>
 
                   <button
                     type="button"

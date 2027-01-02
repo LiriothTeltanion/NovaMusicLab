@@ -611,8 +611,8 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
                   : row.tone === 'remove' ? '#f59e0b'
                     : row.tone === 'add' ? '#38bdf8' : '#64748b';
                 return (
-                  <div key={row.stage} className="grid grid-cols-[minmax(7.5rem,0.9fr)_minmax(8rem,1.5fr)_auto] items-center gap-3">
-                    <span className="text-[10px] font-mono font-bold leading-tight text-gray-400">{row.stage}</span>
+                  <div key={row.stage} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)_auto] items-center gap-2 sm:grid-cols-[minmax(7.5rem,0.9fr)_minmax(8rem,1.5fr)_auto] sm:gap-3">
+                    <span className="min-w-0 break-words text-[10px] font-mono font-bold leading-tight text-gray-400">{row.stage}</span>
                     <div className="relative h-7 overflow-hidden rounded-lg bg-white/5" aria-hidden="true">
                       <span
                         className="absolute inset-y-1 rounded-md border"
@@ -624,7 +624,7 @@ export default function SpotifyVsLastfm({ data }: SpotifyVsLastfmProps) {
                         }}
                       />
                     </div>
-                    <span className="min-w-[5.25rem] text-right text-xs font-mono font-black" style={{ color }}>
+                    <span className="min-w-0 text-right text-xs font-mono font-black sm:min-w-[5.25rem]" style={{ color }}>
                       {row.tone === 'remove' ? '−' : row.tone === 'add' ? '+' : ''}{fmtNum(Math.abs(row.delta))}
                     </span>
                   </div>

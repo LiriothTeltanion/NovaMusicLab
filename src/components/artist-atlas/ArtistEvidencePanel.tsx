@@ -1,3 +1,4 @@
+import { mediaImage } from '../mediaPolicy';
 import React, { useEffect, useState } from 'react';
 import {
   BadgeCheck,
@@ -168,13 +169,13 @@ export default function ArtistEvidencePanel({ artistName, copy, lang, accent }: 
                         className="artist-atlas__asset-card"
                       >
                         <span className="artist-atlas__asset-preview">
-                          <img
-                            src={asset.url}
+                          {mediaImage(asset.url, 96) && <img
+                            src={mediaImage(asset.url, 96)}
                             alt=""
                             loading="lazy"
                             decoding="async"
                             referrerPolicy="no-referrer"
-                          />
+                          />}
                         </span>
                         <span className="artist-atlas__asset-copy">
                           <strong>{asset.provider} · {asset.role}</strong>

@@ -1,3 +1,4 @@
+import { localMediaOnly, mediaImage } from './mediaPolicy';
 import { rejectMemberPortrait } from '../utils/memberPortraitPolicy';
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
@@ -60,7 +61,7 @@ export function getArtistPrimaryImageCandidate(name: string): ArtistPrimaryImage
   const key = name.normalize('NFC').trim().toLowerCase();
   // Curated first, matching what ArtistAvatar puts on screen, so an exported
   // poster shows the same face the visitor was looking at.
-  const curated = OPEN_PRIMARY_IMAGES[key];
+  const curated = Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined;
   if (curated) return { url: curated, source: 'wikimedia' };
   // Nothing bundled answers, so the long tail is worth fetching. This read is
   // synchronous and may miss on the first call; callers inside React pair it
@@ -72,7 +73,7 @@ export function getArtistPrimaryImageCandidate(name: string): ArtistPrimaryImage
 
 export function getArtistPrimaryImageUrl(name: string, size: number): string | null {
   const candidate = getArtistPrimaryImageCandidate(name);
-  return candidate ? optimizeRemoteImageUrl(candidate.url, size) : null;
+  return candidate ? mediaImage(optimizeRemoteImageUrl(candidate.url, size), size) ?? null : null;
 }
 
 /**
@@ -82,8 +83,8 @@ export function getArtistPrimaryImageUrl(name: string, size: number): string | n
  */
 export function getOpenKnowledgeArtistImageUrl(name: string, size: number): string | null {
   const key = name.normalize('NFC').trim().toLowerCase();
-  const source = OPEN_PRIMARY_IMAGES[key];
-  return source ? optimizeRemoteImageUrl(source, size) : null;
+  const source = Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined;
+  return source ? mediaImage(optimizeRemoteImageUrl(source, size), size) ?? null : null;
 }
 
 /**
@@ -112,7 +113,7 @@ export default function ArtistAvatar({
   const key = name.normalize('NFC').trim().toLowerCase();
   // Re-renders every avatar together the moment the wide map lands.
   React.useSyncExternalStore(subscribeArtistPhotoMap, artistPhotoMapVersion, artistPhotoMapVersion);
-  const meta = META[key];
+  const meta = Object.hasOwn(META, key) ? META[key] : undefined;
   // Bundled sources first: they paint a real face on the first frame instead of
   // fading one in. Reaching the wide index costs a ~150 KB gzip fetch, so it is
   // only worth starting once nothing bundled answers for this artist. The hero
@@ -125,13 +126,14 @@ export default function ArtistAvatar({
   const ownSrc = overrideSrc || memberPhotoUrl(name);
   const bundledSrc = rejectMemberPortrait(name, ownSrc)
     ? undefined
-    : ownSrc || (byName ? OPEN_PRIMARY_IMAGES[key] : undefined);
+    : ownSrc || (byName && Object.hasOwn(OPEN_PRIMARY_IMAGES, key) ? OPEN_PRIMARY_IMAGES[key] : undefined);
   if (!bundledSrc && byName) ensureArtistPhotoMap();
   const originalSrc = bundledSrc || (byName ? lookupArtistPhoto(key)?.thumb : undefined);
-  const galleryAllowed = fallbackToGallery && byName;
+  const localOnly = localMediaOnly();
+  const galleryAllowed = fallbackToGallery && byName && !localOnly;
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
-  const localSrc = bandMember ? undefined : localPortraitFor(optimizedSrc);
-  const initialStage = localSrc ? 'local' : originalSrc ? 'optimized' : 'gallery-loading';
+  const localSrc = localOnly ? mediaImage(optimizedSrc, size) ?? mediaImage(originalSrc, size) : localPortraitFor(optimizedSrc);
+  const initialStage = localSrc ? 'local' : localOnly ? 'failed' : originalSrc ? 'optimized' : 'gallery-loading';
   const [stage, setStage] = useState<'local' | 'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
     initialStage,
   );
@@ -192,6 +194,7 @@ export default function ArtistAvatar({
   const advanceImageFallback = useCallback(() => {
     setLoaded(false);
     setStage(current => {
+      if (localOnly) return 'failed';
       if (current === 'local') return 'optimized';
       if (current === 'optimized' && optimizedSrc !== originalSrc) return 'original';
       if (current === 'optimized' || current === 'original') {
@@ -203,9 +206,9 @@ export default function ArtistAvatar({
       }
       return 'failed';
     });
-  }, [galleryAllowed, galleryIndex, galleryUrls.length, optimizedSrc, originalSrc]);
+  }, [galleryAllowed, galleryIndex, galleryUrls.length, optimizedSrc, originalSrc, localOnly]);
 
-  const src = stage === 'original'
+  const src = localOnly ? (stage === 'local' ? localSrc : undefined) : stage === 'original'
     ? originalSrc
     : stage === 'gallery'
       ? galleryUrls[galleryIndex]
@@ -242,7 +245,7 @@ export default function ArtistAvatar({
             // One density candidate: local first, while src remains the original
             // remote URL for older clients and a failed/missing local asset.
             key={stage + ':' + src}
-            srcSet={stage === 'local' ? localSrc : undefined}
+            srcSet={stage === 'local' && !localOnly ? localSrc : undefined}
             src={src}
             alt={decorative ? '' : name}
             loading={priority ? 'eager' : 'lazy'}

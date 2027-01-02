@@ -1,3 +1,4 @@
+import { mediaImage } from './mediaPolicy';
 import React, { useCallback, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Disc3, Music } from 'lucide-react';
 import { useImageLoadTimeout } from '../hooks/useImageLoadTimeout';
@@ -39,7 +40,7 @@ export default function CoverArt({ artist, title, kind, size = 44, className = '
   // NFC-normalize: bundled JSON keys are NFC; uploaded names can arrive NFD.
   const key = `${artist.normalize('NFC').trim().toLowerCase()}|||${title.normalize('NFC').trim().toLowerCase()}`;
   const entry = overrideSrc ? { thumb: overrideSrc } : lookupArt(kind, key);
-  const originalSrc = entry?.thumb;
+  const originalSrc = mediaImage(entry?.thumb, size);
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
 
   // Run before cached-image load events so a fast cache hit cannot be reset
@@ -66,7 +67,7 @@ export default function CoverArt({ artist, title, kind, size = 44, className = '
     advanceImageFallback,
   );
 
-  if (entry && !imgFailed) {
+  if (originalSrc && !imgFailed) {
     return (
       <span
         className={`relative inline-flex rounded-lg overflow-hidden shrink-0 ${loaded ? '' : 'art-loading'}`}

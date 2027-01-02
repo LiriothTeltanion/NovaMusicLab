@@ -35,11 +35,13 @@ const DEMO_SAMPLE_RATE = 44_100;
 class ListeningStop extends Error {
   failure: ListeningFailure;
   seconds: number | null;
+  limitSeconds: number | null;
 
-  constructor(failure: ListeningFailure, seconds: number | null = null) {
+  constructor(failure: ListeningFailure, seconds: number | null = null, limitSeconds: number | null = null) {
     super(failure);
     this.failure = failure;
     this.seconds = seconds;
+    this.limitSeconds = limitSeconds;
   }
 }
 
@@ -52,7 +54,8 @@ async function decodeWav(file: Blob, maxDecodedBytes: number): Promise<{ sampleR
   const format = await readWavFormat(read, file.size);
   if (!format) throw new ListeningStop('unsupported');
   const seconds = format.frameCount / format.sampleRate;
-  if (format.frameCount * format.channelCount * 4 > maxDecodedBytes) throw new ListeningStop('too-long', seconds);
+  const limitSeconds = maxDecodedBytes / (format.sampleRate * format.channelCount * 4);
+  if (seconds > limitSeconds) throw new ListeningStop('too-long', seconds, limitSeconds);
   const channels = Array.from({ length: format.channelCount }, () => new Float32Array(format.frameCount));
   const framesPerBlock = Math.floor(BLOCK_BYTES / format.blockAlign);
   for (let frame = 0; frame < format.frameCount; frame += framesPerBlock) {
@@ -91,7 +94,7 @@ async function handle(request: ListeningRequest): Promise<void> {
 workerScope.addEventListener('message', (event) => {
   handle(event.data).catch((error: unknown) => {
     const stop = error instanceof ListeningStop ? error : new ListeningStop('failed');
-    workerScope.postMessage({ type: 'failed', failure: stop.failure, seconds: stop.seconds });
+    workerScope.postMessage({ type: 'failed', failure: stop.failure, seconds: stop.seconds, limitSeconds: stop.limitSeconds });
   });
 });
 

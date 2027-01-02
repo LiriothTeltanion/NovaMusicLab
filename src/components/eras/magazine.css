@@ -1,0 +1,374 @@
+/* One year as an issue of a magazine: the cover in its own inks, then the
+   people, the song and the figures on the room's paper. Only the opening is a
+   dark island; everything after it takes the visitor's theme. */
+@property --era-deep { syntax: '<color>'; inherits: true; initial-value: #050b18; }
+@property --era-dark { syntax: '<color>'; inherits: true; initial-value: #0f2140; }
+@property --era-hot { syntax: '<color>'; inherits: true; initial-value: #8b7bff; }
+@property --era-light { syntax: '<color>'; inherits: true; initial-value: #dff4ff; }
+
+.era-issue {
+  --era-bleed: 1rem;
+  --era-dir: 1;
+  --era-face: var(--font-feature, var(--font-display));
+  --era-turn: var(--motion-narrative, 560ms);
+  display: grid;
+  gap: clamp(3.25rem, 2rem + 4.5cqi, 6rem);
+  min-width: 0;
+  color: var(--type-ink-strong);
+}
+
+@media (min-width: 768px) { .era-issue { --era-bleed: 2rem; } }
+[dir='rtl'] .era-issue { --era-dir: -1; }
+:root[lang='he'] .era-issue { --era-face: 'Archivo', var(--font-hebrew); }
+
+.era-issue > * { min-width: 0; }
+
+.era-opening h3,
+.era-person h4,
+.era-song h4 {
+  font-family: var(--era-face);
+  font-stretch: 84%;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+[dir='rtl'] :is(.era-opening h3, .era-person h4, .era-song h4) { letter-spacing: -0.01em; line-height: 1.06; }
+
+.era-note { max-width: 62ch; font-size: 0.875rem; line-height: 1.6; color: var(--type-ink-muted); }
+
+/* ── Opening ───────────────────────────────────────────────────────────── */
+.era-opening {
+  --era-cover: clamp(15rem, 40cqi, 31rem);
+  position: relative;
+  display: grid;
+  margin-inline: calc(-1 * var(--era-bleed));
+  overflow: clip;
+  isolation: isolate;
+  scroll-margin-block-start: calc(var(--nova-sticky-shell-height, 10rem) + 0.5rem);
+  background-color: var(--era-deep);
+  background-image:
+    radial-gradient(70% 90% at 30% 24%, color-mix(in srgb, var(--era-hot) 24%, transparent), transparent 72%),
+    linear-gradient(115deg, var(--era-dark), var(--era-deep) 74%);
+  transition: --era-deep var(--era-turn) ease, --era-dark var(--era-turn) ease, --era-hot var(--era-turn) ease, --era-light var(--era-turn) ease;
+}
+
+.era-opening__words {
+  display: grid;
+  align-content: center;
+  gap: clamp(1rem, 2.1cqi, 1.6rem);
+  min-width: 0;
+  padding: clamp(1.75rem, 4cqi, 3rem) var(--era-bleed);
+}
+
+.era-opening h3 { font-size: clamp(2.3rem, 1.3rem + 4cqi, 4.5rem); color: #fff; }
+.era-opening h3:focus { outline: none; }
+.era-opening h3:focus-visible { outline: 2px solid var(--era-light); outline-offset: 0.5rem; }
+
+.era-opening__total { display: grid; gap: 0.5rem; line-height: 1.4; color: color-mix(in srgb, #fff 88%, var(--era-hot)); }
+.era-opening__total strong {
+  font-family: var(--era-face);
+  font-size: clamp(3.75rem, 2rem + 6.4cqi, 7.25rem);
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  color: var(--era-light);
+}
+
+.era-opening__text { max-width: 58ch; font-size: 1.0625rem; line-height: 1.58; color: color-mix(in srgb, #fff 90%, var(--era-hot)); }
+
+@container nova-room (min-width: 36rem) {
+  .era-opening { grid-template-columns: var(--era-cover) minmax(0, 1fr); }
+  .era-opening__words { padding-inline: clamp(1.5rem, 4cqi, 3.5rem) max(var(--era-bleed), 4cqi); }
+  .era-stand { aspect-ratio: auto; min-height: calc(var(--era-cover) * 1.5); }
+}
+
+/* ── The pile of covers ────────────────────────────────────────────────── */
+.era-stand {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 2 / 3;
+  cursor: grab;
+  perspective: 2400px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.era-stand[data-drag] { cursor: grabbing; }
+
+.era-stand__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  backface-visibility: hidden;
+  transform-origin: 0 50%;
+  transition: transform var(--era-turn) cubic-bezier(0.45, 0.03, 0.2, 1);
+}
+
+[dir='rtl'] .era-stand__sheet { transform-origin: 100% 50%; }
+
+.era-stand__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--era-turn) ease;
+}
+
+.era-stand__sheet[data-place='turned'] {
+  z-index: 4;
+  visibility: hidden;
+  transform: rotateY(calc(var(--era-dir) * -102deg));
+  transition: transform var(--era-turn) cubic-bezier(0.45, 0.03, 0.2, 1), visibility 0s var(--era-turn);
+}
+
+.era-stand__sheet[data-place='turned'][data-near] { z-index: 3; }
+.era-stand__sheet[data-place='turned']::after { opacity: 0.55; }
+.era-stand__sheet[data-place='under'] { z-index: 0; visibility: hidden; transition: visibility 0s var(--era-turn); }
+.era-stand__sheet[data-place='under'][data-near] { z-index: 1; }
+
+/* Under the finger the cover follows, without a transition of its own. */
+.era-stand[data-drag='next'] [data-place='front'] { transform: rotateY(calc(var(--era-dir) * var(--era-drag, 0) * -102deg)); transition: none; }
+.era-stand[data-drag='next'] [data-place='front']::after { opacity: calc(var(--era-drag, 0) * 0.55); transition: none; }
+.era-stand[data-drag='next'] [data-place='under'][data-near] { visibility: visible; transition: none; }
+.era-stand[data-drag='previous'] [data-place='turned'][data-near] {
+  visibility: visible;
+  transform: rotateY(calc(var(--era-dir) * (1 - var(--era-drag, 0)) * -102deg));
+  transition: none;
+}
+.era-stand[data-drag='previous'] [data-place='turned'][data-near]::after { opacity: calc((1 - var(--era-drag, 0)) * 0.55); transition: none; }
+
+/* A cover that was not in the pile comes back from the turned side. */
+@starting-style {
+  .era-stand__sheet[data-arrives] { transform: rotateY(calc(var(--era-dir) * -102deg)); }
+}
+
+.era-turns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.era-turns p { flex: 1 1 12rem; font-size: 0.875rem; line-height: 1.45; color: color-mix(in srgb, #fff 78%, var(--era-hot)); }
+
+.era-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--era-light) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--era-light) 36%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+  color: #fff;
+  text-align: start;
+  touch-action: manipulation;
+}
+
+.era-turn[data-side='next'] { flex-direction: row-reverse; text-align: end; }
+.era-turn svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--era-light); }
+.era-turn > span { display: grid; gap: 0.1rem; line-height: 1.15; }
+.era-turn small { font-size: 0.8125rem; color: color-mix(in srgb, #fff 82%, var(--era-hot)); }
+.era-turn b { font-family: var(--era-face); font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 780; }
+.era-turn:hover { background: color-mix(in srgb, var(--era-light) 20%, transparent); }
+.era-turn:focus-visible { outline: 2px solid var(--era-light); outline-offset: 3px; }
+.era-turn[aria-disabled] { opacity: 0.42; cursor: default; }
+
+/* ── Twelve months ─────────────────────────────────────────────────────── */
+.era-months { display: grid; gap: 0.6rem; min-width: 0; margin: 0; }
+.era-months figcaption { font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, #fff 86%, var(--era-hot)); }
+.era-months__none { max-width: 48ch; font-size: 1rem; line-height: 1.55; color: color-mix(in srgb, #fff 86%, var(--era-hot)); }
+
+.era-months__plot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2px, 0.9cqi, 0.6rem);
+  height: clamp(8.5rem, 15cqi, 11rem);
+}
+
+.era-month { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.4rem; min-width: 0; }
+.era-month__bar { position: relative; margin-block-start: 1.35rem; border-block-end: 1px solid color-mix(in srgb, var(--era-light) 42%, transparent); }
+.era-month[data-silent] .era-month__bar { border-block-end-style: dotted; }
+.era-month__now,
+.era-month__then { position: absolute; inset-inline: 0; bottom: 0; border-radius: 2px 2px 0 0; transition: height var(--era-turn) var(--motion-ease, ease); }
+.era-month__now { height: calc(var(--now) * 100%); background: linear-gradient(to top, color-mix(in srgb, var(--era-hot) 64%, var(--era-deep)), var(--era-hot)); }
+.era-month__then { height: calc(var(--then) * 100%); inset-inline: -2px; border: 1px solid color-mix(in srgb, var(--era-light) 58%, transparent); border-block-end: 0; }
+.era-month[data-peak] .era-month__now { background: linear-gradient(to top, var(--era-hot), var(--era-light)); }
+
+.era-month__plays {
+  position: absolute;
+  bottom: calc(var(--now) * 100% + 0.3rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.era-month__name { font-size: 0.8125rem; line-height: 1; text-align: center; color: color-mix(in srgb, #fff 80%, var(--era-hot)); }
+
+.era-months__exact summary { width: fit-content; min-height: 2rem; cursor: pointer; font-size: 0.9375rem; line-height: 2rem; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--era-light) 60%, transparent); text-underline-offset: 0.25em; color: #fff; }
+.era-months__exact summary:focus-visible { outline: 2px solid var(--era-light); outline-offset: 3px; }
+.era-months__exact table { width: min(100%, 26rem); margin-block-start: 0.5rem; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.era-months__exact :is(th, td) { padding: 0.3rem 0.75rem 0.3rem 0; border-block-end: 1px solid color-mix(in srgb, var(--era-light) 20%, transparent); font-weight: 500; text-align: start; }
+.era-months__exact thead th { font-weight: 700; }
+
+/* ── People ────────────────────────────────────────────────────────────── */
+.era-people { display: grid; gap: clamp(2.25rem, 4.5cqi, 4rem); }
+.era-person { min-width: 0; }
+.era-person__words { display: grid; gap: 0.5rem; min-width: 0; font-size: 1.0625rem; line-height: 1.5; }
+.era-person__words p { max-width: 44ch; }
+.era-person__total,
+.era-person__unseen { font-size: 0.9375rem; color: var(--type-ink-muted); }
+.era-person__photo { margin: 0; }
+.era-person__photo img { display: block; width: 100%; height: auto; object-fit: cover; object-position: var(--focus, 50% 34%); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.era-person__photo figcaption { padding-block-start: 0.5rem; font-size: 0.8125rem; line-height: 1.4; color: var(--type-ink-muted); }
+.era-person__photo a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.era-person__photo a:hover { text-decoration-color: currentColor; }
+.era-person__photo a:focus-visible { outline: 2px solid var(--c1); outline-offset: 3px; }
+
+/* The lead goes edge to edge and its name lies across the faded side of the photo. */
+.era-person--lead { position: relative; display: grid; gap: 1rem; }
+.era-person--lead h4 { margin-block-end: 0.5rem; font-size: clamp(3rem, 1.2rem + 8.2cqi, 7.75rem); line-height: 0.86; }
+[dir='rtl'] .era-person--lead h4 { line-height: 0.98; }
+.era-person--lead:is([data-photo='wide'], [data-photo='tall']) { margin-inline: calc(-1 * var(--era-bleed)); gap: 0; }
+.era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__photo { display: contents; }
+.era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__words { position: relative; z-index: 1; padding-inline: var(--era-bleed); }
+.era-person--lead:is([data-photo='wide'], [data-photo='tall']) figcaption { order: 3; padding: 0.9rem var(--era-bleed) 0; }
+.era-person--lead[data-photo='wide'] img { aspect-ratio: 6 / 5; mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+.era-person--lead[data-photo='tall'] img { aspect-ratio: 4 / 5; mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+.era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__words { margin-block-start: clamp(-4.5rem, -14cqi, -2.5rem); }
+.era-person--lead[data-photo='print'] img { width: auto; max-width: min(100%, 26rem); max-height: 32rem; border-radius: 3px; box-shadow: 0 0 0 0.5rem #f4f6fa, 0 1.5rem 3rem -1rem rgb(2 8 20 / 0.6); margin: 0.5rem; }
+.era-person--lead[data-photo='none'] h4 { font-size: clamp(3.75rem, 15cqi, 13rem); line-height: 0.82; }
+.era-person--lead[data-photo='none'] .era-person__unseen { order: 2; }
+
+.era-people__others { display: grid; gap: clamp(2rem, 4cqi, 3rem); }
+.era-person:not(.era-person--lead) { display: grid; align-content: start; gap: 1rem; }
+.era-person:not(.era-person--lead) img { aspect-ratio: 3 / 2; border-radius: 3px; }
+.era-person:not(.era-person--lead) h4 { font-size: clamp(1.75rem, 1.2rem + 2cqi, 2.9rem); }
+.era-person:not(.era-person--lead)[data-photo='none'] { align-content: end; padding-block-start: 1.25rem; border-block-start: 1px solid color-mix(in srgb, var(--fg) 26%, transparent); }
+.era-person:not(.era-person--lead)[data-photo='none'] h4 { font-size: clamp(2.5rem, 1rem + 7cqi, 5.5rem); line-height: 0.88; }
+.era-person:not(.era-person--lead)[data-photo='none'] .era-person__unseen { order: 2; }
+
+@container nova-room (min-width: 48rem) {
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) img { grid-row: 1; grid-column: 5 / -1; }
+  .era-person--lead[data-photo='wide'] img { aspect-ratio: 16 / 10; }
+  .era-person--lead[data-photo='tall'] img { grid-column: 7 / -1; max-height: 46rem; }
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) img { mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.3) 14%, #000 48%); }
+  [dir='rtl'] .era-person--lead:is([data-photo='wide'], [data-photo='tall']) img { mask-image: linear-gradient(to left, transparent, rgb(0 0 0 / 0.3) 14%, #000 48%); }
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__words { grid-row: 1; grid-column: 1 / 8; align-self: end; margin-block: 0 clamp(1rem, 3cqi, 2.5rem); }
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) figcaption { grid-row: 2; grid-column: 5 / -1; justify-self: end; }
+
+  /* The page's own colour behind the words, wherever they run over the photo. */
+  .era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__words::before {
+    content: '';
+    position: absolute;
+    inset: -3rem -4rem -2rem 0;
+    z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 82%, transparent) 40%, transparent);
+  }
+  [dir='rtl'] .era-person--lead:is([data-photo='wide'], [data-photo='tall']) .era-person__words::before { inset: -3rem 0 -2rem -4rem; }
+
+  .era-person--lead[data-photo='print'] { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: clamp(2rem, 5cqi, 4rem); }
+  .era-person--lead[data-photo='print'] .era-person__photo { order: 2; }
+
+  .era-people__others[data-count='2'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+  .era-people__others[data-count='2'] > :last-child img { aspect-ratio: 5 / 4; }
+  .era-people__others[data-count='1'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .era-people__others[data-count='1'] > :only-child { grid-column: 2; }
+}
+
+/* ── The song ──────────────────────────────────────────────────────────── */
+.era-song { display: grid; gap: clamp(1.5rem, 4cqi, 3rem); align-items: center; }
+.era-song__words { display: grid; gap: 0.5rem; min-width: 0; font-size: 1.0625rem; line-height: 1.5; }
+.era-song h4 { font-size: clamp(2.3rem, 1.1rem + 4.8cqi, 5rem); margin-block-end: 0.35rem; }
+.era-song__place { font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+
+.era-sleeve { position: relative; width: min(100%, 36rem); aspect-ratio: 1.48; container: era-sleeve / inline-size; }
+.era-sleeve__cover {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: 5cqi;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(155deg, #1d6fb8, #0a2450 78%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16) inset, 0 2.2cqi 5cqi -1cqi rgb(2 6 14 / 0.62);
+  color: #f4f9ff;
+  font-family: var(--era-face);
+}
+.era-sleeve__cover p { max-width: 100%; overflow-wrap: break-word; }
+.era-sleeve__cover p:first-child { font-size: clamp(1rem, 8.4cqi, 3.2rem); font-stretch: 84%; font-weight: 780; letter-spacing: -0.02em; line-height: 0.98; }
+.era-sleeve__cover p:nth-child(2) { font-size: clamp(0.875rem, 3.6cqi, 1.35rem); font-weight: 500; }
+.era-sleeve__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 420ms ease; }
+.era-sleeve__cover img[data-loaded='true'] { opacity: 1; }
+.era-sleeve__disc {
+  position: absolute;
+  inset-block: 2.5%;
+  inset-inline-end: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #04070d 0 1.3%, #cfd9e6 1.5% 2.2%, transparent 2.4%),
+    radial-gradient(circle, #2f9fe0 0 17%, #0c1220 17.4% 18.4%, transparent 18.6%),
+    conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.16) 13%, transparent 19% 56%, rgb(255 255 255 / 0.12) 62%, transparent 69%),
+    repeating-radial-gradient(circle, #0a0e17 0 1.5px, #202a3b 1.5px 2.2px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset, 0 2cqi 4cqi -1.4cqi rgb(2 6 14 / 0.8);
+}
+
+@container nova-room (min-width: 48rem) {
+  .era-song { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+}
+
+/* ── Centre pages, colophon and the issues on either side ──────────────── */
+.era-centre { display: grid; gap: 2rem; }
+.era-centre > * { min-width: 0; }
+
+.era-colophon { display: grid; gap: 1rem; padding-block-start: 1.5rem; border-block-start: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); font-size: 0.9375rem; line-height: 1.6; color: var(--type-ink-muted); }
+.era-colophon h4 { font-family: var(--era-face); font-size: 1.375rem; font-weight: 760; letter-spacing: -0.015em; color: var(--type-ink-strong); }
+.era-colophon dl { display: grid; gap: 1rem clamp(1.5rem, 3cqi, 2.5rem); margin: 0; }
+.era-colophon dt { font-weight: 700; color: var(--type-ink-strong); }
+.era-colophon dd { margin: 0; }
+.era-colophon > p { max-width: 82ch; }
+
+@container nova-room (min-width: 48rem) { .era-colophon dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.era-shelf { display: grid; gap: clamp(1.5rem, 4cqi, 3rem); align-items: end; }
+.era-shelf__issue { display: grid; grid-template-columns: clamp(8.5rem, 30cqi, 11rem) minmax(0, 1fr); align-items: end; gap: clamp(1rem, 2.5cqi, 1.75rem); text-align: start; color: var(--type-ink-strong); }
+.era-shelf__cover { display: block; box-shadow: 0 1.5rem 2.5rem -1.25rem rgb(2 8 20 / 0.7); transition: translate var(--motion-navigation, 280ms) var(--motion-ease, ease); }
+.era-shelf__issue:hover .era-shelf__cover { translate: 0 -0.4rem; }
+.era-shelf__issue:focus-visible { outline: 2px solid var(--c1); outline-offset: 0.5rem; }
+.era-shelf__words { display: grid; gap: 0.35rem; min-width: 0; padding-block-end: 0.25rem; }
+.era-shelf__words small { font-size: 0.9375rem; color: var(--type-ink-muted); }
+.era-shelf__words b { font-family: var(--era-face); font-size: clamp(2.5rem, 1.5rem + 4cqi, 4.5rem); font-stretch: 80%; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85; }
+.era-shelf__words span { font-size: 1.0625rem; line-height: 1.4; text-wrap: balance; }
+
+@container nova-room (min-width: 48rem) {
+  .era-shelf { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .era-shelf__issue[data-side='next'] { grid-column: 2; grid-template-columns: minmax(0, 1fr) clamp(11rem, 24cqi, 17rem); text-align: end; }
+  .era-shelf__issue[data-side='next'] .era-shelf__cover { order: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .era-opening, .era-stand__sheet, .era-stand__sheet::after, .era-month__now, .era-month__then, .era-sleeve__cover img, .era-shelf__cover { transition: none !important; }
+  .era-stand[data-drag] .era-stand__sheet[data-place='front'] { transform: none; }
+}
+
+[data-motion='static'] :is(.era-opening, .era-stand__sheet, .era-month__now, .era-month__then, .era-sleeve__cover img, .era-shelf__cover) { transition: none !important; }
+[data-motion='static'] .era-stand__sheet::after { transition: none !important; }
+[data-motion='static'] .era-stand[data-drag] .era-stand__sheet[data-place='front'] { transform: none; }
+
+@media (forced-colors: active) {
+  .era-turn, .era-month__now { border: 1px solid CanvasText; }
+}

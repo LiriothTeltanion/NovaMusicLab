@@ -595,19 +595,24 @@
 }
 
 /* The restore notice stays readable without covering the mobile room dock. */
-.nova-restore-toast {
+.nova-restore-toast.glass-panel {
+  /* The legacy glass token uses position: relative. Anchor restored/archive
+     notices to the viewport explicitly so left + natural width cannot expand
+     a mobile visitor's document by the 12px inset. */
+  position: fixed;
+  max-inline-size: calc(100% - 1.5rem);
   right: 0.75rem;
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
   left: 0.75rem;
 }
 
-.nova-restore-toast--above-dock {
+.nova-restore-toast--above-dock.glass-panel {
   bottom: calc(5.9rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
-  .nova-restore-toast,
-  .nova-restore-toast--above-dock {
+  .nova-restore-toast.glass-panel,
+  .nova-restore-toast--above-dock.glass-panel {
     right: 1rem;
     bottom: 1rem;
     left: auto;

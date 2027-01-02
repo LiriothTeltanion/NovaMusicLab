@@ -20,6 +20,10 @@ import portrait16 from '../assets/portraits/tokio-hotel-330.jpg';
 import portrait17 from '../assets/portraits/omnium-gatherum-330.jpg';
 import portrait18 from '../assets/portraits/alcest-330.jpg';
 
+import portraitMember0 from '../assets/portraits/george-clarke-member-330.jpg';
+import portraitMember1 from '../assets/portraits/winterhalter-member-330.jpg';
+import portraitMember2 from '../assets/portraits/bilmuri-295.jpg';
+
 // Match the exact size and source, not a display name: no namesake or custom
 // override can receive a different artist, and a changed source fails closed.
 const local = new Map<string, string>([
@@ -44,6 +48,15 @@ const local = new Map<string, string>([
   ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Tokiohotel.jpg/330px-Tokiohotel.jpg", portrait16],
   ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Omnium_Gatherum_John_Smith_2019_%282%29.jpg/330px-Omnium_Gatherum_John_Smith_2019_%282%29.jpg", portrait17],
   ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/20200229_03_Alcest_%2849605436357%29.jpg/330px-20200229_03_Alcest_%2849605436357%29.jpg", portrait18],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Deafheaven%20%40%20A%20Colossal%20Weekend%202017%2037%20Crop.jpg?width=330", portraitMember0],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Deafheaven%20%40%20A%20Colossal%20Weekend%202017%2037%20Crop.jpg?width=500", portraitMember0],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Deafheaven%20%40%20A%20Colossal%20Weekend%202017%2037%20Crop.jpg?width=960", portraitMember0],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Alcest%20%40%20Prophecy%20Fest%202016%2013.jpg?width=330", portraitMember1],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Alcest%20%40%20Prophecy%20Fest%202016%2013.jpg?width=500", portraitMember1],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Alcest%20%40%20Prophecy%20Fest%202016%2013.jpg?width=960", portraitMember1],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Johnny%20Franck%20Live.jpg?width=330", portraitMember2],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Johnny%20Franck%20Live.jpg?width=500", portraitMember2],
+  ["https://commons.wikimedia.org/wiki/Special:FilePath/Johnny%20Franck%20Live.jpg?width=960", portraitMember2],
 ]);
 
 export function localPortraitFor(url: string | undefined): string | undefined {

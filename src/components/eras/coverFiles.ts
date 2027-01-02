@@ -1,9 +1,10 @@
 import files from './coverFiles.json';
 
 /**
- * Covers of the public museum that are already painted on disk. `plate` is a
- * generated illustration; `code` is the same drawing a visitor's browser makes,
- * saved once so the first look does not wait.
+ * Covers of the public museum that are already on disk. `plate` is a generated
+ * illustration; `code` is the same drawing a visitor's browser makes, saved
+ * once. To publish another one, add `era-YEAR.webp` (and `.avif`) to
+ * `public/visuals/eras/` and its row to `coverFiles.json`.
  */
 export interface CoverFile {
   kind: 'plate' | 'code';
@@ -23,5 +24,4 @@ export function coverFileFor(year: number, fingerprint: string, isPublicMuseum: 
   return file.kind === 'plate' || file.fingerprint === fingerprint ? file : null;
 }
 
-export const coverUrl = (year: number, small: boolean, format: 'webp' | 'avif') =>
-  `${import.meta.env.BASE_URL}visuals/eras/${year}${small ? '-s' : ''}.${format}`;
+export const coverUrl = (year: number, format: 'webp' | 'avif') => `${import.meta.env.BASE_URL}visuals/eras/era-${year}.${format}`;

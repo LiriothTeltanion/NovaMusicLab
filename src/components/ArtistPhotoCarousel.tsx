@@ -1,3 +1,4 @@
+import { mediaImage } from './mediaPolicy';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import ArtistAvatar from './ArtistAvatar';
@@ -22,8 +23,8 @@ export default function ArtistPhotoCarousel({ name, size = 88, intervalMs = 7000
   const continuousMotion = useContinuousMotion();
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const photos = useMemo(
-    () => getArtistGallery(name).filter(p => !failed.has(p.url)),
-    [name, failed],
+    () => getArtistGallery(name).filter(p => !failed.has(p.url) && mediaImage(p.url, size)),
+    [name, failed, size],
   );
   const [index, setIndex] = useState(() => getDailyPhotoIndex(name, photos.length));
 
@@ -60,7 +61,7 @@ export default function ArtistPhotoCarousel({ name, size = 88, intervalMs = 7000
       {photos.map((photo, i) => (
         <img
           key={photo.url}
-          src={photo.url}
+          src={mediaImage(photo.url, size)}
           alt={i === active ? name : ''}
           loading={i === active ? 'eager' : 'lazy'}
           decoding="async"

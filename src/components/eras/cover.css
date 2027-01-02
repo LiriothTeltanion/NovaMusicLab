@@ -1,5 +1,5 @@
-/* One magazine, twelve covers. Every measure hangs from the cover's own width,
-   so the same sheet works on the stand, on the opening page and on the shelf. */
+/* One magazine, one cover a year. Every measure hangs from the cover's own
+   width, so the same sheet works on the opening page and beside a link. */
 .era-cover {
   container-type: inline-size;
   position: relative;
@@ -14,6 +14,13 @@
   color: #fff;
   font-family: var(--font-feature, var(--font-display));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cover-light) 22%, transparent);
+}
+
+.era-cover--bleed {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .era-cover__ground,
@@ -41,6 +48,10 @@
 }
 
 .era-cover__light { mix-blend-mode: screen; }
+
+/* The barcode keeps the corner the cover lines leave free. */
+.era-cover__barcode { transform: translate(690px, 1352px); }
+[dir='rtl'] .era-cover__barcode { transform: translate(60px, 1352px); }
 
 .era-cover__masthead {
   position: absolute;
