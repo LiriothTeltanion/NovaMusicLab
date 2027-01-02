@@ -1,9 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../context/AppContext';
 import ArtistAvatar, { getArtistPrimaryImageUrl, getOpenKnowledgeArtistImageUrl } from './ArtistAvatar';
+import { localPortraitFor } from './localPortraits';
 import { ensureArtistPhotoMap } from './artistPhotoMap';
+
+afterEach(cleanup);
 
 function avatar(name: string) {
   return (
@@ -109,5 +112,46 @@ describe('ArtistAvatar', () => {
     }
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('img', { name: 'Jonny Craig' })).toBeInTheDocument();
+  });
+});
+
+describe('reviewed local portraits', () => {
+  it('covers every eligible daily satellite, not just the four shown today', async () => {
+    // The normal jsdom fixture is deliberately not the published constellation.
+    const { default: publicMuseum } = await vi.importActual<{ default: typeof import('../data/music_dna_compiled.json') }>(
+      '../data/music_dna_compiled.json',
+    );
+    const candidates = publicMuseum.top_artists.slice(0, 24)
+      .map(artist => getOpenKnowledgeArtistImageUrl(artist.name, 96))
+      .filter((url): url is string => url !== null);
+    const paths = candidates.map(localPortraitFor);
+    expect(paths.length).toBeGreaterThanOrEqual(18);
+    expect(paths).not.toContain(undefined);
+    expect(new Set(paths).size).toBe(paths.length);
+    const anchor = getOpenKnowledgeArtistImageUrl(publicMuseum.top_artists[0].name, 320);
+    expect(localPortraitFor(anchor ?? undefined)).toContain('-960');
+  });
+
+  it('falls back to the same Commons file when the local thumbnail fails', () => {
+    render(avatar('Deafheaven'));
+    const photo = () => screen.getByRole('img', { name: 'Deafheaven' });
+    const original = getOpenKnowledgeArtistImageUrl('Deafheaven', 64);
+    expect(photo().getAttribute('srcset')).toContain('deafheaven-330');
+    fireEvent.error(photo());
+    expect(photo()).not.toHaveAttribute('srcset');
+    expect(photo()).toHaveAttribute('src', original);
+    fireEvent.load(photo());
+    expect(photo()).toHaveClass('opacity-100');
+  });
+
+  it('does not replace a different selected photograph with a local namesake', () => {
+    render(
+      <AppProvider>
+        <ArtistAvatar name="Alcest" overrideSrc="https://example.org/custom.jpg" tooltip={false} />
+      </AppProvider>,
+    );
+    const image = screen.getByRole('img', { name: 'Alcest' });
+    expect(image).not.toHaveAttribute('srcset');
+    expect(image).toHaveAttribute('src', 'https://example.org/custom.jpg');
   });
 });

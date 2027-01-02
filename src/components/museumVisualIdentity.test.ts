@@ -4,6 +4,7 @@ import {
   MUSEUM_CHAPTER_TABS,
   MUSEUM_VISUAL_IDENTITY,
   MOTION_MODES,
+  DEFAULT_MOTION_MODE,
   museumVisualFor,
 } from './museumVisualIdentity';
 
@@ -20,6 +21,7 @@ describe('Living Sonic Cartography registry', () => {
   });
 
   it('keeps the three explicit motion tiers and a safe visual fallback', () => {
+    expect(DEFAULT_MOTION_MODE).toBe('expressive');
     expect(MOTION_MODES).toEqual(['expressive', 'calm', 'static']);
     expect(museumVisualFor('not-a-room')).toBe(MUSEUM_VISUAL_IDENTITY.dashboard);
   });

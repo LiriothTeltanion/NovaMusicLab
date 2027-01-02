@@ -49,3 +49,9 @@ The repository contains original Nova Music Lab interface code, design, generate
 - **Third-party artwork** — linked as remote presentation references and never claimed as locally owned; compact, source-aware metadata may be bundled under its applicable terms. Rights stay with the original holders, as described above.
 
 Each stable release must continue to document separate treatment where appropriate for software code, original creative content, public datasets and third-party media.
+
+## Cover photographs
+
+The 19 local thumbnail files in [src/assets/portraits](./src/assets/portraits) are unchanged Wikimedia Commons images. Two resolutions are provided for Bring Me the Horizon. The images are clipped only in the browser. The [credit page](./public/portrait-credits.html) lists the creator, original and license for each photograph. These files do not inherit the software license.
+
+Content-hashed local URLs are used for exact matches in the existing public portrait catalog. The existing remote image remains a fallback. This does not enable downloads for unknown members, proxy external assets, or add third-party origins. The service worker can retain local thumbnails after a visit; previously unseen photos may still require a connection.

@@ -3,7 +3,7 @@ import { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import AnimatedParticles from './AnimatedParticles';
 import RoomAtmosphere from './RoomAtmosphere';
-import { museumVisualFor, type MotionMode } from './museumVisualIdentity';
+import { DEFAULT_MOTION_MODE, museumVisualFor, type MotionMode } from './museumVisualIdentity';
 
 interface DynamicMuseumBackgroundProps {
   activeTab: string;
@@ -133,7 +133,7 @@ function buildHaloRings(density: number, amplitude: number) {
 export default function DynamicMuseumBackground({
   activeTab,
   data,
-  motionMode = 'calm',
+  motionMode = DEFAULT_MOTION_MODE,
   onLiveChange,
 }: DynamicMuseumBackgroundProps) {
   const { tc } = useApp();

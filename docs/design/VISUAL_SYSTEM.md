@@ -52,8 +52,8 @@ Remote photographs progressively reveal over deterministic local cartography so 
 
 | Mode | Behavior |
 |---|---|
-| Expressive | Reactive canvas drift and richer atmospheric movement. |
-| Calm | Default; no continuous canvas RAF, with slower low-cost CSS ambience retained. |
+| Expressive | Default; reactive canvas drift and richer atmospheric movement. |
+| Calm | Optional; no continuous canvas RAF, with slower low-cost CSS ambience retained. |
 | Static | Deterministic still atmosphere with no autonomous movement. |
 
 The system reduced-motion preference takes priority over the UI selection. Visibility changes pause expressive loops, resizes preserve relative canvas geometry, and decorative layers remain `aria-hidden` and pointer-transparent.
@@ -65,3 +65,7 @@ The system reduced-motion preference takes priority over the UI selection. Visib
 - Hebrew mirrors layout direction while data plots retain explicit left-to-right geometry.
 - Focus states remain visible; programmatic room headings are focusable without a decorative outline.
 - New room visuals belong in the shared registry rather than one-off component maps.
+
+### Motion preference compatibility
+
+Expressive is the default. Only an explicit press of the motion control persists a new selection. The cover accepts `?motion=expressive` to preview full motion for a browser where a previous release saved Calm automatically. This does not overwrite a saved choice. Static and system reduced motion always take priority.

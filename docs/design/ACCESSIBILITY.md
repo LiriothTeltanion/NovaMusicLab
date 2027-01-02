@@ -10,7 +10,7 @@ Nova Music Lab treats accessibility as part of analytical trust. A chart or muse
 - Text alternatives for meaningful images and decorative hiding for purely ornamental art.
 - Exact-value tables or equivalent summaries for quantitative charts.
 - Formula-safe CSV export where tabular download is offered.
-- Expressive, Calm and Static atmosphere controls. Calm is the default; Static removes autonomous atmosphere animation.
+- Expressive, Calm and Static atmosphere controls. Expressive is the default; Static removes autonomous atmosphere animation.
 - The operating-system reduced-motion preference overrides the selected mode for transitions and canvas art.
 - Repository banner/social artwork is static, avoiding motion in README and link previews.
 - No essential state communicated by color or emoji alone.
