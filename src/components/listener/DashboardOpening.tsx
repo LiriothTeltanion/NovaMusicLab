@@ -67,17 +67,17 @@ export default function DashboardOpening({
   if (!story) return standfirst;
 
   return (
-    <div ref={stageRef} data-seen={seen} className="lst-opening">
-      <div className="lst-opening__copy">
+    <div ref={stageRef} data-seen={seen} className="lst-front lst-opening">
+      <div className="lst-front__copy">
         <h2 className="studio-headline lst-headline lst-headline--lead" aria-live="polite">
           {wordArtistHeadline(pickArtistHeadline(story, data.top_tracks.length), lang)}
         </h2>
         {standfirst}
       </div>
 
-      <ArtistPicture key={story.name} story={story} lang={lang} priority={story.rank === 1} className="lst-opening__picture" />
+      <ArtistPicture key={story.name} story={story} lang={lang} priority={story.rank === 1} className="lst-front__picture" />
 
-      <div className="lst-opening__facts">
+      <div className="lst-front__facts">
         <ArtistFactSheet story={story} lang={lang} />
         <button type="button" className="lst-button" onClick={() => onOpenArtist(story.name)} aria-label={openArtistLabel(story.name)}>
           <span>{copy.more}</span>

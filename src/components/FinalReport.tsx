@@ -239,8 +239,8 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
 
   return (
     <StudioRoom className="lst min-w-0 overflow-x-clip" dir={directionFor(lang)}>
-      <section ref={coverRef} data-seen={coverSeen} className="lst-spread" aria-labelledby="liner-cover">
-        <div className="lst-span-7 grid content-start gap-7">
+      <section ref={coverRef} data-seen={coverSeen} className="lst-front" aria-labelledby="liner-cover">
+        <div className="lst-front__copy">
           <h3 id="liner-cover" className="studio-headline lst-headline lst-headline--lead">
             {tr.coverHeadlinePre}<span>{tr.coverHeadlineHighlight(archiveYearSpan)}</span>{' '}{tr.coverHeadlinePost(archiveYearSpan)}
           </h3>
@@ -248,6 +248,8 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
             {tr.coverSubtitlePre}<bdi dir="auto" className="font-semibold text-[var(--lst-ink)]">{profile.alias}</bdi>.{' '}
             {tr.coverBadge.split(' · ').join(', ')}.
           </p>
+        </div>
+        <div className="lst-front__facts">
           <dl className="liner-stats">
             {[
               { label: tr.statScrobbles, value: m.total_plays },
@@ -266,7 +268,7 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
             <span>{tr.printButton}</span>
           </button>
         </div>
-        {leader && <ArtistPicture story={leader} lang={lang} priority className="lst-span-5" />}
+        {leader && <ArtistPicture story={leader} lang={lang} priority className="lst-front__picture" />}
       </section>
 
       <SectionNarrative content={t.deepNarratives.report} accent="c1" />

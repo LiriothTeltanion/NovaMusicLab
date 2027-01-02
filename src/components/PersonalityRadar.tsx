@@ -74,16 +74,18 @@ export default function PersonalityRadar({ data }: PersonalityRadarProps) {
 
   return (
     <StudioRoom className="lst min-w-0 overflow-x-clip" dir={directionFor(lang)}>
-      <section ref={openingRef} data-seen={openingSeen} className="lst-spread" aria-labelledby="mixer-opening">
-        <div className="lst-span-7 grid content-start gap-6">
+      <section ref={openingRef} data-seen={openingSeen} className="lst-front" aria-labelledby="mixer-opening">
+        <div className="lst-front__copy">
           <h2 id="mixer-opening" className="studio-headline lst-headline lst-headline--lead">
             {leadKey && leadStory ? copy.opening(words.traitLabels[leadKey], leadStory.name) : copy.openingEmpty}
           </h2>
+        </div>
+        <div className="lst-front__facts">
           {leadStory
             ? <ArtistFactSheet story={leadStory} lang={lang} show={['plays', 'sound', 'from', 'since', 'record', 'song', 'members', 'led']} />
             : <p className="studio-body">{copy.emptyNote}</p>}
         </div>
-        {leadStory && <ArtistPicture story={leadStory} lang={lang} priority className="lst-span-5" />}
+        {leadStory && <ArtistPicture story={leadStory} lang={lang} priority className="lst-front__picture" />}
       </section>
 
       <SectionNarrative content={t.deepNarratives.personality} accent="c1" />

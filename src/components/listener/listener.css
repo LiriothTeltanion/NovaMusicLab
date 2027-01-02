@@ -118,6 +118,29 @@
   .lst-span-12 { grid-column: 1 / -1; }
 }
 
+/* The first spread of a room. On a phone the picture comes before the facts. */
+.lst-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'picture' 'facts';
+  gap: clamp(1.75rem, 4cqi, 3rem);
+  min-width: 0;
+}
+
+.lst-front__copy { grid-area: copy; display: grid; gap: 1.1rem; align-content: start; }
+.lst-front__picture { grid-area: picture; }
+.lst-front__facts { grid-area: facts; display: grid; gap: 1.75rem; align-content: start; justify-items: start; }
+.lst-front__facts > :is(.lst-facts, dl) { width: 100%; }
+
+@container nova-room (min-width: 56rem) {
+  .lst-front {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'copy picture' 'facts picture';
+    grid-template-rows: auto 1fr auto;
+    column-gap: clamp(2rem, 5cqi, 4.5rem);
+  }
+}
+
 .lst-spread__head {
   display: grid;
   gap: 0.9rem;

@@ -1,30 +1,23 @@
 /* Dashboard: the contents page. Layout only; materials live in listener.css. */
-.lst-opening {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'copy' 'picture' 'facts' 'shelf';
-  gap: clamp(1.75rem, 4cqi, 3rem);
-  min-width: 0;
-}
-
-.lst-opening__copy { grid-area: copy; display: grid; gap: 1.1rem; align-content: start; }
-.lst-opening__facts { grid-area: facts; display: grid; gap: 1.75rem; align-content: start; justify-items: start; }
-.lst-opening__facts .lst-facts { width: 100%; }
-
-.lst-opening__picture { grid-area: picture; }
+.lst-opening { grid-template-areas: 'copy' 'picture' 'facts' 'shelf'; }
 
 .lst-shelf {
   grid-area: shelf;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.6rem, 2.4cqi, 2.25rem);
+  /* Two big records and three smaller ones on a phone, one row of five after that. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2.4cqi, 2.25rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.lst-shelf > li { grid-column: span 2; }
+.lst-shelf > li:nth-child(-n + 2) { grid-column: span 3; }
+
 .lst-shelf__item {
   display: grid;
+  grid-template-rows: auto auto 1fr;
   gap: 0.75rem;
   width: 100%;
   min-height: 2.75rem;
@@ -38,10 +31,11 @@
 .lst-shelf__item[aria-pressed='false'] .lst-disc { transform: translateX(0); }
 .lst-shelf__item[aria-pressed='false']:is(:hover, :focus-visible) .lst-disc { transform: translateX(calc(var(--lst-dir) * 13%)); }
 
-.lst-shelf__text { display: none; }
+.lst-shelf__text { display: grid; grid-row: 3; gap: 0.15rem; align-content: start; }
 
 .lst-shelf__item::after {
   content: '';
+  grid-row: 2;
   height: 2px;
   background: var(--lst-line);
 }
@@ -49,19 +43,12 @@
 .lst-shelf__item[aria-pressed='true']::after { background: var(--lst-lead); }
 
 @container nova-room (min-width: 40rem) {
-  .lst-shelf__text { display: grid; gap: 0.15rem; }
-  .lst-shelf__item { grid-template-rows: auto auto 1fr; }
-  .lst-shelf__item::after { order: -1; grid-row: 2; }
-  .lst-shelf__text { grid-row: 3; }
+  .lst-shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lst-shelf > li:nth-child(n) { grid-column: auto; }
 }
 
 @container nova-room (min-width: 56rem) {
-  .lst-opening {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas: 'copy picture' 'facts picture' 'shelf shelf';
-    grid-template-rows: auto 1fr auto;
-    column-gap: clamp(2rem, 5cqi, 4.5rem);
-  }
+  .lst-opening { grid-template-areas: 'copy picture' 'facts picture' 'shelf shelf'; }
 }
 
 /* ── The archive in one number ─────────────────────────────────────────── */
