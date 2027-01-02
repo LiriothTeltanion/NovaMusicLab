@@ -55,7 +55,7 @@ export default function SectionNarrative({
     <Surface
       as="section"
       variant="utility"
-      className={`rounded-xl border-s-2 sm:rounded-2xl ${compact ? 'p-3 sm:p-4' : 'p-3 sm:p-4 md:p-4'} ${className}`}
+      className={`lt-liner rounded-xl border-s-2 sm:rounded-2xl ${compact ? 'p-3 sm:p-4' : 'p-3 sm:p-4 md:p-4'} ${className}`}
       style={{ borderInlineStartColor: color }}
     >
       <button

@@ -770,3 +770,182 @@
     opacity: 0.28;
   }
 }
+
+
+/* Gallery insignias: original crystal art mounted in engraved display bezels. */
+.museum-chapter__insignia {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  padding: .18rem;
+  border-radius: 22%;
+  border: 1px solid color-mix(in srgb, var(--chapter-primary) 66%, var(--fg));
+  background: linear-gradient(140deg, #ceeefc48, transparent 27%, #00182e90 68%, #67b9e848),
+    color-mix(in srgb, var(--bg) 55%, var(--chapter-primary));
+  box-shadow: inset 0 0 0 2px #07172c8f, inset 0 2px 1px #eaf8ff88,
+    0 4px 9px #020c17a0, 0 0 21px color-mix(in srgb, var(--chapter-primary) 32%, transparent);
+}
+.museum-chapter__insignia .room-crystal { width: 100%; height: 100%; margin: 0; }
+.museum-chapter__insignia img { width: 100%; height: 100%; object-fit: contain; }
+.museum-chapter__metric dt, .museum-chapter__metric dd {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  overflow: visible;
+  min-width: 0;
+}
+.museum-chapter__eyebrow > span { min-width: 0; overflow-wrap: anywhere; }
+.museum-chapter[dir='rtl'] .museum-chapter__eyebrow { letter-spacing: normal; }
+.museum-chapter__metric { box-shadow: inset 0 1px 0 #e4faff26, inset 0 -10px 22px #0715282b, 0 6px 16px #03132628; }
+.museum-chapter[data-motif="timeline"] .museum-chapter__art {
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--chapter-primary) 24%, #071a32), #081426 75%);
+  box-shadow: inset 0 0 0 3px #08132655, inset 0 1px 2px #b0dafa5e, 0 10px 28px #00102059;
+}
+.museum-chapter[data-motif="timeline"] .museum-chapter__art svg { padding: .4rem .2rem 1rem; }
+.museum-chapter[data-motif="timeline"] .museum-chapter__art-caption { color: #c5ecff; }
+@media (min-width: 1100px) {
+  .museum-chapter--cinematic .museum-chapter__art { display: flex; }
+}
+@media (max-width: 680px) {
+  .museum-chapter__insignia { width: 2.4rem; height: 2.4rem; }
+  .museum-chapter[data-motif="timeline"] .museum-chapter__art {
+    position: relative; width: 100%; right: auto; left: auto; top: auto; bottom: auto;
+    margin-top: .75rem; opacity: 1; min-height: 9rem; mask-image: none; -webkit-mask-image: none;
+    border: 1px solid color-mix(in srgb, var(--chapter-primary) 32%, transparent); border-radius: 1rem;
+  }
+  .museum-chapter[data-motif="timeline"] .museum-chapter__art svg { width: min(100%, 17rem); }
+  .museum-chapter[dir="rtl"][data-motif="timeline"] .museum-chapter__art { left: auto; mask-image: none; -webkit-mask-image: none; }
+}
+
+/* Museum display cabinet: brushed alloy bezel, smoked glass and reflected edge lighting. */
+.museum-chapter__art {
+  background:
+    linear-gradient(122deg, #e0f2fe1b 0%, #e0f2fe04 28%, transparent 52%),
+    repeating-linear-gradient(0deg, #b6d6f105 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 48% 34%, color-mix(in srgb, var(--chapter-primary) 16%, #152c40), #08121e 75%);
+  border-color: color-mix(in srgb, var(--chapter-primary) 44%, #8297ad);
+  box-shadow:
+    inset 0 2px 1px #e0f2fe55,
+    inset 0 -3px 6px #000a,
+    inset 0 0 0 3px #07111c70,
+    0 8px 19px #02081366;
+}
+.museum-chapter__art::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  border: 1px solid #b8d7ef20;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 7px 7px, #e7f1fb 0 1px, #72889a 1.5px 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 7px) 7px, #e7f1fb 0 1px, #72889a 1.5px 2px, transparent 2.5px),
+    radial-gradient(circle at 7px calc(100% - 7px), #e7f1fb 0 1px, #72889a 1.5px 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #e7f1fb 0 1px, #72889a 1.5px 2px, transparent 2.5px);
+}
+.museum-chapter[data-motif='timeline'] .museum-chapter__art svg {
+  filter: drop-shadow(0 8px 5px #0008);
+}
+.museum-chapter__timeline-alternative { display: none; }
+@media (prefers-contrast: more), (forced-colors: active) {
+  .museum-chapter__timeline-alternative { display: inline; }
+  .museum-chapter__turntable { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .museum-chapter__turntable .museum-chapter__spin { animation: none; }
+}
+
+/* Banner-derived circuit engraving. Cyan/cobalt accents follow the archive's
+   own room palette; artwork and all reading surfaces are unchanged. */
+.museum-chapter {
+  --chapter-pcb-signal: color-mix(in srgb, #38e2ff 64%, var(--chapter-primary));
+  --chapter-pcb-trace: color-mix(in srgb, #5b7cff 60%, var(--chapter-secondary));
+  --chapter-pcb-alloy: #b3c3ff;
+  --chapter-pcb-die: #0d1c40;
+}
+.museum-chapter__circuit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.8rem minmax(0, .28fr);
+  align-items: center;
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-start: 2px;
+  height: 1.05rem;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .8;
+}
+.museum-chapter__circuit svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.museum-chapter[dir='rtl'] .museum-chapter__circuit { direction: ltr; transform: scaleX(-1); }
+.museum-chapter__trace {
+  fill: none; stroke: var(--chapter-pcb-trace); stroke-width: 1;
+  vector-effect: non-scaling-stroke; stroke-linejoin: miter;
+}
+.museum-chapter__trace-signal {
+  fill: none; stroke: var(--chapter-pcb-signal); stroke-width: 1.1;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 3 97;
+  animation: museum-pcb-flow 18s linear infinite;
+}
+.museum-chapter__pad circle:first-child {
+  fill: var(--chapter-pcb-die); stroke: var(--chapter-pcb-signal); stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.museum-chapter__pad circle:last-child { fill: var(--chapter-pcb-alloy); }
+.museum-chapter__chip {
+  filter: drop-shadow(0 2px 1px #0610248c);
+}
+.museum-chapter__chip-leads { stroke: var(--chapter-pcb-alloy); stroke-width: 1.45; fill: none; stroke-linecap: square; }
+.museum-chapter__chip-case { fill: #233b5f; stroke: var(--chapter-pcb-signal); stroke-width: 1; }
+.museum-chapter__chip-die { fill: #08152e; stroke: #90abcd; stroke-width: .6; }
+.museum-chapter__chip-etch { stroke: #b3edff; stroke-width: .8; fill: none; }
+.museum-chapter__chip-pilot { fill: var(--chapter-pcb-signal); animation: museum-pcb-lamp 6s ease-in-out infinite; }
+.museum-chapter__content { padding-top: max(1.5rem, clamp(1rem, 2vw, 1.45rem)); }
+.museum-chapter__footer-line {
+  height: .72rem; display: grid; align-items: center; background: none; min-width: 0;
+}
+.museum-chapter__wave { display: block; width: 100%; height: .72rem; overflow: visible; }
+.museum-chapter__wave-baseline { stroke: var(--chapter-pcb-trace); opacity: .35; vector-effect: non-scaling-stroke; }
+.museum-chapter__wave-bar {
+  stroke: var(--chapter-pcb-signal); stroke-width: 1.1; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; opacity: .75;
+}
+.museum-chapter__wave-bar:nth-child(3n) { stroke: var(--chapter-pcb-trace); }
+.museum-chapter__metric { border-color: color-mix(in srgb, var(--chapter-pcb-trace) 32%, var(--chapter-primary) 20%); }
+.museum-chapter__insignia {
+  border-color: color-mix(in srgb, var(--chapter-pcb-signal) 65%, var(--chapter-pcb-alloy));
+}
+@keyframes museum-pcb-flow { to { stroke-dashoffset: -100; } }
+@keyframes museum-pcb-lamp { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+[data-mode='light'] .museum-chapter {
+  --chapter-pcb-signal: color-mix(in srgb, #00688a 78%, var(--chapter-primary));
+  --chapter-pcb-trace: color-mix(in srgb, #294e9c 70%, var(--chapter-secondary));
+  --chapter-pcb-alloy: #cddcf7;
+}
+[data-motion='calm'] .museum-chapter__trace-signal,
+[data-motion='calm'] .museum-chapter__chip-pilot,
+[data-motion='static'] .museum-chapter__trace-signal,
+[data-motion='static'] .museum-chapter__chip-pilot {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .museum-chapter__trace-signal, .museum-chapter__chip-pilot { animation: none; }
+}
+@media (max-width:680px) {
+  .museum-chapter__circuit { inset-inline: .7rem; height: .85rem; grid-template-columns: minmax(0, 1fr) 2.2rem minmax(0,.18fr); }
+  .museum-chapter__content { padding-top: 1.25rem; }
+  .museum-chapter__wave { height: .55rem; }
+}
+@media (forced-colors: active) {
+  .museum-chapter__circuit, .museum-chapter__wave { display: none; }
+}
+/* Keep the intrinsic SVG aspect ratio from pushing the grid over the chapter title. */
+.museum-chapter__circuit {grid-template-rows:minmax(0,1fr);overflow:hidden}
+.museum-chapter__circuit > svg {min-block-size:0;min-inline-size:0;max-height:100%}
+.museum-chapter > .museum-chapter__content {padding-block-start: 1.625rem}

@@ -1,0 +1,69 @@
+.nova-gem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.nova-gem picture {
+  position: absolute;
+  inset: -26%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #020617);
+}
+.nova-gem img { width: 100%; height: 100%; object-fit: contain; }
+.nova-sidebar__item .nova-gem picture {
+  inset: -70%;
+  border-radius: 35%;
+  background: radial-gradient(ellipse at 46% 32%, #182540, #040919e6 72%, transparent 74%);
+  box-shadow: inset 0 1px 0 #ffffff38;
+}
+.nova-sidebar__item[aria-current="page"] .nova-gem picture {
+  outline: 1px solid currentColor;
+  box-shadow: inset 0 1px 0 #ffffff59, 0 0 9px color-mix(in srgb, currentColor 36%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nova-sidebar__item .nova-gem picture { transition: transform .18s ease; }
+  .nova-sidebar__item:is(:hover,:focus-visible) .nova-gem picture { transform: translateY(-1px) scale(1.08); }
+}
+
+
+/* Instrument rack: each chapter gets a distinct engraved nameplate. */
+.nova-sidebar__item[data-hub] { --tint: #80eeff; --cut: 26%; }
+.nova-sidebar__item[data-hub="pulse"] { --tint:#63ffbf; --cut:50%; }
+.nova-sidebar__item[data-hub="stories"] { --tint:#caa6ff; --cut:30% 30% 19% 19%; }
+.nova-sidebar__item[data-hub="atlas"] { --tint:#ffca85; --cut:48% 48% 24% 24%; }
+.nova-sidebar__item[data-hub="lab"] { --tint:#65eaff; --cut:15% 36%; }
+.nova-etch { display:block; max-width:100%; margin-top:4px; height:9px; color:var(--tint); opacity:.66; }
+.nova-sidebar__item:is(:hover,:focus-visible,[aria-current]) .nova-etch { color:currentColor; opacity:1; }
+.nova-sidebar__item:focus-visible { outline:2px solid var(--tint); outline-offset:1px; }
+.nova-sidebar__item .nova-bezel .nova-gem picture {
+  inset:-88%;
+  border-radius:var(--cut);
+  background:radial-gradient(ellipse at 50% 74%,color-mix(in srgb,var(--tint) 22%,#030817),#080f21 74%);
+  box-shadow:inset 0 0 0 1px #94b7ff42,inset 0 2px 1px #fff3,0 2px 4px #0009;
+}
+.nova-bezel picture::after {
+  position:absolute; inset:1px; content:""; border-radius:inherit;
+  background:linear-gradient(145deg,#ffffff38,transparent 32%,transparent 75%,#ffffff1e);
+  border-block-end:1px solid color-mix(in srgb,var(--tint) 48%,transparent);
+}
+.nova-sidebar__item .nova-serial { left:auto; inset-inline-start:-9px; top:-6px; min-width:16px; height:16px; font-size:10px; padding:0 2px; }
+.nova-sidebar__item[aria-current] .nova-bezel picture { outline:1.5px solid currentColor; outline-offset:1px; }
+@media(min-width:1360px) {
+  .nova-sidebar__item[data-room] { gap: .85rem; min-height:3.625rem; }
+  .nova-sidebar__item .nova-sidebar__label { white-space:normal; overflow-wrap:anywhere; }
+}
+@media(forced-colors:active){ .nova-etch {opacity:1;color:ButtonText} }
+
+/* Anodized aluminium faceplate, dark recessed socket and polished outer rim. */
+.nova-sidebar__item .nova-bezel .nova-gem picture {
+  background: radial-gradient(ellipse at 40% 15%,#334259,#101724 58%,#030609);
+  box-shadow: inset 0 1px 3px #000, 0 1px 1px #d5e5ff55, 0 -1px 1px #000, 0 3px 6px #0008;
+}
+.nova-sidebar__item .nova-bezel .nova-gem img { filter:drop-shadow(0 2px 1px #000a); }
+.nova-bezel picture::after { border:1px solid #d4e1ff24; background: linear-gradient(155deg,#f9ffff29,transparent 37%); }
+.nova-app-sidebar .nova-sidebar__item[aria-current="page"] {
+  background-image: repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(165deg,#37475e,#1c283e 55%,#0b1524) !important;
+}

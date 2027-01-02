@@ -19,7 +19,16 @@ export interface ArchiveNeighbor {
 const missingCountryKeys = new Set(['', 'unknown', 'unavailable', 'not available', 'n a']);
 const missingGenreKeys = new Set(['', 'unknown', 'unclassified', 'not available', 'n a']);
 
+/**
+ * Styles and lineups are normalised once per artist: the discovery map compares
+ * every artist with every other one.
+ */
+const genreSignalCache = new WeakMap<TopArtist, Map<string, string>>();
+const memberMapCache = new Map<string, Map<string, string>>();
+
 function genreSignals(artist: TopArtist) {
+  const known = genreSignalCache.get(artist);
+  if (known) return known;
   const knowledge = getOfflineArtistKnowledge(artist.name);
   const family = canonicalGenreFamily(artist.genre);
   const labels = [
@@ -37,16 +46,21 @@ function genreSignals(artist: TopArtist) {
     signals.set(key, label);
   }
 
+  genreSignalCache.set(artist, signals);
   return signals;
 }
 
 function memberMap(artistName: string) {
+  const known = memberMapCache.get(artistName);
+  if (known) return known;
   const members = getOfflineArtistKnowledge(artistName)?.bandMembers ?? [];
-  return new Map(
+  const byKey = new Map(
     members
       .map(member => [normalizeCatalogName(member.name), member.name] as const)
       .filter(([key]) => Boolean(key)),
   );
+  memberMapCache.set(artistName, byKey);
+  return byKey;
 }
 
 /**
