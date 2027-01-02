@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test';
+import {
+  AROUND_MIDNIGHT, AWKWARD_NAMES, ONE_SONG, SHARED_TASTE, enterWithOwnArchive, kevinsFigures,
+} from './support/archives';
+import { expectNoNewFaults } from './support/faults';
+import {
+  SCREENS, moveToScreen, openScreen, prepareVisit, readStrings, stayOffline, wakeWholePage, watchProblems, type Screen,
+} from './support/museum';
+
+const BROKEN_VALUE = /\b(?:undefined|NaN|Infinity|Invalid Date)\b|\[object \w+\]|\[native code\]/;
+
+/** This room exists to put Kevin's public museum next to the visitor's, and says so. */
+const SHOWS_KEVIN_ON_PURPOSE: ReadonlySet<Screen> = new Set(['museums']);
+
+/** Sentences that are only true of Kevin's eleven years. */
+const KEVINS_STORY = /2015\s*(?:[-–—]|to|a|through|until)\s*2026|\b11 (?:years|años)\b|11 שנים|Lirioth|Novareign|Teltanion/i;
+
+test('a visitor never reads Kevin\'s numbers as their own', async ({ page }, testInfo) => {
+  testInfo.setTimeout(240_000);
+  await stayOffline(page);
+  await enterWithOwnArchive(page, SHARED_TASTE);
+  const figures = kevinsFigures();
+  const numbers: string[] = [];
+  const story: string[] = [];
+  const views: [Screen, string][] = SCREENS.map(screen => [screen, '']);
+  views.push(
+    ['top', '?view=artists&artist=Bring+Me+the+Horizon'],
+    ['top', '?view=albums'],
+    ['top', '?view=tracks'],
+    ['top', '?view=genres'],
+    ['top', '?view=years'],
+    ['artist', '?artist=Deafheaven'],
+  );
+  for (const [screen, view] of views) {
+    if (SHOWS_KEVIN_ON_PURPOSE.has(screen)) continue;
+    await moveToScreen(page, screen, view);
+    await wakeWholePage(page);
+    for (const { text } of await readStrings(page, '#root')) {
+      const figure = figures.find(({ written }) => written.some(value =>
+        new RegExp(`(?<![\\d.,])${value.replace('.', '\\.')}(?![\\d]|[.,]\\d)`).test(text)));
+      if (figure) numbers.push(`${screen}${view}: ${figure.meaning} in "${text.slice(0, 120)}"`);
+      if (KEVINS_STORY.test(text)) story.push(`${screen}${view}: "${text.slice(0, 140)}"`);
+    }
+  }
+  expectNoNewFaults(testInfo, 'visitor', {
+    'shows Kevin\'s figure': [...new Set(numbers)],
+    'tells Kevin\'s story': [...new Set(story)],
+  });
+});
+
+for (const [name, csv] of [['one song', ONE_SONG], ['awkward names', AWKWARD_NAMES]] as const) {
+  test(`every screen opens with an archive of ${name}`, async ({ page }, testInfo) => {
+    testInfo.setTimeout(240_000);
+    await stayOffline(page);
+    await enterWithOwnArchive(page, csv);
+    const faults: string[] = [];
+    for (const screen of SCREENS) {
+      const problems = watchProblems(page);
+      const opened = await moveToScreen(page, screen).then(() => true, () => false);
+      if (!opened) {
+        faults.push(`${screen}: does not open`);
+        await openScreen(page, 'upload').catch(() => undefined);
+      } else {
+        await wakeWholePage(page);
+        const strings = await readStrings(page, '#root');
+        strings.filter(({ text }) => BROKEN_VALUE.test(text))
+          .forEach(({ text }) => faults.push(`${screen}: shows "${text.slice(0, 100)}"`));
+      }
+      problems.filter(problem => problem.startsWith('crash') || problem.includes('ErrorBoundary'))
+        .slice(0, 1).forEach(problem => faults.push(`${screen}: ${problem.slice(0, 200)}`));
+    }
+    expectNoNewFaults(testInfo, name, { 'room breaks': [...new Set(faults)] });
+  });
+}
+
+test('a play keeps its date in every time zone', async ({ browser }, testInfo) => {
+  testInfo.setTimeout(120_000);
+  const dates: Record<string, string[]> = {};
+  for (const timezoneId of ['Asia/Jerusalem', 'America/Los_Angeles', 'Pacific/Auckland']) {
+    const context = await browser.newContext({ timezoneId, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await stayOffline(page);
+    await enterWithOwnArchive(page, AROUND_MIDNIGHT);
+    await moveToScreen(page, 'dashboard');
+    await wakeWholePage(page);
+    const strings = await readStrings(page, '#root');
+    dates[timezoneId] = [...new Set(strings.flatMap(({ text }) =>
+      text.match(/\b(?:Mar(?:ch)? \d{1,2}(?:, 2024)?|2024-03-\d{2})\b/g) ?? []))].sort();
+    await context.close();
+  }
+  const wrong = Object.entries(dates).flatMap(([zone, seen]) =>
+    seen.filter(date => !/15/.test(date)).map(date => `${zone}: both plays are from March 15, the page says ${date}`));
+  expectNoNewFaults(testInfo, 'dates', { 'wrong date': wrong });
+  expect(Object.values(dates).some(seen => seen.length > 0), 'the dashboard shows the date of the plays').toBe(true);
+});
+
+test.describe('without a connection', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('the museum opens again after one visit', async ({ page, context }, testInfo) => {
+    await prepareVisit(page);
+    await openScreen(page, 'dashboard');
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await page.reload();
+    await openScreen(page, 'dashboard');
+    await page.waitForTimeout(1_000);
+
+    await context.setOffline(true);
+    const reopened = await page.reload()
+      .then(() => expect(page.locator('h1').first()).toBeVisible({ timeout: 8_000 }))
+      .then(() => [], (error: Error) => [`the page stays empty: ${error.message.split('\n')[0]}`]);
+    expectNoNewFaults(testInfo, 'offline', { 'does not open offline': reopened });
+  });
+});
