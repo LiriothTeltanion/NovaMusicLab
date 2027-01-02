@@ -4,8 +4,7 @@ import { useApp } from '../context/AppContext';
 import { useImageLoadTimeout } from '../hooks/useImageLoadTimeout';
 import openPrimaryImages from '../data/artist_open_primary_images.json';
 import artistMeta from '../data/artist_meta.json';
-import memberImages from '../data/member_images.json';
-import memberEnrichment from '../data/member_enrichment.json';
+import { memberPhotoUrl } from '../utils/memberPhoto';
 import FlagArt from './FlagArt';
 import {
   artistPhotoMapVersion,
@@ -20,11 +19,10 @@ import { hashSeed } from '../utils/seededRandom';
 type ArtistMeta = Record<string, { genre: string; country: string }>;
 const OPEN_PRIMARY_IMAGES = openPrimaryImages as Record<string, string>;
 const META = artistMeta as ArtistMeta;
-const MEMBER_IMAGES = memberImages as Record<string, string>;
-const MEMBER_ENRICHMENT = memberEnrichment as Record<string, { photo?: string }>;
 
 interface ArtistAvatarProps {
   name: string;
+  /** Uses only the checked photo of that member, never an artist found by name. */
   bandMember?: boolean;
   size?: number;
   className?: string;
@@ -114,19 +112,22 @@ export default function ArtistAvatar({
   // Re-renders every avatar together the moment the wide map lands.
   React.useSyncExternalStore(subscribeArtistPhotoMap, artistPhotoMapVersion, artistPhotoMapVersion);
   const meta = META[key];
-  const memberPhoto = MEMBER_ENRICHMENT[key]?.photo || MEMBER_IMAGES[key];
   // Bundled sources first: they paint a real face on the first frame instead of
   // fading one in. Reaching the wide index costs a ~150 KB gzip fetch, so it is
   // only worth starting once nothing bundled answers for this artist. The hero
   // hands both of its portraits an overrideSrc and the curated set covers most
   // of the top 100, so the landing screen never pays for the long tail.
-  const quarantine = rejectMemberPortrait(name, overrideSrc || memberPhoto);
-  // A member and a solo artist may be namesakes. Never try a generic
-  // artist gallery to fill an explicitly disputed member portrait.
-  const initialsOnly = bandMember && quarantine;
-  const bundledSrc = quarantine ? undefined : overrideSrc || memberPhoto || OPEN_PRIMARY_IMAGES[key];
-  if (!bundledSrc && !initialsOnly) ensureArtistPhotoMap();
-  const originalSrc = initialsOnly ? undefined : bundledSrc || lookupArtistPhoto(key)?.thumb;
+  //
+  // A band member can share a name with an unrelated artist, and everything
+  // after the member photo is looked up by name. So members stop there.
+  const byName = !bandMember;
+  const ownSrc = overrideSrc || memberPhotoUrl(name);
+  const bundledSrc = rejectMemberPortrait(name, ownSrc)
+    ? undefined
+    : ownSrc || (byName ? OPEN_PRIMARY_IMAGES[key] : undefined);
+  if (!bundledSrc && byName) ensureArtistPhotoMap();
+  const originalSrc = bundledSrc || (byName ? lookupArtistPhoto(key)?.thumb : undefined);
+  const galleryAllowed = fallbackToGallery && byName;
   const optimizedSrc = originalSrc ? optimizeRemoteImageUrl(originalSrc, size) : undefined;
   const [stage, setStage] = useState<'optimized' | 'original' | 'gallery-loading' | 'gallery' | 'failed'>(
     originalSrc ? 'optimized' : 'gallery-loading',
@@ -147,7 +148,7 @@ export default function ArtistAvatar({
 
   useEffect(() => {
     if (stage !== 'gallery-loading') return;
-    if (initialsOnly || !fallbackToGallery) {
+    if (!galleryAllowed) {
       setStage('failed');
       return;
     }
@@ -183,14 +184,14 @@ export default function ArtistAvatar({
     return () => {
       cancelled = true;
     };
-  }, [initialsOnly, fallbackToGallery, name, originalSrc, optimizedSrc, size, stage]);
+  }, [galleryAllowed, name, originalSrc, optimizedSrc, size, stage]);
 
   const advanceImageFallback = useCallback(() => {
     setLoaded(false);
     setStage(current => {
       if (current === 'optimized' && optimizedSrc !== originalSrc) return 'original';
       if (current === 'optimized' || current === 'original') {
-        return fallbackToGallery ? 'gallery-loading' : 'failed';
+        return galleryAllowed ? 'gallery-loading' : 'failed';
       }
       if (current === 'gallery' && galleryIndex + 1 < galleryUrls.length) {
         setGalleryIndex(index => index + 1);
@@ -198,9 +199,9 @@ export default function ArtistAvatar({
       }
       return 'failed';
     });
-  }, [fallbackToGallery, galleryIndex, galleryUrls.length, optimizedSrc, originalSrc]);
+  }, [galleryAllowed, galleryIndex, galleryUrls.length, optimizedSrc, originalSrc]);
 
-  const src = initialsOnly ? undefined : stage === 'original'
+  const src = stage === 'original'
     ? originalSrc
     : stage === 'gallery'
       ? galleryUrls[galleryIndex]
