@@ -18,7 +18,9 @@ export interface LayoutFaults {
 
 /** Measures what a visitor cannot read: text that is too small, cut off, or pushes the page sideways. */
 export async function measureLayout(page: Page): Promise<LayoutFaults> {
-  return page.evaluate(() => {
+  // A phone zooms out to fit a page that is too wide, and then `innerWidth` says the page's own width.
+  const screenWidth = page.viewportSize()?.width ?? 0;
+  return page.evaluate(windowWidth => {
     const tiny = new Map<string, { area: 'shell' | 'room'; size: number; example: string }>();
     const cut = new Set<string>();
     const label = (element: Element) => {
@@ -67,6 +69,6 @@ export async function measureLayout(page: Page): Promise<LayoutFaults> {
       }
     }
     const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
-    return { overflow: Math.max(0, pageWidth - window.innerWidth - 1), tiny: [...tiny.values()], cut: [...cut] };
-  });
+    return { overflow: Math.max(0, pageWidth - (windowWidth || window.innerWidth) - 1), tiny: [...tiny.values()], cut: [...cut] };
+  }, screenWidth);
 }

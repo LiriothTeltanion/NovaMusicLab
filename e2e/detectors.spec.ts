@@ -13,7 +13,8 @@ import { readStrings } from './support/museum';
 test.skip(({ viewport }) => (viewport?.width ?? 0) < 1_000, 'The detectors are the same in every window size.');
 test.use({ reducedMotion: 'no-preference' });
 
-const page = (body: string, style = '') => `<!doctype html><html lang="en"><head><style>
+const page = (body: string, style = '') => `<!doctype html><html lang="en"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>
   body { margin: 0; font: 16px/1.5 sans-serif } :focus-visible { outline: 3px solid blue } ${style}
 </style></head><body><main>${body}</main></body></html>`;
 
@@ -31,6 +32,15 @@ test('small, cut and overflowing text is found', async ({ page: tab }) => {
 
   await tab.setContent(page('<div style="width: 3000px">Wide</div>'));
   expect((await measureLayout(tab)).overflow).toBeGreaterThan(1_000);
+});
+
+test('a page too wide for a phone is found, though the phone zooms out to show it', async ({ browser }) => {
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+  await phone.setContent(page('<div style="width: 475px; height: 40px">Twelve years in one row</div>'));
+  expect((await measureLayout(phone)).overflow).toBeGreaterThan(60);
+  await phone.setContent(page('<div style="max-width: 100%">Six and six</div>'));
+  expect((await measureLayout(phone)).overflow).toBe(0);
+  await phone.close();
 });
 
 test('text in another language is found, and names are left alone', () => {

@@ -40,17 +40,14 @@ async function expectNoAutomatedAccessibilityViolations(
 }
 
 async function expectNoHorizontalPageOverflow(page: Page) {
-  const dimensions = await page.evaluate(() => ({
-    viewportWidth: window.innerWidth,
-    documentWidth: Math.max(
-      document.documentElement.scrollWidth,
-      document.body.scrollWidth,
-    ),
-  }));
+  // Not `window.innerWidth`: a phone zooms out to fit a page that is too wide, and then both agree.
+  const viewportWidth = page.viewportSize()?.width ?? 0;
+  const documentWidth = await page.evaluate(() => Math.max(
+    document.documentElement.scrollWidth,
+    document.body.scrollWidth,
+  ));
 
-  expect(dimensions.documentWidth).toBeLessThanOrEqual(
-    dimensions.viewportWidth + 1,
-  );
+  expect(documentWidth).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
 test('a first-time visitor can reach the flagship landing experience', async ({
