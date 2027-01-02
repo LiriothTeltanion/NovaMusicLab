@@ -100,13 +100,16 @@ export function screenRoot(page: Page, screen: Screen) {
   return screen === 'hero' ? page.getByTestId('hero-first-viewport') : page.getByTestId('museum-room-main');
 }
 
-/** Scrolls through the page once, because charts and pictures wait until they are near the window. */
+/**
+ * Scrolls through the page once, because charts and pictures wait until they are near the window.
+ * The browser reports what came near once per drawn frame, so each stop lasts two frames.
+ */
 export async function wakeWholePage(page: Page) {
   await page.evaluate(async () => {
     const step = Math.max(400, window.innerHeight * 0.8);
     for (let top = 0; top < document.documentElement.scrollHeight && top < 40_000; top += step) {
       window.scrollTo({ top, behavior: 'instant' });
-      await new Promise(resolve => window.setTimeout(resolve, 16));
+      await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
   });

@@ -52,16 +52,17 @@ const ENGLISH = words(
   + 'Iceland|Italy|Spain|Poland|Russia|Brazil|Japan|New Zealand|South Korea|South Africa',
 );
 
-/** The museum says "plays" in Spanish too, as Spanish-speaking listeners do. */
-const SPANISH_LOANWORDS = /(?<![\p{L}])plays(?![\p{L}])/giu;
+/** Words Spanish-speaking listeners use as they are. ListenBrainz calls what it exports "listens". */
+const SPANISH_LOANWORDS = /(?<![\p{L}])(?:plays|listens)(?![\p{L}])/giu;
 
-/** The strings written in a language the visitor did not choose. */
+/** The strings written in a language the visitor did not choose, each with the first word that gives it away. */
 export function foreignStrings(strings: PageString[], lang: Lang): string[] {
   const unique = new Map(strings.map(item => [item.text, item]));
-  return [...unique.values()].filter(({ text }) => {
+  return [...unique.values()].flatMap(({ text, from }) => {
     const rest = text.replace(namesPattern(), ' ').replace(BRANDS, ' ');
-    if (lang === 'en') return SPANISH.test(rest);
-    if (lang === 'es') return ENGLISH.test(rest.replace(SPANISH_LOANWORDS, ' '));
-    return ENGLISH.test(rest) || SPANISH.test(rest);
-  }).map(({ text, from }) => `${from === 'text' ? '' : `[${from}] `}${text.slice(0, 120)}`);
+    const word = lang === 'en' ? SPANISH.exec(rest)
+      : lang === 'es' ? ENGLISH.exec(rest.replace(SPANISH_LOANWORDS, ' '))
+        : ENGLISH.exec(rest) ?? SPANISH.exec(rest);
+    return word ? [`${from === 'text' ? '' : `[${from}] `}${text.slice(0, 120)} <${word[0]}>`] : [];
+  });
 }

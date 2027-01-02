@@ -35,9 +35,9 @@ test('small, cut and overflowing text is found', async ({ page: tab }) => {
 test('text in another language is found, and names are left alone', () => {
   const read = (texts: string[], lang: 'en' | 'es' | 'he') =>
     foreignStrings(texts.map(text => ({ text, from: 'text' as const, visible: true })), lang);
-  expect(read(['Noche 18-23', 'Night 18-23'], 'en')).toEqual(['Noche 18-23']);
-  expect(read(['United Kingdom', 'Reino Unido', 'Bring Me the Horizon', '2.596 plays'], 'es')).toEqual(['United Kingdom']);
-  expect(read(['Datos importados', 'Era de Oliver Tree', 'השמעות', 'Deafheaven'], 'he')).toEqual(['Datos importados', 'Era de Oliver Tree']);
+  expect(read(['Noche 18-23', 'Night 18-23'], 'en')).toEqual(['Noche 18-23 <Noche>']);
+  expect(read(['United Kingdom', 'Reino Unido', 'Bring Me the Horizon', '2.596 plays'], 'es')).toEqual(['United Kingdom <United Kingdom>']);
+  expect(read(['Datos importados', 'Era de Oliver Tree', 'השמעות', 'Deafheaven'], 'he')).toEqual(['Datos importados <Datos>', 'Era de Oliver Tree <Era de>']);
 });
 
 test('endless motion is found, and motion that ends is not', async ({ page: tab }) => {
