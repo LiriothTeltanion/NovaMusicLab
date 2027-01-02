@@ -81,8 +81,8 @@ export default function Dashboard({ data }: DashboardProps) {
         noArtists: 'Your archive does not contain enough artist data to build this ranking yet.',
         groupedGenreFamilies: (count: number) => `${count} smaller classified ${count === 1 ? 'family' : 'families'}`,
         groupedGenreNote: 'Grouped for readability · not unclassified.',
-        openGenreBreakdown: 'Explore every genre family',
-        openGenreBreakdownAria: (count: number) => `Open the complete ${count}-row genre breakdown`,
+        table: { year: 'Year', metric: 'Metric', value: 'Value' },
+        openGenreBreakdown: (count: number) => `Open the complete ${count}-row genre breakdown`,
         tasteChapter: 'Taste architecture',
         tasteNote: 'The artists and genres that hold the center of gravity.',
         rhythmChapter: 'Time signature',
@@ -112,8 +112,8 @@ export default function Dashboard({ data }: DashboardProps) {
         noArtists: 'Tu archivo todavía no contiene suficientes datos de artistas para construir este ranking.',
         groupedGenreFamilies: (count: number) => `${count} ${count === 1 ? 'familia clasificada más pequeña' : 'familias clasificadas más pequeñas'}`,
         groupedGenreNote: 'Agrupadas para facilitar la lectura · no son contenido sin clasificar.',
-        openGenreBreakdown: 'Explorar todas las familias de género',
-        openGenreBreakdownAria: (count: number) => `Abrir el desglose completo de ${count} filas de género`,
+        table: { year: 'Año', metric: 'Métrica', value: 'Valor' },
+        openGenreBreakdown: (count: number) => `Abrir el desglose completo de ${count} filas de género`,
         tasteChapter: 'Arquitectura del gusto',
         tasteNote: 'Los artistas y géneros que sostienen tu centro de gravedad.',
         rhythmChapter: 'Compás del tiempo',
@@ -145,8 +145,8 @@ export default function Dashboard({ data }: DashboardProps) {
           ? 'משפחת ז׳אנר מסווגת קטנה יותר'
           : `${count} משפחות ז׳אנר מסווגות קטנות יותר`,
         groupedGenreNote: 'מקובצות לשיפור הקריאות · אינן תוכן לא מסווג.',
-        openGenreBreakdown: 'לכל משפחות הז׳אנר',
-        openGenreBreakdownAria: (count: number) => `פתיחת הפירוט המלא של ${count} שורות ז׳אנר`,
+        table: { year: 'שנה', metric: 'מדד', value: 'ערך' },
+        openGenreBreakdown: (count: number) => `פתיחת הפירוט המלא של ${count} שורות ז׳אנר`,
         tasteChapter: 'הארכיטקטורה של הטעם',
         tasteNote: 'האמנים והז׳אנרים שמחזיקים את מרכז הכובד שלך.',
         rhythmChapter: 'חתימת הזמן',
@@ -466,10 +466,9 @@ export default function Dashboard({ data }: DashboardProps) {
               type="button"
               data-testid="dashboard-open-genre-breakdown"
               onClick={openGenreBreakdown}
-              aria-label={editorialCopy.openGenreBreakdownAria(completeGenreRowCount)}
               className="lst-button min-h-11 w-full !justify-between"
             >
-              <span>{editorialCopy.openGenreBreakdown}</span>
+              <span className="text-start">{editorialCopy.openGenreBreakdown(completeGenreRowCount)}</span>
               <ArrowUpRight className="nova-mirror-rtl h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
             {unclassifiedPlays > 0 && (
@@ -477,17 +476,13 @@ export default function Dashboard({ data }: DashboardProps) {
                 type="button"
                 onClick={() => setActiveTab('quality')}
                 className="lst-button lst-button--quiet min-h-11 w-full !justify-between"
-                aria-label={pickLanguage(lang, {
-                  en: `Open Genre Lab to classify ${unclassifiedPlays.toLocaleString(locale)} listens`,
-                  es: `Abrir el Laboratorio de géneros para clasificar ${unclassifiedPlays.toLocaleString(locale)} escuchas`,
-                  he: `פתיחת מעבדת הז׳אנרים לסיווג ${unclassifiedPlays.toLocaleString(locale)} השמעות`,
-                })}
               >
-                <span className="min-w-0">
-                  {pickLanguage(lang, { en: 'Classify the unknown', es: 'Clasificar lo desconocido', he: 'סיווג הלא־מסווג' })}
-                  <span className="lst-small block font-normal">
-                    {formatCount(unclassifiedPlays, lang)} {pickLanguage(lang, { en: 'listens need a genre', es: 'escuchas necesitan género', he: 'השמעות זקוקות לז׳אנר' })}
-                  </span>
+                <span className="min-w-0 text-start">
+                  {pickLanguage(lang, {
+                    en: `Open Genre Lab to classify ${unclassifiedPlays.toLocaleString(locale)} listens`,
+                    es: `Abrir el Laboratorio de géneros para clasificar ${unclassifiedPlays.toLocaleString(locale)} escuchas`,
+                    he: `פתיחת מעבדת הז׳אנרים לסיווג ${unclassifiedPlays.toLocaleString(locale)} השמעות`,
+                  })}
                 </span>
                 <ArrowUpRight className="nova-mirror-rtl h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
@@ -627,8 +622,8 @@ export default function Dashboard({ data }: DashboardProps) {
                   { id: 'hourlyGrad', color: tc.c4, from: 0.6, to: 0.16 },
                   { id: 'hourlyPeak', color: tc.c1, from: 1, to: 0.5 },
                 ]} />
-                <XAxis dataKey="hour" interval={5} minTickGap={18} tickFormatter={(value: string) => value.slice(0, 2)} {...axisProps(tc.mode)} />
-                <YAxis width={42} {...axisProps(tc.mode)} />
+                <XAxis dataKey="hour" interval={5} minTickGap={18} tickFormatter={(value: string) => value.slice(0, 2)} {...axisProps(tc.mode)} fontSize={12} />
+                <YAxis width={42} {...axisProps(tc.mode)} fontSize={12} />
                 <Tooltip cursor={barCursor(tc.c4)} content={<GlassTooltip accent={tc.c4} />} />
                 <Bar dataKey="plays" name={t.dashboard.playsLegend} radius={[3, 3, 0, 0]} {...chartAnimation}>
                   {hourlyData.map(entry => (
@@ -680,9 +675,9 @@ export default function Dashboard({ data }: DashboardProps) {
             })}
             status={coverage.isPartialYear ? ['exact', 'ytd'] : 'exact'}
             tableRows={yearlyData.map((row) => ({
-              year: coverage.isPartialYear && Number(row.year) === coverage.maxYear ? `${row.year} YTD` : row.year,
-              metric: activeYearMetric.label,
-              value: row[yearMetric],
+              [editorialCopy.table.year]: coverage.isPartialYear && Number(row.year) === coverage.maxYear ? `${row.year} ${editorialCopy.soFar}` : row.year,
+              [editorialCopy.table.metric]: activeYearMetric.label,
+              [editorialCopy.table.value]: row[yearMetric],
             }))}
             fileName={`nova-dashboard-${yearMetric}.csv`}
           >
@@ -709,10 +704,10 @@ export default function Dashboard({ data }: DashboardProps) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke={gridStroke(activeYearMetric.color, tc.mode)} />
-                  <XAxis dataKey="year" interval="preserveStartEnd" minTickGap={24} {...axisProps(tc.mode)} />
+                  <XAxis dataKey="year" interval="preserveStartEnd" minTickGap={24} {...axisProps(tc.mode)} fontSize={12} />
                   <YAxis
                     width={52}
-                    {...axisProps(tc.mode)}
+                    {...axisProps(tc.mode)} fontSize={12}
                     domain={yearMetric === 'diversidad' ? [0, 100] : [0, 'auto']}
                     tickFormatter={(value) => yearMetric === 'diversidad' ? `${value}%` : formatNum(Number(value))}
                   />

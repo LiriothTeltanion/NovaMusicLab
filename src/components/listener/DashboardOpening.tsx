@@ -22,22 +22,10 @@ interface DashboardOpeningProps {
   onOpenArtist: (name: string) => void;
 }
 
-const copyFor = (lang: Lang) => pickLanguage(lang, {
-  en: {
-    shelf: 'The five artists played most',
-    show: (rank: number, name: string) => `Show number ${rank}: ${name}`,
-    more: 'More about this artist',
-  },
-  es: {
-    shelf: 'Los cinco artistas más escuchados',
-    show: (rank: number, name: string) => `Mostrar el número ${rank}: ${name}`,
-    more: 'Más sobre este artista',
-  },
-  he: {
-    shelf: 'חמשת האמנים המושמעים ביותר',
-    show: (rank: number, name: string) => `הצגת מקום ${rank}: ${name}`,
-    more: 'עוד על האמן',
-  },
+const shelfLabel = (lang: Lang) => pickLanguage(lang, {
+  en: 'The five artists played most',
+  es: 'Los cinco artistas más escuchados',
+  he: 'חמשת האמנים המושמעים ביותר',
 });
 
 /**
@@ -49,7 +37,6 @@ export default function DashboardOpening({
 }: DashboardOpeningProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const seen = useSeenOnce(stageRef);
-  const copy = copyFor(lang);
   const stories = useMemo(
     () => data.top_artists.slice(0, SHELF_SIZE)
       .map(artist => buildArtistStory(data, artist.name))
@@ -79,25 +66,24 @@ export default function DashboardOpening({
 
       <div className="lst-front__facts">
         <ArtistFactSheet story={story} lang={lang} />
-        <button type="button" className="lst-button" onClick={() => onOpenArtist(story.name)} aria-label={openArtistLabel(story.name)}>
-          <span>{copy.more}</span>
+        <button type="button" className="lst-button" onClick={() => onOpenArtist(story.name)}>
+          <span className="text-start">{openArtistLabel(story.name)}</span>
           <ArrowUpRight className="nova-mirror-rtl h-4 w-4 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
-      <ol className="lst-shelf" aria-label={copy.shelf}>
+      <ol className="lst-shelf" aria-label={shelfLabel(lang)}>
         {stories.map((row, index) => (
           <li key={row.name} style={{ transitionDelay: `${index * 70}ms` }}>
             <button
               type="button"
               className="lst-shelf__item"
               aria-pressed={row.name === story.name}
-              aria-label={`${copy.show(row.rank, row.name)}, ${playsOf(row.plays, lang)}`}
               onClick={() => setSelectedName(row.name)}
             >
               <ArtistRecord story={row} pixels={230} disc="peek" />
               <span className="lst-shelf__text">
-                <bdi dir="auto" className="lst-name">{row.name}</bdi>
+                <bdi dir="auto" className="lst-name">{row.name}</bdi>{' '}
                 <span className="lst-small">{playsOf(row.plays, lang)}</span>
               </span>
             </button>

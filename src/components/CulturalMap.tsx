@@ -277,7 +277,8 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
               const name = localizeCountryName(station.country, lang);
               const note = getCountryNote(station.country, lang);
               const story = firstOf.get(station.country);
-              const details = isPersonalArchive || !note ? [visitorOriginLabel] : [note.lang, ...note.scenes];
+              const details = isPersonalArchive ? [visitorOriginLabel] : note ? [note.lang, ...note.scenes] : copy.noNote;
+              const artistId = `dial-artist-${station.country.replace(/\W+/g, '-')}`;
               return (
                 <button
                   key={station.country}
@@ -286,19 +287,21 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
                   onClick={() => setSelected(selected === station.country ? null : station.country)}
                   aria-pressed={selected === station.country}
                   aria-label={[name, station.plays.toLocaleString(locale), ...details].join(' · ')}
+                  aria-describedby={story ? artistId : undefined}
                   className="dial-card min-h-32 min-w-0 w-full text-start"
                 >
-                  <span className="dial-card__art">
+                  <span className="dial-card__art" aria-hidden="true">
                     {story
                       ? <ArtistRecord story={story} pixels={200} disc="peek" />
-                      : <span className="dial-card__flag"><FlagArt country={station.country} size={72} /></span>}
+                      : <span className="dial-card__flag"><FlagArt country={station.country} size={72} title={name} /></span>}
                   </span>
                   <span className="lst-name dial-card__name">
-                    <FlagArt country={station.country} size={20} /> {name}
+                    <span aria-hidden="true"><FlagArt country={station.country} size={20} title={name} /></span> {name}
                   </span>
-                  <span className="lst-small">
+                  {/* The button's own name already says the plays. */}
+                  <span className="lst-small" aria-hidden="true">
                     {playsOf(station.plays, lang)}
-                    {story && <bdi dir="auto" className="block">{story.name}</bdi>}
+                    {story && <bdi id={artistId} dir="auto" className="block">{story.name}</bdi>}
                   </span>
                 </button>
               );
@@ -351,7 +354,7 @@ export default function CulturalMap({ data, isPersonalArchive = false }: Cultura
           <ul className="dial-places">
             {listeningCountries.map(country => (
               <li key={country.country}>
-                <FlagArt country={country.country} size={34} />
+                <FlagArt country={country.country} size={34} title={localizeCountryName(country.country, lang)} />
                 <span>
                   <span className="lst-name block">{localizeCountryName(country.country, lang)}</span>
                   <span className="lst-small">{t.cultural.playsLabel(country.plays.toLocaleString(locale))}</span>

@@ -5,7 +5,7 @@ import { isolate } from './listenerCopy';
 export const linerCopy = (lang: Lang) => pickLanguage(lang, {
   en: {
     chapters: 'Chapters of the essay',
-    chapter: (title: string) => `Go to: ${title}`,
+    chapter: (roman: string, title: string) => `${roman}. ${title}`,
     records: 'The records with the most plays in this archive',
     first: (artist: string, year: number | string) => `${isolate(artist)} led ${year}, the first year on file.`,
     archetype: (artists: string) => `${artists} belong to the sounds behind this prompt.`,
@@ -17,7 +17,7 @@ export const linerCopy = (lang: Lang) => pickLanguage(lang, {
   },
   es: {
     chapters: 'Capítulos del ensayo',
-    chapter: (title: string) => `Ir a: ${title}`,
+    chapter: (roman: string, title: string) => `${roman}. ${title}`,
     records: 'Los discos con más escuchas de este archivo',
     first: (artist: string, year: number | string) => `${isolate(artist)} encabezó ${year}, el primer año registrado.`,
     archetype: (artists: string) => `${artists} pertenecen a los sonidos de los que sale este prompt.`,
@@ -29,7 +29,7 @@ export const linerCopy = (lang: Lang) => pickLanguage(lang, {
   },
   he: {
     chapters: 'פרקי המאמר',
-    chapter: (title: string) => `מעבר אל: ${title}`,
+    chapter: (roman: string, title: string) => `${roman}. ${title}`,
     records: 'האלבומים עם הכי הרבה השמעות בארכיון הזה',
     first: (artist: string, year: number | string) => `${isolate(artist)} במקום הראשון בשנת ${year}, השנה הראשונה בארכיון.`,
     archetype: (artists: string) => `${artists} שייכים לצלילים שמהם נבנתה ההצעה הזו.`,

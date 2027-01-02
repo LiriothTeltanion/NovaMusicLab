@@ -69,7 +69,7 @@ export default function RadioDial({ stations, index, onTune, nameOf, valueText, 
               data-tuned={position === index}
               style={{ insetInlineStart: `${station.start * 100}%`, width: `${station.share * 100}%` }}
             >
-              <span className="dial-station__flag"><FlagArt country={station.country} size={20} /></span>
+              <span className="dial-station__flag"><FlagArt country={station.country} size={20} title={nameOf(station.country)} /></span>
               <span className="dial-station__name">{nameOf(station.country)}</span>
             </span>
           ))}

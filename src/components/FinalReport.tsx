@@ -282,7 +282,7 @@ export default function FinalReport({ data, isPersonalArchive = false }: FinalRe
               <ol className="liner-track">
                 {chapters.map((row, index) => (
                   <li key={row.roman}>
-                    <button type="button" aria-label={copy.chapter(row.title)} aria-current={index === chapter} onClick={() => goTo(index)}>
+                    <button type="button" aria-label={copy.chapter(row.roman, row.title)} aria-current={index === chapter} onClick={() => goTo(index)}>
                       <span dir="ltr">{row.roman}</span>
                     </button>
                   </li>

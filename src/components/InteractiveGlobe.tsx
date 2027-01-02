@@ -571,7 +571,7 @@ export default function InteractiveGlobe({
           </button>
 
           <div className="flex min-h-11 items-center gap-3" style={{ paddingInlineEnd: '3rem' }}>
-            <FlagArt country={selectedCountry} size={28} />
+            <FlagArt country={selectedCountry} size={28} title={localizeCountryName(selectedCountry, lang)} />
             <div className="min-w-0">
               <h4 className="lst-name">{localizeCountryName(selectedCountry, lang)}</h4>
               <p className="lst-small">{countryStats.plays.toLocaleString(locale)} {copy.plays}</p>

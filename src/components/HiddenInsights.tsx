@@ -3,7 +3,7 @@ import type { MusicDnaData } from '../types';
 import { useApp } from '../context/AppContext';
 import { deriveSourceSummary, getNightRatio, getRecords } from '../utils/analytics';
 import { directionFor, localeFor } from '../utils/i18n';
-import { localizeSourceNote } from '../utils/localizedDatasetText';
+import { localizeGenreName, localizeSourceNote } from '../utils/localizedDatasetText';
 import InterpretiveBoundaryNotice from './InterpretiveBoundaryNotice';
 import ArtistRecord from './listener/ArtistRecord';
 import { buildArtistStory } from './listener/artistStory';
@@ -86,7 +86,8 @@ export default function HiddenInsights({ data }: HiddenInsightsProps) {
                 <span className="finding-pile__stack" aria-hidden="true" />
                 <span className="finding-pile__text">
                   <bdi dir="auto" className="lst-name block">{artist.name}</bdi>
-                  <span className="lst-small">{playsOf(artist.plays, lang)}</span>
+                  <span className="lst-small block">{playsOf(artist.plays, lang)}</span>
+                  <bdi dir="auto" className="lst-small block">{localizeGenreName(artist.genre, lang)}</bdi>
                 </span>
               </li>
             ))}
