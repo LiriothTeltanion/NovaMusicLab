@@ -964,6 +964,18 @@ bdi {
   .type-kicker {
     letter-spacing: 0.14em;
   }
+
+  /* Phones get no text under 12px. Small labels give back part of their wide
+   * tracking so the larger letters still fit their chips and cards. */
+  .type-kicker,
+  .type-label,
+  :is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]']) {
+    font-size: 0.75rem;
+  }
+
+  :root:not([lang='he']) :is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]']).uppercase {
+    letter-spacing: 0.06em;
+  }
 }
 
 /* ── Museum surface hierarchy ────────────────────────────────────────────────
