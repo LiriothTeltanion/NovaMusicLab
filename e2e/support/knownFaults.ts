@@ -44,7 +44,7 @@ export const KNOWN_FAULTS: readonly KnownFault[] = [
 
   // Text in another language
   {
-    check: 'another language', where: / (?:es|he)$/,
+    check: 'another language', where: /^(?:achievements|artist|compare|emotions|hero|insights|timecapsule|top|wrapped) (?:es|he)$/,
     detail: /<(?:United Kingdom|United States|Finland|Sweden|Brazil|Germany|France|Norway|Denmark|Netherlands|Switzerland|Ireland|Iceland|Italy|Spain|Poland|Japan)>$/,
     seen: 'Country names stay in English in the artist lists, flags and portraits. Only the map and the globe translate them.',
   },
@@ -83,6 +83,38 @@ export const KNOWN_FAULTS: readonly KnownFault[] = [
   {
     check: 'text cut off', where: /^hero /, detail: /Kevin Cusnir \/ Lirioth Teltanion/, atMost: 1,
     seen: 'The line that says whose archive this is ends in dots on a computer.',
+  },
+  {
+    check: 'text cut off', where: /^top /, detail: /./, atMost: 65,
+    seen: 'Country, genre, members and instruments end in dots, and nothing shows the rest.',
+  },
+  {
+    check: 'text cut off', where: /^obsessions /, detail: /:/, atMost: 7,
+    seen: 'The title of the song of each obsession ends in dots.',
+  },
+  {
+    check: 'text cut off', where: /^timecapsule /, detail: /./, atMost: 4,
+    seen: 'On a phone the small cards cut their own labels and the time of day.',
+  },
+  {
+    check: 'text cut off', where: /^artist /, detail: /./, atMost: 3,
+    seen: 'The three main artists, and names as long as "Bring Me the Horizon", end in dots.',
+  },
+  {
+    check: 'text cut off', where: /^eras es$/, detail: /^(?:Pulso del archivo|Intensidad anual)$/, atMost: 2,
+    seen: 'Two Spanish labels are longer than their box.',
+  },
+  {
+    check: 'text cut off', where: /^dashboard /, detail: /^Metalcore \/ Alternative/, atMost: 1,
+    seen: 'The genre of the first artist ends in dots.',
+  },
+  {
+    check: 'text cut off', where: /^statsdeep /, detail: /^Synthwave \/ Darksynth/, atMost: 1,
+    seen: 'One genre ends in dots.',
+  },
+  {
+    check: 'text cut off', where: /^museums /, detail: /^Nova Music Lab - Datos Importados/, atMost: 1,
+    seen: 'The title of the archive ends in dots.',
   },
 
   // Rules for people who use a keyboard, a voice or a screen reader

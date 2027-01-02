@@ -55,9 +55,9 @@ const ENGLISH = words(
 /** Words Spanish-speaking listeners use as they are. ListenBrainz calls what it exports "listens". */
 const SPANISH_LOANWORDS = /(?<![\p{L}])(?:plays|listens)(?![\p{L}])/giu;
 
-/** The strings written in a language the visitor did not choose, each with the first word that gives it away. */
+/** The strings a visitor meets in a language they did not choose, each with the first word that gives it away. */
 export function foreignStrings(strings: PageString[], lang: Lang): string[] {
-  const unique = new Map(strings.map(item => [item.text, item]));
+  const unique = new Map(strings.filter(item => item.visible).map(item => [item.text, item]));
   return [...unique.values()].flatMap(({ text, from }) => {
     const rest = text.replace(namesPattern(), ' ').replace(BRANDS, ' ');
     const word = lang === 'en' ? SPANISH.exec(rest)

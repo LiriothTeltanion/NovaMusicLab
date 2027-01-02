@@ -35,9 +35,11 @@ for (const [screen, view] of VIEWS) {
       }
       return;
     }
+    // "10.1" and "10.1%" are one figure: the sign can be a word of its own on the page.
+    const same = (value: string) => value.replace(/%$/, '');
     const lost = (kind: keyof Inventory) => {
-      const present = new Set(now[kind]);
-      return (before[place]?.[kind] ?? []).filter(value => !present.has(value));
+      const present = new Set(now[kind].map(same));
+      return (before[place]?.[kind] ?? []).filter(value => !present.has(same(value)));
     };
     expectNoNewFaults(testInfo, place, {
       'lost figure': lost('figures'),

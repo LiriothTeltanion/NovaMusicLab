@@ -139,6 +139,7 @@ export interface PageString {
   text: string;
   /** Where a visitor meets it: on the page, or read aloud from an attribute. */
   from: 'text' | 'aria-label' | 'alt' | 'title' | 'placeholder';
+  /** Whether it reaches the visitor at all, drawn on the page or read aloud. */
   visible: boolean;
 }
 
@@ -150,6 +151,9 @@ export async function readStrings(page: Page, selector = 'body'): Promise<PageSt
     if (!root) return found;
     const isVisible = (element: Element) => element.checkVisibility({ visibilityProperty: true })
       && !element.closest('[aria-hidden="true"]');
+    // A button, a link or a picture with its own name is read as that name alone, never as what it holds.
+    const namedHolder = ':is(button,a,[role="button"],[role="link"],[role="img"])[aria-label]';
+    const isRead = (element: Element) => isVisible(element) && !element.parentElement?.closest(namedHolder);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
@@ -160,7 +164,8 @@ export async function readStrings(page: Page, selector = 'body'): Promise<PageSt
     for (const name of ['aria-label', 'alt', 'title', 'placeholder'] as const) {
       root.querySelectorAll(`[${name}]`).forEach(element => {
         const text = (element.getAttribute(name) ?? '').replace(/\s+/g, ' ').trim();
-        if (text) found.push({ text, from: name, visible: isVisible(element) });
+        const reaches = name === 'aria-label' || name === 'alt' ? isRead(element) : isVisible(element);
+        if (text) found.push({ text, from: name, visible: reaches });
       });
     }
     return found;

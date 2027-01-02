@@ -3,6 +3,7 @@ import { mouseOnlyControls, pressEachControl, walkWithTab } from './support/keyb
 import { foreignStrings } from './support/languages';
 import { measureLayout } from './support/layout';
 import { whatMoves, whatNeverRests } from './support/motion';
+import { readStrings } from './support/museum';
 
 /**
  * A test that cannot fail protects nothing. These small pages carry one fault
@@ -38,6 +39,12 @@ test('text in another language is found, and names are left alone', () => {
   expect(read(['Noche 18-23', 'Night 18-23'], 'en')).toEqual(['Noche 18-23 <Noche>']);
   expect(read(['United Kingdom', 'Reino Unido', 'Bring Me the Horizon', '2.596 plays'], 'es')).toEqual(['United Kingdom <United Kingdom>']);
   expect(read(['Datos importados', 'Era de Oliver Tree', 'השמעות', 'Deafheaven'], 'he')).toEqual(['Datos importados <Datos>', 'Era de Oliver Tree <Era de>']);
+});
+
+test('only what reaches the visitor counts as read', async ({ page: tab }) => {
+  await tab.setContent(page('<button aria-label="Brasil"><img alt="Brazil"></button><i aria-hidden="true">Spain</i><img alt="France">'));
+  const reached = (await readStrings(tab)).filter(({ visible }) => visible).map(({ text }) => text);
+  expect(reached).toEqual(['Brasil', 'France']);
 });
 
 test('endless motion is found, and motion that ends is not', async ({ page: tab }) => {
