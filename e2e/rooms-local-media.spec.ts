@@ -61,3 +61,23 @@ test('audio lab retains the local file boundary and synthetic comparison control
   await expect(page.getByRole('button', { name: 'Clear file' })).toBeVisible();
   expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
 });
+
+test('restoring a synthetic visitor archive keeps the notice within the real viewport', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('nml_lang', 'he');
+    localStorage.setItem('nml_tour_seen', 'true');
+  });
+  await page.goto('/?media=local#/upload');
+  const fixture = 'Lantern Harbor,Low Tide Signals,Breakwater,01 Mar 2024 10:00\nPaper Satellites,Orbit Drafts,Fold One,02 Mar 2024 11:00';
+  await page.locator('input[type="file"][accept*=".csv"]').first().setInputFiles({
+    name: 'visitor-layout-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(fixture),
+  });
+  await expect(page.getByTestId('persistence-notice')).toHaveAttribute('data-notice-tone', 'success');
+  await page.goto('/?media=local&restored=1#/dashboard');
+  const toast = page.locator('.nova-restore-toast').first();
+  await expect(toast).toBeVisible();
+  await expect(toast).toHaveCSS('position', 'fixed');
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+});
