@@ -23,8 +23,12 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
   the public bundle only gains these exact dates after a manifest review;
   until then the room renders first listens as unavailable.
 - Recorded author, licence, source page and identity evidence for every
-  band-member photo in `member_image_credits.json`, outside the app bundle. A
-  test now fails when a member photo ships without them.
+  band-member photo in `member_image_credits.json`. A test now fails when a
+  member photo ships without them.
+- Named the author and licence of each band-member photo, with a link to its
+  source page, on the member card and in a list under the line-up in the Atlas
+  and in Top. It opens with a tap or the keyboard, works in English, Spanish
+  and Hebrew, and its data loads only when asked for.
 
 ### Fixed
 
@@ -32,6 +36,11 @@ No GitHub release or version tag existed before the v1 release foundation. Earli
   a footballer, a 1726 church clock or the actor Jordan Fisher in place of
   Jordan Fish, and four that no longer load. Members without a verified open
   photo show their initials.
+- The Atlas said "No free portrait on record" beside members who do have one.
+  The note now appears only when there is no photo.
+- Band members without an own photo no longer borrow an artist photo matched
+  only by name. Cacophony, Christian Älvestam, Vixen, Young Money and Zeta show
+  their initials.
 - Removed birth dates and links that belonged to namesakes from the cards of
   Jordan Fish, Chris Roberts, Darren White and Jimmy Jay.
 - Preserve keyboard focus and scroll position when a museum room finishes loading after a visitor dismisses the map. A 360 px browser test now delays the dashboard until Escape has returned focus to its trigger.

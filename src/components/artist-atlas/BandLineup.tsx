@@ -1,9 +1,10 @@
-import { rejectMemberPortrait } from '../../utils/memberPortraitPolicy';
 import { useState } from 'react';
 import { Users, X } from 'lucide-react';
 
 import ArtistAvatar from '../ArtistAvatar';
+import MemberPhotoCredits, { MemberPhotoCreditLine } from '../MemberPhotoCredits';
 import memberEnrichment from '../../data/member_enrichment.json';
+import { memberPhotoUrl } from '../../utils/memberPhoto';
 import { getBandsForMember, type OfflineArtistBandMember } from '../../utils/offlineArtistKnowledge';
 import type { ArtistAtlasCopy } from './atlasCopy';
 
@@ -11,7 +12,6 @@ interface MemberEnrichmentEntry {
   name?: string;
   // Wikidata leaves these null when the fact is genuinely unknown, so the
   // nullability is meaningful data rather than a gap in the type.
-  photo?: string | null;
   birthDate?: string | null;
   age?: number | null;
 }
@@ -118,6 +118,8 @@ export default function BandLineup({ band, members, copy, accent }: BandLineupPr
           onClose={() => setOpenMember(null)}
         />
       )}
+
+      <MemberPhotoCredits key={band} names={members.map(member => member.name)} />
     </section>
   );
 }
@@ -132,7 +134,6 @@ interface MemberCardProps {
 
 function MemberCard({ member, band, copy, accent, onClose }: MemberCardProps) {
   const enrichment = MEMBER_ENRICHMENT[enrichmentKey(member.name)];
-  const hasPortrait = Boolean(enrichment?.photo) && !rejectMemberPortrait(member.name, enrichment?.photo);
   // Other bands in the archive that list the same person - the reason a member
   // is worth clicking at all.
   const otherBands = getBandsForMember(member.name).filter(entry => entry.band !== band);
@@ -159,9 +160,9 @@ function MemberCard({ member, band, copy, accent, onClose }: MemberCardProps) {
             {yearsLabel(member, copy)}
             {enrichment?.age ? ` · ${copy.memberAge(enrichment.age)}` : ''}
           </p>
-          {!hasPortrait && (
-            <p className="artist-atlas__member-note">{copy.lineupNoPhoto}</p>
-          )}
+          {memberPhotoUrl(member.name)
+            ? <MemberPhotoCreditLine key={member.name} name={member.name} />
+            : <p className="artist-atlas__member-note">{copy.lineupNoPhoto}</p>}
         </div>
       </div>
 

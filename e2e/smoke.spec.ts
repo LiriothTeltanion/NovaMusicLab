@@ -615,3 +615,74 @@ test('On This Day works in Hebrew RTL and a light theme', async ({
   await expectNoHorizontalPageOverflow(page);
   await expectNoAutomatedAccessibilityViolations(page, testInfo);
 });
+
+async function expectReadablePhotoCredits(page: Page, testInfo: TestInfo, title: RegExp) {
+  const credits = page.locator('.member-photo-credits');
+  const summary = credits.locator('summary');
+  await expect(summary).toHaveText(title);
+  await summary.click();
+
+  const lines = credits.locator('li');
+  await expect(lines.first()).toBeVisible();
+  for (const line of await lines.all()) {
+    await expect(line.locator('a').first())
+      .toHaveAttribute('href', /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+  }
+  await expect(credits.locator('a[href^="https://creativecommons.org/"]').first()).toBeVisible();
+
+  // Phones have no hover: the control is a finger-sized row, and the list opens
+  // under the photos instead of over them.
+  const layout = await credits.evaluate(element => ({
+    rowHeight: element.querySelector('summary')!.getBoundingClientRect().height,
+    lowestLinkHeight: Math.min(...[...element.querySelectorAll('a')]
+      .map(link => link.getBoundingClientRect().height)),
+    coveredPhotos: [...element.parentElement!.querySelectorAll('img')]
+      .filter(photo => photo.getBoundingClientRect().bottom > element.getBoundingClientRect().top + 1)
+      .length,
+  }));
+  expect(layout.rowHeight).toBeGreaterThanOrEqual(44);
+  expect(layout.lowestLinkHeight).toBeGreaterThanOrEqual(24);
+  expect(layout.coveredPhotos).toBe(0);
+
+  const results = await new AxeBuilder({ page })
+    .include('.member-photo-credits')
+    .withTags([...WCAG_AA_TAGS])
+    .analyze();
+  expect(results.violations.map(violation => ({
+    id: violation.id,
+    nodes: violation.nodes.map(node => node.failureSummary),
+  }))).toEqual([]);
+
+  await expectNoHorizontalPageOverflow(page);
+  await testInfo.attach('member-photo-credits', {
+    body: await credits.locator('xpath=..').screenshot(),
+    contentType: 'image/png',
+  });
+}
+
+test('each musician photo in the Atlas names its author and licence', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('nml_lang', 'en');
+    window.localStorage.setItem('nml_tour_seen', 'true');
+  });
+  await page.goto('/#/artist-identity?artist=Silverstein');
+
+  await page.getByRole('button', { name: /: Billy Hamilton$/ }).click();
+  const card = page.getByRole('group', { name: 'Billy Hamilton' });
+  await expect(card.getByRole('link', { name: /^Biha/ })).toBeVisible();
+  await expect(card.getByText('No free portrait on record')).toHaveCount(0);
+
+  await expectReadablePhotoCredits(page, testInfo, /^Photo credits \(\d+\)$/);
+});
+
+test('the musician photo credits work in Hebrew RTL and a light theme', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('nml_lang', 'he');
+    window.localStorage.setItem('nml_theme', 'daylight');
+    window.localStorage.setItem('nml_tour_seen', 'true');
+  });
+  await page.goto('/#/top');
+
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expectReadablePhotoCredits(page, testInfo, /^קרדיטים לתמונות \(\d+\)$/);
+});
