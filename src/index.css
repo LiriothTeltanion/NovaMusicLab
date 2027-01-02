@@ -1315,7 +1315,13 @@ a:focus-visible,
   transition: opacity 700ms ease;
 }
 
+/* The light belongs behind the words. At full strength it washed the whole page
+   in one colour and the side menu lost contrast, so the night shows through. */
 .room-atmosphere[data-live='true'] {
+  opacity: 0.34;
+}
+
+[data-mode='light'] .room-atmosphere[data-live='true'] {
   opacity: 1;
 }
 
