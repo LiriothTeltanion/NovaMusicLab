@@ -1,3 +1,4 @@
+import { mediaImage } from './mediaPolicy';
 import React, { useCallback, useLayoutEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarDays, Crown, Fingerprint, Sparkles, Repeat, History, Zap, Music, RefreshCw } from 'lucide-react';
@@ -192,7 +193,7 @@ function PulsePhoto({ name, image, size }: { name: string; image: string; size: 
   const [useOriginal, setUseOriginal] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const optimizedImage = optimizeRemoteImageUrl(image, size);
-  const activeImage = useOriginal ? image : optimizedImage;
+  const activeImage = mediaImage(useOriginal ? image : optimizedImage, size);
 
   useLayoutEffect(() => {
     setFailed(false);
@@ -210,12 +211,12 @@ function PulsePhoto({ name, image, size }: { name: string; image: string; size: 
   }, [image, optimizedImage, useOriginal]);
 
   useImageLoadTimeout(
-    Boolean(image && !failed && !loaded),
+    Boolean(activeImage && !failed && !loaded),
     `${name}:${activeImage}`,
     advanceImageFallback,
   );
 
-  if (failed || !image) {
+  if (failed || !activeImage) {
     return <ArtistAvatar name={name} size={size} />;
   }
 
@@ -248,7 +249,7 @@ function AlbumArt({ title, image, size, rounded = 'rounded-xl' }: { title: strin
   const [useOriginal, setUseOriginal] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const optimizedImage = optimizeRemoteImageUrl(image, size);
-  const activeImage = useOriginal ? image : optimizedImage;
+  const activeImage = mediaImage(useOriginal ? image : optimizedImage, size);
 
   useLayoutEffect(() => {
     setFailed(false);
@@ -266,12 +267,12 @@ function AlbumArt({ title, image, size, rounded = 'rounded-xl' }: { title: strin
   }, [image, optimizedImage, useOriginal]);
 
   useImageLoadTimeout(
-    Boolean(image && !failed && !loaded),
+    Boolean(activeImage && !failed && !loaded),
     `${title}:${activeImage}`,
     advanceImageFallback,
   );
 
-  if (failed || !image) {
+  if (failed || !activeImage) {
     return (
       <div
         role="img"

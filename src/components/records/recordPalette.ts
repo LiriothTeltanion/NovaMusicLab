@@ -1,3 +1,4 @@
+import { localMediaOnly } from '../mediaPolicy';
 import type { RecordPalette } from './recordTypes';
 
 /**
@@ -118,7 +119,7 @@ export function extractPalette(pixels: ArrayLike<number>): RecordPalette | null 
  * light: `null` means "do not ask".
  */
 export function paletteSampleUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
+  if (!url || localMediaOnly()) return null;
   let host: string;
   try {
     host = new URL(url).hostname.toLowerCase();

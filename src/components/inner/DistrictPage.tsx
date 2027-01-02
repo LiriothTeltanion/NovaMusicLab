@@ -1,3 +1,4 @@
+import { localMediaOnly, mediaImage } from '../mediaPolicy';
 import { useId, useState, type ReactNode, type Ref } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { genreFamilyLabel } from '../../utils/genreTaxonomy';
@@ -17,11 +18,13 @@ function ArtistPhoto({ portrait, name, credit }: ArtistPhotoProps) {
   const [broken, setBroken] = useState(false);
   if (broken) return null;
   const last = portrait.files[portrait.files.length - 1];
+  const source = mediaImage((portrait.files.find(file => file.width >= 960) ?? last).url, 960);
+  if (!source) return null;
   return (
     <figure className="np-photo">
       <img
-        src={(portrait.files.find(file => file.width >= 960) ?? last).url}
-        srcSet={portrait.files.map(file => `${file.url} ${file.width}w`).join(', ')}
+        src={source}
+        srcSet={localMediaOnly() ? undefined : portrait.files.map(file => `${file.url} ${file.width}w`).join(', ')}
         sizes="(min-width: 64rem) 34rem, 100vw"
         width={portrait.width}
         height={portrait.height}

@@ -1,3 +1,4 @@
+import { localMediaOnly, mediaImage } from '../mediaPolicy';
 import { getArtistPrimaryImageCandidate, getOpenKnowledgeArtistImageUrl } from '../ArtistAvatar';
 import photoCredits from './primaryPhotoCredits.json';
 
@@ -32,10 +33,12 @@ export function reviewedPhoto(name: string): ReviewedPhoto | null {
   const file = original && /\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/.exec(original)?.[1];
   if (!original || !file) return null;
   const [author, license] = credit;
+  const local = localMediaOnly() ? mediaImage(original, 300) : undefined;
+  if (localMediaOnly() && !local) return null;
   return {
-    original,
-    src: getOpenKnowledgeArtistImageUrl(name, 300) ?? original,
-    srcSet: RENDERED
+    original: local ?? original,
+    src: local ?? getOpenKnowledgeArtistImageUrl(name, 300) ?? original,
+    srcSet: local ?? RENDERED
       .map(([size, width]) => `${getOpenKnowledgeArtistImageUrl(name, size)} ${width}w`)
       .join(', '),
     author,

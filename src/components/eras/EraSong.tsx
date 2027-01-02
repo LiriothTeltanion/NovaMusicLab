@@ -1,3 +1,4 @@
+import { mediaImage } from '../mediaPolicy';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { optimizeRemoteImageUrl } from '../../utils/remoteImage';
 import { artMapsVersion, ensureArtMaps, lookupArt, subscribeArtMaps } from '../artMaps';
@@ -50,7 +51,7 @@ export default function EraSong({ song, lead, year, copy, spell }: EraSongProps)
   // An artwork catalogue is not evidence of who performed a visitor's
   // song. Only the archive itself can settle ownership.
   const singer = song.singer;
-  const filed = singer ? lookupArt('track', artKey(singer, song.title))?.thumb : undefined;
+  const filed = singer ? mediaImage(lookupArt('track', artKey(singer, song.title))?.thumb, 480) : undefined;
   return (
     <article className="era-song" aria-labelledby="era-song-title">
       <Sleeve key={`${singer} ${song.title}`} title={song.title} singer={singer} art={filed} />

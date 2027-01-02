@@ -1,3 +1,4 @@
+import { mediaImage } from '../mediaPolicy';
 /*
  * ArtistRecord: a slowly turning record with the artist's photo in its centre.
  *
@@ -105,8 +106,8 @@ function useArtistPhoto(name: string, size: number, photoUrl: string | null | un
       const small = optimizeRemoteImageUrl(photo.url, 96);
       return [
         { src: localPortraitFor(optimized) ?? localPortraitFor(small), photo },
-        { src: optimized, photo },
-        { src: photo.url, photo },
+        { src: mediaImage(optimized, size), photo },
+        { src: mediaImage(photo.url, size), photo },
       ];
     })
     .find(candidate => candidate.src && !failed.has(candidate.src)) ?? null;

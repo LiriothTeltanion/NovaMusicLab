@@ -1,3 +1,4 @@
+import { mediaImage } from '../mediaPolicy';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Cloud, ImageOff, Sparkles } from 'lucide-react';
 import type { EmotionalMoodKey } from '../../engines/moodCore';
@@ -36,7 +37,7 @@ export default function ArtistMediaStage({
   // as that index arrives, without adding a runtime provider request.
   useArtistPhotoMap();
   const needsPrimaryFallback = photos.length === 0
-    || photos.every(photo => failedUrls.has(photo.url));
+    || photos.every(photo => failedUrls.has(photo.url) || !mediaImage(photo.url, 720));
   const primaryCandidate = needsPrimaryFallback
     ? getArtistPrimaryImageCandidate(artistName)
     : null;
@@ -48,7 +49,7 @@ export default function ArtistMediaStage({
       : photos;
     const seen = new Set<string>();
     return candidates.filter(photo => {
-      if (!photo.url || seen.has(photo.url)) return false;
+      if (!photo.url || seen.has(photo.url) || !mediaImage(photo.url, 720)) return false;
       seen.add(photo.url);
       return true;
     });
@@ -82,7 +83,7 @@ export default function ArtistMediaStage({
     ? optimizeRemoteImageUrl(activePhoto.url, 720)
     : undefined;
   const activeImageUrl = activePhoto
-    ? useOriginal ? activePhoto.url : optimizedActiveUrl
+    ? mediaImage(useOriginal ? activePhoto.url : optimizedActiveUrl, 720)
     : undefined;
 
   useEffect(() => {
@@ -189,7 +190,7 @@ export default function ArtistMediaStage({
           <div className="artist-atlas__filmstrip-items">
             {availablePhotos.map((photo, index) => {
               const selected = index === activeIndex % availablePhotos.length;
-              const thumbnailUrl = optimizeRemoteImageUrl(photo.url, 64);
+              const thumbnailUrl = mediaImage(optimizeRemoteImageUrl(photo.url, 64), 64) ?? mediaImage(photo.url, 64);
               return (
                 <button
                   key={photo.url}
@@ -212,9 +213,9 @@ export default function ArtistMediaStage({
                     width="64"
                     height="64"
                     onError={event => {
-                      if (event.currentTarget.dataset.original !== 'true' && thumbnailUrl !== photo.url) {
+                      if (event.currentTarget.dataset.original !== 'true' && thumbnailUrl !== photo.url && mediaImage(photo.url, 64)) {
                         event.currentTarget.dataset.original = 'true';
-                        event.currentTarget.src = photo.url;
+                        event.currentTarget.src = mediaImage(photo.url, 64)!;
                         return;
                       }
                       setFailedUrls(previous => new Set(previous).add(photo.url));

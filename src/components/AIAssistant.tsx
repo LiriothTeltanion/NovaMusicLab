@@ -1,3 +1,4 @@
+import { localMediaOnly } from './mediaPolicy';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Sparkles, Key, Lock, Eye, EyeOff, Trash2, ArrowRight, Loader2 } from 'lucide-react';
@@ -467,7 +468,7 @@ export default function AIAssistant({ data }: AIAssistantProps) {
     setLoading(true);
 
     try {
-      if (!apiKey || experienceDepth !== 'deep-dive') {
+      if (localMediaOnly() || !apiKey || experienceDepth !== 'deep-dive') {
         // Run in local sandbox mode
         await new Promise(resolve => setTimeout(resolve, 800)); // simulate network delay
         const reply = buildSandboxResponse(data, lang, prompt);
@@ -780,7 +781,7 @@ The user asks: "${prompt}"
                 </div>
               )}
 
-              {apiKey ? (
+              {apiKey && !localMediaOnly() ? (
                 <div className="nova-on-dark flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-950/20 border border-emerald-500/20 p-2.5 rounded-xl">
                   <Lock className="w-3.5 h-3.5 shrink-0" />
                   <span>{copy.keySession}</span>

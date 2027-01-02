@@ -1,3 +1,4 @@
+import { localMediaOnly, mediaImage } from '../mediaPolicy';
 import { useState, type CSSProperties } from 'react';
 import type { CastMember } from './cast';
 import type { ErasCopy, Speller } from './copy';
@@ -42,7 +43,7 @@ function PersonPhoto({ portrait, name, lead, copy, onBroken }: { portrait: Portr
 function Person({ person, lead, year, turn, copy, spell }: { person: CastMember; lead: boolean; year: number; turn: number; copy: ErasCopy; spell: Speller }) {
   const [broken, setBroken] = useState<string | null>(null);
   const found = portraitOf(person.name, turn);
-  const portrait = found && found.path !== broken ? found : null;
+  const portrait = found && found.path !== broken && (!localMediaOnly() || mediaImage(portraitSources(found).src)) ? found : null;
   const shape = !portrait ? 'none' : portrait.width < WIDE_PHOTO ? 'print' : portrait.height > portrait.width ? 'tall' : 'wide';
   return (
     <article className={`era-person ${lead ? 'era-person--lead' : ''}`} data-photo={shape}>

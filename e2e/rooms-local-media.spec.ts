@@ -4,6 +4,9 @@ test('local media starts before the museum, survives reload, and allows local po
   await page.addInitScript(() => {
     localStorage.setItem('nml_lang', 'en');
     localStorage.setItem('nml_tour_seen', 'true');
+    document.addEventListener('securitypolicyviolation', event => {
+      document.documentElement.dataset.cspViolation = event.blockedURI;
+    });
   });
   const thirdParty: string[] = [];
   await page.route('**/*', async route => {
@@ -24,6 +27,7 @@ test('local media starts before the museum, survives reload, and allows local po
     images.filter(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0).length,
   )).toBe(5);
 
+  expect(await page.locator('html').getAttribute('data-csp-violation')).toBeNull();
   // A direct CDN URL is rejected before a network request is sent.
   const blocked = await page.evaluate(async () => {
     try { await fetch('https://example.test/probe'); return false; } catch { return true; }
@@ -36,6 +40,8 @@ test('local media starts before the museum, survives reload, and allows local po
   await expect(page.getByTestId('era-poster')).toBeVisible();
   await expect(page.locator('.artist-record').first()).toBeVisible();
   expect(thirdParty).toEqual([]);
+  await page.waitForTimeout(300);
+  expect(await page.locator('html').getAttribute('data-csp-violation')).toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
 });
 
