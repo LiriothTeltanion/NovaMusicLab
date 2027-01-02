@@ -446,3 +446,17 @@
   .lst-disc__share { stroke-dashoffset: calc(1 - var(--lst-share, 0)); }
   .lst-cover img, .lst-portrait .studio-photo__image { opacity: 1; }
 }
+
+/* ── On paper: dark ink, and pictures that have not faded in yet. ───────── */
+@media print {
+  .lst {
+    --lst-ink: #0a1220;
+    --lst-ink-soft: #3d4a5e;
+    --type-ink-strong: #0a1220;
+    --type-ink-muted: #3d4a5e;
+    --type-ink: #18222f;
+    color: #0a1220;
+  }
+
+  .lst-cover img, .studio-photo__image { opacity: 1 !important; }
+}

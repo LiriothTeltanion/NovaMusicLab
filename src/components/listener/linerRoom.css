@@ -88,18 +88,8 @@
   .liner-side,
   .liner-print { display: none !important; }
 
-  .lst {
-    --lst-ink: #0a1220;
-    --lst-ink-soft: #3d4a5e;
-    --type-ink-strong: #0a1220;
-    --type-ink-muted: #3d4a5e;
-    --type-ink: #18222f;
-    color: #0a1220;
-  }
-
   .liner-essay { display: block; }
   .liner-chapter { margin-block: 1.5rem; break-inside: avoid; }
   .liner-inline { display: block; width: 8rem; }
   .liner-strip li, .liner-thanks li { break-inside: avoid; }
-  .lst-cover img, .studio-photo__image { opacity: 1 !important; }
 }
