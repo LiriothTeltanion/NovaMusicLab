@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 const routes = ['', 'dashboard', 'eras', 'top', 'personality', 'emotions', 'obsessions', 'culture', 'inner-world', 'artist-identity', 'insights',
   'spotify-vs-lastfm', 'compare-museums', 'platforms', 'data-quality', 'stats-pro', 'achievements', 'time-capsule', 'on-this-day', 'wrapped',
   'recent-pulse', 'report', 'upload', 'assistant', 'share-feedback', 'audio-lab'];
-const views = [['es', 390], ['en', 390], ['he', 360], ['es', 360]];
+const views = [['es', 390, 'explore'], ['en', 360, 'explore'], ['he', 360, 'explore'], ['es', 360, 'deep-dive'], ['en', 390, 'deep-dive']];
 const browser = await chromium.launch();
 
 function measure() {
@@ -48,7 +48,7 @@ function dropFloor() {
   const clean = owner => {
     for (let index = owner.cssRules.length - 1; index >= 0; index -= 1) {
       const rule = owner.cssRules[index];
-      if (rule.selectorText?.includes('text-[7px]') && rule.selectorText.includes(':is(')) { owner.deleteRule(index); dropped += 1; }
+      if (/class~=.?text-\[7px\]|grid-cols-5 >/.test(rule.selectorText ?? '')) { owner.deleteRule(index); dropped += 1; }
       else if (rule.cssRules?.length) clean(rule);
     }
   };
@@ -58,13 +58,13 @@ function dropFloor() {
 
 const lines = [];
 const totals = [];
-async function look(route, lang, width) {
+async function look(route, lang, width, depth) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript(value => {
-    for (const [key, entry] of Object.entries({ nml_tour_seen: 'true', nml_lang: value, nml_motion_mode: 'static', nml_theme: 'cyber' })) localStorage.setItem(key, entry);
-  }, lang);
+    for (const [key, entry] of Object.entries({ nml_tour_seen: 'true', nml_lang: value[0], nml_experience_depth: value[1], nml_motion_mode: 'static', nml_theme: 'cyber' })) localStorage.setItem(key, entry);
+  }, [lang, depth]);
   const page = await context.newPage();
-  const name = `${route || 'cover'} ${lang}${width}`;
+  const name = `${route || 'cover'} ${lang}${width}${depth === 'explore' ? '' : 'd'}`;
   try {
     await page.goto(`http://127.0.0.1:5173/#/${route}`, { waitUntil: 'load', timeout: 60_000 });
     await page.waitForTimeout(3500);
@@ -77,16 +77,16 @@ async function look(route, lang, width) {
     await page.waitForTimeout(300);
     const before = await page.evaluate(measure);
     const fresh = Object.entries(after.found).filter(([key]) => !(key in before.found));
-    totals.push(`${name}: ${Object.keys(before.found).length}>${Object.keys(after.found).length} new${fresh.length} wide${after.wide} rules${dropped}`);
+    totals.push(`${name}: ${Object.keys(before.found).length}>${Object.keys(after.found).length} new${fresh.length} wide${after.wide} rules${dropped} gone${Object.keys(before.found).filter(key => !(key in after.found)).length} tall${Math.round(100 * after.height / before.height)}`);
     for (const [key, where] of fresh) lines.push(`${name}|${key}|${where}`);
   } catch (error) { totals.push(`${name}: failed ${String(error).slice(0, 80)}`); }
   await context.close();
 }
 
-const queue = routes.flatMap(route => views.map(([lang, width]) => [route, lang, width]));
+const queue = routes.flatMap(route => views.map(view => [route, ...view]));
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await look(...queue.shift()); }));
 await browser.close();
-const all = `${totals.length} views, ${lines.length} new\n${totals.filter(line => !/new0 wide-?0 rules[1-9]/.test(line)).sort().join('\n')}\n#\n${lines.sort().join('\n')}`;
+const all = `${totals.length} views, ${lines.length} new\n${totals.filter(line => !/new0 wide-?0 rules[1-9]\d* gone\d+ tall(9\d|10\d)$/.test(line)).sort().join('\n')}\n#\n${lines.sort().join('\n')}`;
 for (let part = 0; part < 9 && part * 3600 < all.length; part += 1) {
   process.stdout.write(`::notice title=type ${part}::${all.slice(part * 3600, (part + 1) * 3600).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}\n`);
 }
