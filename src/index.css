@@ -964,6 +964,43 @@ bdi {
   .type-kicker {
     letter-spacing: 0.14em;
   }
+
+  /* Phones get no text under 12px. Small labels give back part of their wide
+   * tracking, and one that still does not fit takes a second line instead of
+   * ending in dots. The museum poster is a picture with fixed proportions, so
+   * it keeps its own type. */
+  .type-kicker,
+  .type-label,
+  :is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]']):not([data-fixed-type] *) {
+    font-size: 0.75rem;
+  }
+
+  :root:not([lang='he']) :is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]']).uppercase:not([data-fixed-type] *) {
+    letter-spacing: 0.06em;
+  }
+
+  .truncate:is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]'], :has(> [class~='text-[10px]'])):not([data-fixed-type] *) {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  :root:not([lang='he']) .truncate.uppercase:is([class~='text-[7px]'], [class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]']):not([data-fixed-type] *),
+  :root:not([lang='he']) .grid-cols-5 > .p-3 > .uppercase {
+    font-family: var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Five cells in a row leave under 60px each: the label needs all of it. */
+  .grid-cols-5 {
+    gap: 0.375rem;
+  }
+
+  .grid-cols-5 > .p-3 {
+    padding-inline: 0.25rem;
+  }
 }
 
 /* ── Museum surface hierarchy ────────────────────────────────────────────────

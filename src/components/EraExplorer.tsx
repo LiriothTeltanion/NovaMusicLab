@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import ArtistAvatar from './ArtistAvatar';
 import CoverArt from './CoverArt';
 import SectionNarrative from './SectionNarrative';
+import { findTrackOwner } from './records/trackOwner';
 import { SWAP_TRANSITION } from './chartKit';
 import { localizeDaypart, localizeEraLabel } from '../utils/localeText';
 import { localizeEraDescription } from '../utils/localizedDatasetText';
@@ -287,12 +288,12 @@ function SignalBar({
   const reduceMotion = useReducedMotion();
   return (
     <div className="min-w-0 rounded-xl border border-white/10 bg-black/20 p-2.5 backdrop-blur-sm sm:rounded-2xl sm:p-3.5">
-      <div className="mb-2 flex min-h-10 flex-col items-start justify-between gap-1 sm:min-h-0 sm:flex-row sm:items-center sm:gap-3">
-        <span className="flex min-w-0 items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.1em] text-gray-300 sm:gap-2 sm:text-[10px] sm:tracking-[0.14em]">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-gray-300 sm:tracking-[0.14em]">
           {icon}
-          <span className="line-clamp-2 sm:truncate">{label}</span>
+          <span className="sm:truncate">{label}</span>
         </span>
-        <span className="font-mono text-base font-black leading-none text-white sm:text-sm">{value}</span>
+        <span className="font-mono text-sm font-black leading-none text-white">{value}</span>
       </div>
       <div
         role="progressbar"
@@ -478,6 +479,8 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
     en: { lead: 'Collection preview', plays: 'Plays', artist: 'Top artist', track: 'Top track' },
     he: { lead: 'תצוגה מקדימה של האוסף', plays: 'השמעות', artist: 'האמן המוביל', track: 'השיר המוביל' },
   });
+  // The song of the year is often by somebody other than the artist of the year.
+  const anthemOwner = findTrackOwner(data, currentEra.top_track, { artist: currentEra.top_artist })?.artist;
   const currentEraLabel = localizeEraLabel(currentEra.era_label, lang);
   const currentDaypartLabel = localizeDaypart(currentEra.dominant_daypart, lang);
   const currentEraDescription = localizeEraDescription(currentEra, lang, locale);
@@ -792,7 +795,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
                 </div>
               </div>
 
-              <div className="order-3 grid grid-cols-3 gap-2 sm:gap-3 lg:order-none">
+              <div className="order-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3 lg:order-none">
                 <SignalBar label={copy.pulse} value={identity.energy} color={identity.palette.primary} icon={<Gauge className="h-3.5 w-3.5 shrink-0" />} />
                 <SignalBar label={copy.exploration} value={identity.exploration} color={identity.palette.secondary} icon={<Compass className="h-3.5 w-3.5 shrink-0" />} />
                 <SignalBar label={copy.intensity} value={identity.intensity} color={identity.palette.accent} icon={<Waves className="h-3.5 w-3.5 shrink-0" />} />
@@ -818,7 +821,7 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
                       className="relative rounded-[1.2rem] border border-white/15 bg-black/30 p-2.5 shadow-2xl backdrop-blur-sm sm:rounded-[1.4rem] sm:p-3"
                       style={{ boxShadow: `0 30px 80px -24px ${identity.palette.primary}` }}
                     >
-                      <CoverArt artist={currentEra.top_artist} title={currentEra.top_track} kind="track" size={214} className="rounded-2xl" />
+                      <CoverArt artist={anthemOwner ?? currentEra.top_artist} title={currentEra.top_track} kind="track" size={214} className="rounded-2xl" />
                       <span className="absolute -end-2 -top-2 rounded-full border border-white/15 bg-black/80 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-white">
                         {copy.archive}
                       </span>
@@ -837,7 +840,9 @@ export default function EraExplorer({ data, isPersonalArchive = false }: EraExpl
                   <div className="absolute bottom-[3%] left-[25%] right-0 z-10 min-w-0 rounded-xl border border-white/10 bg-black/65 p-2.5 backdrop-blur-xl sm:left-[27%] sm:rounded-2xl sm:p-3">
                     <p className="font-mono text-[8px] font-black uppercase tracking-[0.16em] text-gray-500">{copy.track}</p>
                     <p className="mt-1 truncate text-sm font-black text-white" dir="auto">{currentEra.top_track}</p>
-                    <p className="mt-0.5 truncate text-[11px] font-semibold" dir="auto" style={{ color: identity.palette.primary }}>{currentEra.top_artist}</p>
+                    {anthemOwner && (
+                      <p data-testid="era-anthem-credit" className="mt-0.5 truncate text-xs font-semibold" dir="auto" style={{ color: identity.palette.primary }}>{anthemOwner}</p>
+                    )}
                   </div>
                 </div>
 

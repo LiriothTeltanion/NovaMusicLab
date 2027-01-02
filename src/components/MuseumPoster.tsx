@@ -124,6 +124,7 @@ export default function MuseumPoster({ data, isPersonalArchive = false }: Museum
       <div className="mx-auto w-full max-w-[440px]">
         <div
           ref={posterRef}
+          data-fixed-type=""
           className="nova-on-dark relative aspect-[3/4] overflow-hidden rounded-3xl border border-white/15"
           style={{ backgroundColor: '#04070e' }}
         >
