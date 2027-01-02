@@ -11,7 +11,6 @@ const loudest = [...data.yearly_eras].sort((a, b) => b.plays - a.plays)[0];
 const months = data.monthly_activity.map(month => month.plays);
 const records = data.top_albums.slice(0, 7);
 const platforms = data.platform_breakdown.slice(0, 5);
-const allPlatforms = data.platform_breakdown.reduce((sum, row) => sum + row.plays, 0);
 
 function Sample() {
   const { lang } = useApp();
@@ -65,7 +64,7 @@ function Sample() {
         media={(
           <div style={{ display: 'grid', gap: 18 }}>
             {platforms.map(row => (
-              <StudioMeter key={row.platform} label={row.platform} value={row.plays} max={allPlatforms} valueText={number.format(row.plays)} />
+              <StudioMeter key={row.platform} label={row.platform} value={row.plays} max={data.summary.total_plays} valueText={number.format(row.plays)} />
             ))}
           </div>
         )}

@@ -40,7 +40,7 @@ function measure() {
   };
 }
 
-for (const shot of shots) {
+async function take(shot) {
   const context = await browser.newContext({
     viewport: { width: shot.width, height: shot.height },
     deviceScaleFactor: shot.scale ?? 1,
@@ -110,6 +110,14 @@ for (const shot of shots) {
   }
   await context.close();
 }
+const queue = [...shots];
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await take(queue.shift()); }));
 await browser.close();
+log.sort((a, b) => a.name.localeCompare(b.name));
 fs.writeFileSync(`${out}/log.json`, JSON.stringify(log, null, 1));
-for (const entry of log) console.log(`::notice title=${entry.name}::${JSON.stringify(entry).replace(/%/g, '%25').slice(0, 3500)}`);
+// A step may report ten notes at most, so the rooms travel in groups.
+const size = Math.ceil(log.length / 9);
+for (let start = 0; start < log.length; start += size) {
+  const group = JSON.stringify(log.slice(start, start + size), (key, value) => (['tones', 'names', 'heading'].includes(key) ? undefined : value));
+  process.stdout.write(`::notice title=rooms ${start + 1}::${group.replace(/%/g, '%25')}\n`);
+}
