@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { expectNoNewFaults } from './support/faults';
 import { pressEachControl } from './support/keyboard';
@@ -29,11 +30,22 @@ test('the header keeps its place when a control is pressed with the keyboard', a
   expectNoNewFaults(testInfo, 'header', { 'keyboard loses its place': losesFocus, 'Escape does not close': staysOpen });
 });
 
-test('the night owl medal is a percentage', async ({ page }, testInfo) => {
+test('the medals say what the archive says', async ({ page }, testInfo) => {
   await stayOffline(page);
   await prepareVisit(page);
   await openScreen(page, 'achievements');
   await wakeWholePage(page);
-  const medal = (await page.getByText('Night Owl', { exact: true }).locator('xpath=following-sibling::*[1]').innerText()).trim();
-  expectNoNewFaults(testInfo, 'achievements', { 'wrong figure': /^\d+%$/.test(medal) ? [] : [`Night Owl says "${medal}" without %`] });
+  const medal = async (name: string) => (await page.locator('main :is(article, li, button)')
+    .filter({ has: page.getByText(name, { exact: true }) }).first().innerText()).replace(/\s+/g, ' ');
+  const nightOwl = await medal('Night Owl');
+  const origins = await medal('Global Citizen');
+  const { artist_origin_countries: countries } = JSON.parse(
+    readFileSync(new URL('../src/data/music_dna_compiled.json', import.meta.url), 'utf8'),
+  ) as { artist_origin_countries: unknown[] };
+  expectNoNewFaults(testInfo, 'achievements', {
+    'wrong figure': [
+      ...(/\d ?%/.test(nightOwl) ? [] : [`Night Owl has no %: "${nightOwl}"`]),
+      ...(new RegExp(`\\b${countries.length}\\b`).test(origins) ? [] : [`Global Citizen does not say ${countries.length}: "${origins}"`]),
+    ],
+  });
 });

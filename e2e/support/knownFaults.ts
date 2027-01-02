@@ -38,8 +38,12 @@ export const KNOWN_FAULTS: readonly KnownFault[] = [
     seen: 'West of Greenwich the archive panel shows the day before. ArchiveCapsule.tsx reads a day as midnight UTC and writes it in local time.',
   },
   {
-    check: 'wrong figure', where: /^achievements$/, detail: /^Night Owl/,
+    check: 'wrong figure', where: /^achievements$/, detail: /^Night Owl has no %/,
     seen: 'The medal says 11 and not 11%. Achievements.tsx counts up to the number and drops its sign.',
+  },
+  {
+    check: 'wrong figure', where: /^achievements$/, detail: /^Global Citizen does not say/,
+    seen: 'The medal counts the 4 countries Kevin listened from and calls them the countries of his artists, which are 30.',
   },
 
   // Text in another language
