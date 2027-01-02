@@ -1,3 +1,4 @@
+import { annualSong } from './records/trackOwner';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Hourglass, Music, Disc3, BarChart2, Sun, ExternalLink, Ghost, Crown } from 'lucide-react';
@@ -16,6 +17,7 @@ interface TimeCapsuleProps {
 
 interface Capsule {
   era: YearlyEra;
+  song: ReturnType<typeof annualSong>;
   faded: boolean;
   yearsAgo: number;
 }
@@ -40,6 +42,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
     .sort((a, b) => a.year - b.year)
     .map(era => ({
       era,
+      song: annualSong(data, era.top_track),
       faded: currentTopTen.every(a => a.name.toLowerCase() !== era.top_artist.toLowerCase()),
       yearsAgo: currentMaxYear - era.year,
     }));
@@ -50,8 +53,10 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
   const recentEnd = recentYears.length > 0 ? Math.max(...recentYears) : currentMaxYear;
 
   const openCapsuleDossier = (capsule: Capsule) => {
-    setSelectedArtistName(capsule.era.top_artist);
-    setSelectedTrackKey(`${capsule.era.top_artist.toLowerCase()}|||${capsule.era.top_track.toLowerCase()}`);
+    const { artist, dossierKey } = capsule.song;
+    if (!artist || !dossierKey) return;
+    setSelectedArtistName(artist);
+    setSelectedTrackKey(dossierKey);
     setTopSubTab('tracks');
     setActiveTab('top');
   };
@@ -118,7 +123,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                 const accent = cap.faded ? tc.c2 : tc.c1;
                 const spotifyUrl =
                   'https://open.spotify.com/search/' +
-                  encodeURIComponent(cap.era.top_artist + ' ' + cap.era.top_track);
+                  encodeURIComponent([cap.song.artist, cap.era.top_track].filter(Boolean).join(' '));
 
                 return (
                   <motion.div
@@ -174,7 +179,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                             </span>
                             <span className="text-gray-400 truncate max-w-full inline-flex items-center gap-1.5">
                               <span className="font-mono text-gray-500 uppercase text-[10px] mr-0.5">{t.timeCapsule.anthemLabel}</span>
-                              <CoverArt artist={cap.era.top_artist} title={cap.era.top_track} kind="track" size={20} />
+                              <CoverArt artist={cap.song.artist ?? ''} title={cap.era.top_track} kind="track" size={20} />
                               <span className="font-bold" style={{ color: accent }}>{cap.era.top_track}</span>
                             </span>
                           </div>
@@ -183,11 +188,12 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                         <div className="flex shrink-0 flex-wrap gap-2">
                           <button
                             type="button"
+                            disabled={!cap.song.dossierKey}
                             onClick={() => openCapsuleDossier(cap)}
                             aria-label={pickLanguage(lang, {
-                              en: `Open ${cap.era.top_artist} — ${cap.era.top_track} in All-Time Top`,
-                              es: `Abrir ${cap.era.top_artist} — ${cap.era.top_track} en Top Histórico`,
-                              he: `פתיחת ${cap.era.top_artist} — ${cap.era.top_track} בדירוג של כל הזמנים`,
+                              en: `Open ${cap.song.label} in All-Time Top`,
+                              es: `Abrir ${cap.song.label} en Top Histórico`,
+                              he: `פתיחת ${cap.song.label} בדירוג של כל הזמנים`,
                             })}
                             className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-all hover:scale-105"
                             style={{ color: accent, borderColor: `${accent}50`, backgroundColor: `${accent}10` }}
@@ -199,7 +205,7 @@ export default function TimeCapsule({ data }: TimeCapsuleProps) {
                             href={spotifyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${t.timeCapsule.listenAgain}: ${cap.era.top_artist} — ${cap.era.top_track} (${pickLanguage(lang, { en: 'opens in a new tab', es: 'abre en una pestaña nueva', he: 'נפתח בכרטיסייה חדשה' })})`}
+                            aria-label={`${t.timeCapsule.listenAgain}: ${cap.song.label} (${pickLanguage(lang, { en: 'opens in a new tab', es: 'abre en una pestaña nueva', he: 'נפתח בכרטיסייה חדשה' })})`}
                             className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-all hover:scale-105"
                             style={{ color: accent, borderColor: `${accent}50`, backgroundColor: `${accent}10` }}
                           >

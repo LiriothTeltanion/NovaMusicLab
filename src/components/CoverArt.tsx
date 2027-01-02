@@ -75,7 +75,7 @@ export default function CoverArt({ artist, title, kind, size = 44, className = '
       >
         <img
           src={src}
-          alt={`${title} — ${artist}`}
+          alt={artist ? `${title} — ${artist}` : title}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -100,7 +100,7 @@ export default function CoverArt({ artist, title, kind, size = 44, className = '
   return (
     <div
       role="img"
-      aria-label={`${title} — ${artist}`}
+      aria-label={artist ? `${title} — ${artist}` : title}
       className={`shrink-0 rounded-lg flex items-center justify-center ${className}`}
       style={{
         width: size,

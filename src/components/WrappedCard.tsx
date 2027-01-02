@@ -1,3 +1,4 @@
+import { annualSong } from './records/trackOwner';
 import { mediaImage } from './mediaPolicy';
 import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,7 +38,7 @@ export default function WrappedCard({ data }: WrappedCardProps) {
 
   // Default = year with most plays
   const defaultYear = useMemo(() => {
-    if (eras.length === 0) return new Date().getFullYear();
+    if (eras.length === 0) return 0; // No card renders without an era.
     return eras.reduce((best, e) => (e.plays > best.plays ? e : best), eras[0]).year;
   }, [eras]);
 
@@ -52,6 +53,15 @@ export default function WrappedCard({ data }: WrappedCardProps) {
   const era = eras.find((e) => e.year === selectedYear) ?? eras[0];
 
   if (!era) return null;
+
+  const song = annualSong(data, era.top_track);
+  const openSong = () => {
+    if (!song.artist || !song.dossierKey) return;
+    setSelectedArtistName(song.artist);
+    setSelectedTrackKey(song.dossierKey);
+    setTopSubTab('tracks');
+    setActiveTab('top');
+  };
 
   const localizedEraLabel = localizeEraLabel(era.era_label, lang);
   const localizedDaypart = localizeDaypart(era.dominant_daypart, lang);
@@ -80,8 +90,8 @@ export default function WrappedCard({ data }: WrappedCardProps) {
       const artistKey = era.top_artist.trim().toLowerCase();
       const artistUrl = mediaImage(ARTISTS[artistKey]?.thumb, 240);
 
-      const trackKey = `${era.top_artist.toLowerCase()}|||${era.top_track.toLowerCase()}`;
-      const trackUrl = mediaImage(TRACKS[trackKey]?.thumb ?? ALBUMS[trackKey]?.thumb, 240);
+      const trackKey = song.mediaKey;
+      const trackUrl = trackKey ? mediaImage(TRACKS[trackKey]?.thumb ?? ALBUMS[trackKey]?.thumb, 240) : null;
 
       // 2. Fetch base64 representations in parallel
       const [artistBase64, trackBase64] = await Promise.all([
@@ -283,14 +293,15 @@ export default function WrappedCard({ data }: WrappedCardProps) {
                 className="rounded-2xl p-4 cursor-pointer hover:scale-[1.01] transition-transform active:scale-[0.99] hover:border-white/20 border border-transparent"
                 style={{ backgroundColor: `${tc.c2}0d`, borderColor: `${tc.c2}26` }}
                 role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedArtistName(era.top_artist); setSelectedTrackKey(`${era.top_artist.toLowerCase()}|||${era.top_track.toLowerCase()}`); setTopSubTab('tracks'); setActiveTab('top'); } }}
-                onClick={() => {
-                  setSelectedArtistName(era.top_artist);
-                  setSelectedTrackKey(`${era.top_artist.toLowerCase()}|||${era.top_track.toLowerCase()}`);
-                  setTopSubTab('tracks');
-                  setActiveTab('top');
+                aria-disabled={!song.dossierKey}
+                tabIndex={song.dossierKey ? 0 : -1}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openSong();
+                  }
                 }}
+                onClick={openSong}
               >
                 <div
                   className="flex items-center space-x-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] mb-2"
@@ -303,7 +314,7 @@ export default function WrappedCard({ data }: WrappedCardProps) {
                   {/* Cross-origin cover: excluded from PNG export via data-no-export, unless preloaded */}
                   <div className="shrink-0" {...(!preloadedImages ? { 'data-no-export': true } : {})}>
                     <CoverArt
-                      artist={era.top_artist}
+                      artist={song.artist ?? ''}
                       title={era.top_track}
                       kind="track"
                       size={44}

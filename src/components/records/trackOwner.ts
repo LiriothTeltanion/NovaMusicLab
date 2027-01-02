@@ -33,3 +33,16 @@ export function findTrackOwner(
   if (owners.size === 1) return { artist: [...owners.values()][0], basis: 'only-title-match' };
   return null;
 }
+
+/** Media lookup and the Top room use different keys. Only link indexed songs. */
+export function annualSong(data: Pick<MusicDnaData, 'top_tracks' | 'obsessions'>, title: string) {
+  const artist = findTrackOwner(data, title)?.artist;
+  const row = artist && data.top_tracks.find(t =>
+    keyOf(t.artist) === keyOf(artist) && keyOf(t.title) === keyOf(title));
+  return {
+    artist,
+    label: artist ? `${artist} — ${title}` : title,
+    mediaKey: artist ? `${keyOf(artist)}|||${keyOf(title)}` : null,
+    dossierKey: row ? `${row.artist}::${row.title}` : null,
+  };
+}
