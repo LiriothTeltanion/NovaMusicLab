@@ -51,8 +51,15 @@ must update the policy in the same reviewed change.
 
 Files: `src/data/member_images.json` and the `photo` field of
 `src/data/member_enrichment.json`. When both hold a photo, the second one is
-shown. Identity and credit live in `src/data/member_image_credits.json`, which
-the app does not import, so it adds nothing to the bundle.
+shown; `src/utils/memberPhoto.ts` is the only place that decides it. A member
+never borrows an artist photo matched by name, because namesakes are common:
+without an own photo the initials show.
+
+Identity and credit live in `src/data/member_image_credits.json`. Most licences
+ask for the author and the licence beside the photo, so the member card and a
+closed "Photo credits" list under each line-up name both and link to the source
+page. The app loads that file only when a card or the list opens. Until it
+arrives, or if it fails, the line links to the Commons page instead.
 
 ```json
 {
